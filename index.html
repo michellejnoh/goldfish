@@ -1351,7 +1351,7 @@ function restPlane(P,H){// lowest plane (height at the middle a, slopes bx,bz) l
     for(let k=1;k<=8;k++){const t=0.7*k/8;let a=-1e9;for(let m=0;m<P.length;m++)a=Math.max(a,H[m]-t*(c*P[m][0]+sn*P[m][1]));if(a<best.a-1e-5)best={a,bx:t*c,bz:t*sn};}}
   return best;}
 function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.floor,done=[...BIGROCKS],o=new V3(),q=new THREE.Quaternion();e.updateMatrixWorld(true);
-  const key=g=>g===dragItem?1e15:(g.userData.item.t||0),list=ITEMS_ON.slice().sort((a,b)=>key(a)-key(b));
+  const key=g=>{if(g===dragItem)return 1e15;const r=RIDERS.findIndex(x=>x.o===g);return r>=0?1e15+1+r:(g.userData.item.t||0);},list=ITEMS_ON.slice().sort((a,b)=>key(a)-key(b));
   for(const g of list){g.rotation.order='YXZ';g.rotation.x=g.rotation.z=0;g.position.y=F;g.updateMatrixWorld(true);const lb=itemBox(g);if(!lb){done.push(g);continue;}
     const sc=g.scale.x,yaw=g.rotation.y,cy=Math.cos(yaw),sy=Math.sin(yaw),cx=(lb.min.x+lb.max.x)/2,cz=(lb.min.z+lb.max.z)/2,
       toE=(lx,lz)=>[g.position.x+(lx*cy+lz*sy)*sc,g.position.z+(-lx*sy+lz*cy)*sc],C=toE(cx,cz),P=[],H=[];
@@ -1362,7 +1362,7 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
     g.rotation.z=Math.asin(clamp(-nl.x,-1,1));g.rotation.x=Math.atan2(nl.z,nl.y);g.updateMatrix();
     // put the foot of the thing (its own ground level, so things meant to sink a little into the sand still do) on the plane
     const bot=new V3(cx,0,cz).multiplyScalar(sc).applyQuaternion(q.setFromEuler(g.rotation));g.position.y=pl.a-bot.y;
-    g.position.x+=0;g.updateMatrixWorld(true);done.push(g);}}
+    g.userData.baseY=g.position.y;g.updateMatrixWorld(true);done.push(g);}}
 function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);applyWater();computeObst();applyLook();}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
 let BIGROCKS=[],OBST=[];const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
@@ -1649,16 +1649,17 @@ cv.addEventListener('wheel',e=>{if(tool!=='arrange')return;setNDC(e);const o=hit
 cv.addEventListener('pointerdown',e=>{if(twist)return;snd.ac();if(S)S.lastTouch=T;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
   if(tool==='toy')startToy();
-  if(tool==='arrange'){dragItem=hitItem();if(dragItem)selItem=dragItem;}
+  if(tool==='arrange'){dragItem=hitItem();if(dragItem){selItem=dragItem;findRiders(dragItem);}}
   if(tool==='peb')pebbleBrush(true);});
 cv.addEventListener('pointermove',e=>{setNDC(e);ptr.world=worldPoint();ptr.seen=T;if(!ptr.down)return;
   const px=Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y);ptr.x=e.clientX;ptr.y=e.clientY;ptr.moved+=px;
   if(tool==='wash')wipe(px);else if(tool==='toy'&&toy)toy.target=toyTarget(ptr.world)||toy.target;
   else if(tool==='peb')pebbleBrush(false);
   else if(tool==='hand'&&ptr.onBall&&BALL&&ptr.moved>6)ballDrag();
-  else if(tool==='arrange'&&dragItem){const fp=floorPoint();if(fp){dragItem.position.x=clamp(fp.x,-XW(),XW());dragItem.position.z=clamp(fp.z,-1.3,0.7);const nw=performance.now();if(nw-(settleRings.t||0)>60){settleRings.t=nw;settleRings(ENV);}}}});
+  else if(tool==='arrange'&&dragItem){const fp=surfPoint()||floorPoint();if(fp){dragItem.position.x=clamp(fp.x,-XW(),XW());dragItem.position.z=clamp(fp.z,-1.3,0.7);for(const r of RIDERS){r.o.position.x=dragItem.position.x+r.dx;r.o.position.z=dragItem.position.z+r.dz;}const nw=performance.now();if(nw-(settleRings.t||0)>60){settleRings.t=nw;settleRings(ENV);}}}});
 function up(){if(!ptr.down)return;ptr.down=false;if(ptr.onBall&&BALL){ptr.onBall=false;if(BALL.grab){BALL.grab=false;BALL.vel.clampLength(0,1.6);}else{BALL.vel.set(rnd(-0.15,0.15),0.55,0);}return;}lastPeb=null;if(dragPeb)pebbleDrop();if(pebDirty){pebDirty=false;persist();}
-  if(dragItem){const it=dragItem.userData.item;it.x=+(dragItem.position.x/XU).toFixed(3);it.z=+dragItem.position.z.toFixed(2);it.t=Date.now();dragItem=null;settleRings(ENV);computeObst();persist();}if(ptr.moved<12&&performance.now()-ptr.t0<380)tap();if(tool==='toy')endToy(false);}
+  if(dragItem){const it=dragItem.userData.item,nw=Date.now();it.x=+(dragItem.position.x/XU).toFixed(3);it.z=+dragItem.position.z.toFixed(2);it.t=nw;
+    RIDERS.forEach((r,k)=>{const ri=r.o.userData.item;ri.x=+(r.o.position.x/XU).toFixed(3);ri.z=+r.o.position.z.toFixed(2);ri.t=nw+1+k;});RIDERS=[];dragItem=null;settleRings(ENV);computeObst();persist();}if(ptr.moved<12&&performance.now()-ptr.t0<380)tap();if(tool==='toy')endToy(false);}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // feeding works anywhere over the tank: if a tap lands on something see-through above the canvas (not a button or a menu), it still drops food
 {let fd=null;addEventListener('pointerdown',e=>{fd=tool==='food'&&e.target!==cv&&!e.target.closest('button,a,input,textarea,select,label,.sheet,.card,[role=dialog]')?{x:e.clientX,y:e.clientY,t:performance.now()}:null;},true);
@@ -2039,6 +2040,8 @@ function mergeProg(a,b){if(!a)return b;if(!b)return a;a=normProg(JSON.parse(JSON
 // gifted fish are never lost in a sync: the lists from both sides are combined (the newer side's show/hide choice wins)
 function friendKeys(list){const n={};return (list||[]).map(f=>{if(!f)return '';if(f.id)return f.id;const k=f.from||'';n[k]=(n[k]||0)+1;return k+'#'+n[k];});}
 function mergeFriends(win,lose){const out=(win||[]).filter(Boolean),keys=new Set(friendKeys(out)),lk=friendKeys(lose);(lose||[]).forEach((f,i)=>{if(f&&!keys.has(lk[i])){out.push(f);keys.add(lk[i]);}});return out.slice(-6);}
+const FT_KEYS=['toy','water','stk','snails'];
+function ftouch(k){(save.ft=save.ft||{})[k]=Date.now();}
 function mergeRec(a,b){if(!a)return b;if(!b)return a;const ua=a.changed||a.updated||0,ub=b.changed||b.updated||0,w=ub>ua?b:a,l=ub>ua?a:b;
   let sv=w.save;if(sv&&l.save&&((l.save.friends||[]).length||(sv.friends||[]).length)){sv=Object.assign({},sv,{friends:mergeFriends(sv.friends,l.save.friends)});}
   // decorations owned on either copy stay owned; one the newer copy has never had keeps its spot from the other copy
@@ -2055,6 +2058,12 @@ function mergeRec(a,b){if(!a)return b;if(!b)return a;const ua=a.changed||a.updat
   if(sv&&l.save){const A=sv,Bs=l.save,pl=Object.assign({},Bs.pals||{},A.pals||{});for(const k in Bs.pals||{})if(pl[k]&&!pl[k].e&&Bs.pals[k].e)pl[k]=Object.assign({},pl[k],{e:Bs.pals[k].e});
     const pin=Object.assign({},Bs.preqIn||{},A.preqIn||{}),pout=Object.assign({},Bs.preqOut||{},A.preqOut||{});for(const k in pl){delete pin[k];delete pout[k];}
     sv=Object.assign({},sv,{pals:pl,preqIn:pin,preqOut:pout,idh:A.idh||Bs.idh,palMig:A.palMig||Bs.palMig});}
+  // settings that change on their own (play stone, water, stickers, snails) carry their own time, so the latest choice wins
+  // even when the rest of the newer save came from another device
+  if(sv&&l.save){const fa=sv.ft||{},fb=l.save.ft||{},ft=Object.assign({},fa);let tk=null;
+    for(const k of FT_KEYS){if((fb[k]||0)>(fa[k]||0)){ft[k]=fb[k];if(k==='snails')sv=Object.assign({},sv,{snails:(l.save.snails||[]).slice()});
+      else if(l.save.tank){tk=tk||Object.assign({},sv.tank||{});if(l.save.tank[k]===undefined)delete tk[k];else tk[k]=l.save.tank[k];}}}
+    sv=Object.assign({},sv,{ft});if(tk)sv.tank=tk;}
   {const fa=sv&&sv.pets&&sv.pets.fish,fb=l.save&&l.save.pets&&l.save.pets.fish;if(fa&&fb&&fb.look&&(fb.look.t||0)>((fa.look&&fa.look.t)||0))sv=Object.assign({},sv,{pets:Object.assign({},sv.pets,{fish:Object.assign({},fa,{look:fb.look})})});}
   return {updated:Math.max(ua,ub),save:sv,prog:mergeProg(a.prog,b.prog)};}
 // my own save as it should go online: while visiting, the tank on screen is the friend's, so put mine back in
@@ -2161,7 +2170,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129161341';
+const BUILD='20261129222320';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2232,13 +2241,13 @@ function openSnails(){const list=save.snails=save.snails||[],mx=snailMax();if(SN
   const el=$('#snailKinds');el.textContent='';
   list.forEach((sn,i)=>{const d=document.createElement('div');d.className='item snitem';d.setAttribute('aria-pressed',i===SNSEL);d.onclick=()=>{SNSEL=i;openSnails();};
     const im=document.createElement('img');im.alt='';im.src=SNTHK[[sn.k,sn.b,sn.s].join('|')]||'';const x=document.createElement('button');x.type='button';x.className='snx';x.textContent='✕';x.setAttribute('aria-label','remove');
-    x.onclick=e=>{e.stopPropagation();list.splice(i,1);persist();rebuildTank();openSnails();};d.append(im,x);el.appendChild(d);});
+    x.onclick=e=>{e.stopPropagation();list.splice(i,1);ftouch('snails');persist();rebuildTank();openSnails();};d.append(im,x);el.appendChild(d);});
   if(list.length<mx){const d=document.createElement('button');d.type='button';d.className='item snadd';d.textContent='+';d.setAttribute('aria-label','add a snail');
-    d.onclick=()=>{list.push({k:'gold',t:Date.now()});SNSEL=list.length-1;persist();rebuildTank();openSnails();};el.appendChild(d);}
+    d.onclick=()=>{list.push({k:'gold',t:Date.now()});ftouch('snails');SNSEL=list.length-1;persist();rebuildTank();openSnails();};el.appendChild(d);}
   const cl=$('#snailCols');cl.textContent='';cl.hidden=SNSEL<0;if(SNSEL>=0){const sn=list[SNSEL],base=SNAILK.find(k=>k.id===sn.k)||SNAILK[0];
     for(const [lab,key,cols,def] of [['body','b',SN_BODY,base.body],['shell','s',SN_SHELL,base.shell]]){const row=document.createElement('div');row.className='swrow';const t=document.createElement('span');t.textContent=lab;row.appendChild(t);
       const cur=sn[key]??def;cols.forEach(c=>{const w=document.createElement('button');w.type='button';w.className='sw';w.style.background='#'+c.toString(16).padStart(6,'0');w.setAttribute('aria-pressed',cur===c);w.setAttribute('aria-label',lab+' colour');
-        w.onclick=()=>{sn[key]=c;persist();rebuildTank();openSnails();};row.appendChild(w);});cl.appendChild(row);}}
+        w.onclick=()=>{sn[key]=c;ftouch('snails');persist();rebuildTank();openSnails();};row.appendChild(w);});cl.appendChild(row);}}
   $('#tank').hidden=true;$('#snailSheet').hidden=false;}
 $('#snailBtn').onclick=openSnails;$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;openTank();};
 $('#friendsBtn').onclick=()=>{if(!(save.friends||[]).length)return;$('#tank').hidden=true;openFriends();$('#friendsSheet').hidden=false;};
@@ -2602,14 +2611,14 @@ function openTank(){renderTank();$('#tank').hidden=false;}
 const SUBS=['waterMenu','decorMenu','lampMenu','toyMenu'];
 function openSub(id){$('#tank').hidden=true;SUBS.forEach(k=>$('#'+k).hidden=k!==id);renderTank();friendsLabel();}
 $('#waterMenuBtn').onclick=()=>openSub('waterMenu');$('#toyMenuBtn').onclick=()=>openSub('toyMenu');
-$('#toyRow').addEventListener('click',e=>{const b=e.target.closest('[data-toy]'),k=b&&b.dataset.toy;if(!k)return;save.tank.toy=k;setToy(k);persist();renderTank();});$('#decorMenuBtn').onclick=()=>setEdit('arrange');
+$('#toyRow').addEventListener('click',e=>{const b=e.target.closest('[data-toy]'),k=b&&b.dataset.toy;if(!k)return;save.tank.toy=k;ftouch('toy');setToy(k);persist();renderTank();});$('#decorMenuBtn').onclick=()=>setEdit('arrange');
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SUBS.forEach(k=>$('#'+k).hidden=true);openTank();});
 $('#tankClose').onclick=()=>{$('#tank').hidden=true;};
 function renderLamps(){const el=$('#lampRow'),cur=save.lamp||'warm';el.textContent='';
   for(const k in LAMPS){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',k===cur);const i=document.createElement('i');i.style.setProperty('--lc','rgb('+LAMPS[k].c+')');
     const t=document.createElement('span');t.textContent=k;b.append(i,t);b.onclick=()=>{save.lamp=k;persist();renderLamps();};el.appendChild(b);}}
 $('#lampMenuBtn').onclick=()=>{openSub('lampMenu');renderLamps();};$('#lampClose').onclick=()=>{$('#lampMenu').hidden=true;openTank();};
-$('#waterRow').addEventListener('click',e=>{const b=e.target.closest('[data-w]'),w=b&&b.dataset.w;if(!w)return;save.tank.water=w;applyWater();persist();renderTank();});
+$('#waterRow').addEventListener('click',e=>{const b=e.target.closest('[data-w]'),w=b&&b.dataset.w;if(!w)return;save.tank.water=w;ftouch('water');applyWater();persist();renderTank();});
 function setEdit(m){if(toy)endToy(true);if(m==='arrange')tool='arrange';else if(m==='stk')tool='stk';else{tool='peb';S.pebMode=m;}$('#stkRow').hidden=m!=='stk';$('#stkTab').hidden=!(save.tank&&save.tank.owned&&save.tank.owned.glowstk);stkPick();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#ownSheet').hidden=true;
   $('#pebRow').hidden=m==='arrange'||m==='stk';$('#pebTab').setAttribute('aria-pressed',m!=='arrange'&&m!=='stk');
   document.body.classList.add('editing');$('#editBar').hidden=false;R.g.visible=false;say('');
@@ -2634,10 +2643,10 @@ function stkTick(dt){if(!STK)return;STKGLOW=damp(STKGLOW,lightsOff&&!TV.on?1:0,2
 function stkPick(){S.stkShape=S.stkShape||'star';S.stkCol=S.stkCol||'y';document.querySelectorAll('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sk===S.stkShape));document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===S.stkCol));}
 document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{S.stkShape=b.dataset.sk;stkPick();});document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.stkCol=b.dataset.sc;stkPick();});
 function stkTap(){if(!STK)return;const hit=ray.intersectObjects(STK.children,true).find(h=>h.object.isMesh);
-  if(hit){let g=hit.object;while(g.parent!==STK)g=g.parent;const q=g.userData.q;save.tank.stk=(save.tank.stk||[]).filter(x=>x!==q);STK.remove(g);persist();snd.pop&&snd.pop();return;}
+  if(hit){let g=hit.object;while(g.parent!==STK)g=g.parent;const q=g.userData.q;save.tank.stk=(save.tank.stk||[]).filter(x=>x!==q);ftouch('stk');STK.remove(g);persist();snd.pop&&snd.pop();return;}
   const pl=new THREE.Plane(new V3(0,0,1),0),zw=world.localToWorld(new V3(0,0,STK_ZB)).z;pl.constant=-zw;const p=ray.ray.intersectPlane(pl,new V3());if(!p)return;world.worldToLocal(p);
   if(Math.abs(p.x)>B.hw-0.06||p.y<B.floor+0.05||p.y>B.surf-0.08)return;const L=save.tank.stk=(save.tank.stk||[]);if(L.length>=150){toast('the glass is full of stickers');return;}
-  const q=[+(p.x/XU).toFixed(3),+((p.y-B.floor)/(B.surf-B.floor)).toFixed(3),S.stkShape||'star',S.stkCol||'y',+rnd(-0.5,0.5).toFixed(2)];L.push(q);const g=stkMesh(q);g.scale.setScalar(0.01);STK.add(g);g.userData.pop=0;persist();snd.pop&&snd.pop();}
+  const q=[+(p.x/XU).toFixed(3),+((p.y-B.floor)/(B.surf-B.floor)).toFixed(3),S.stkShape||'star',S.stkCol||'y',+rnd(-0.5,0.5).toFixed(2)];L.push(q);const g=stkMesh(q);g.scale.setScalar(0.01);STK.add(g);g.userData.pop=0;ftouch('stk');persist();snd.pop&&snd.pop();}
 function endEdit(){tool='hand';document.body.classList.remove('editing');$('#editBar').hidden=true;R.g.visible=true;renderUI();}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setEdit(b.dataset.p));
 $('#arrangeBtn').onclick=()=>setEdit('arrange');
@@ -2693,7 +2702,22 @@ function pebbleBrush(start){const fp=floorPoint();if(!fp)return;
   for(const d of DECOS.slice()){const q=d.m.position;if(left()&&Math.hypot(q.x-fp.x,q.z-fp.z)<0.2+d.r){ENV.remove(d.m);DECOS.splice(DECOS.indexOf(d),1);n++;}}
   if(n){save.tank.deco=DECOS.map(d=>d.q);snd.pop();pebDirty=true;if(PROG&&!VISIT){PROG.pg[DEV]=(PROG.pg[DEV]||0)+n;updateStats();}}
   else if(!left()&&start&&!pebbleBrush.told){pebbleBrush.told=1;toast('at least 20 stones stay in the tank',2.6);}}
-var dragItem=null;
+var dragItem=null,RIDERS=[];
+// things sitting on top of the one being dragged (a vase on a credenza) ride along with it and stay on top
+function findRiders(d){RIDERS=[];world.updateMatrixWorld(true);const db=new THREE.Box3().setFromObject(d),h=db.max.y-db.min.y;
+  const up=[d];let grew=true;while(grew){grew=false;for(const o of ITEMS_ON){if(up.includes(o))continue;const ob=new THREE.Box3().setFromObject(o),cx=(ob.min.x+ob.max.x)/2,cz=(ob.min.z+ob.max.z)/2;
+    for(const u of up){const ub=new THREE.Box3().setFromObject(u);if(ob.min.y>ub.min.y+(ub.max.y-ub.min.y)*0.35&&cx>ub.min.x&&cx<ub.max.x&&cz>ub.min.z-0.02&&cz<ub.max.z+0.02){up.push(o);grew=true;break;}}}}
+  RIDERS=up.slice(1).map(o=>({o,dx:o.position.x-d.position.x,dz:o.position.z-d.position.z}));}
+// while dragging, pointing at the top of another decoration puts the thing there (on top), instead of on the floor hidden behind it
+function surfPoint(){const ex=new Set([dragItem,...RIDERS.map(r=>r.o)]),list=ITEMS_ON.filter(o=>!ex.has(o));if(!list.length)return null;
+  const hs=ray.intersectObjects(list,true);for(const h of hs){if(h.object.userData.fx||!h.face)continue;const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    let o=h.object;while(o&&!o.userData.item)o=o.parent;if(!o)return null;const bb=new THREE.Box3().setFromObject(o);
+    // the camera looks at the tank almost level, so tops are hard to point at: pointing at the upper half of a thing's front also means "on top"
+    if(n.y<=0.6&&h.point.y<bb.min.y+(bb.max.y-bb.min.y)*0.5)return null;
+    // keep the dragged thing's footprint on the top so it sits there instead of tipping off the edge
+    const db=new THREE.Box3().setFromObject(dragItem),hx=(db.max.x-db.min.x)/2,hz=(db.max.z-db.min.z)/2,
+      fit=(v,a,b,r)=>b-a>2*r?clamp(v,a+r,b-r):(a+b)/2;
+    return new V3(fit(h.point.x,bb.min.x,bb.max.x,hx),bb.max.y,fit(n.y>0.6?h.point.z:(bb.min.z+bb.max.z)/2,bb.min.z,bb.max.z,hz));}return null;}
 function hitItem(){const list=GPLACE?ITEMS_ON.filter(o=>o.userData.item===GPLACE.it):ITEMS_ON;const hs=ray.intersectObjects(list,true);if(!hs.length)return null;let o=hs[0].object;while(o&&!o.userData.item)o=o.parent;return o;}
 /* ---- capture just the tank as a picture ---- */
 function captureTank(){const w=innerWidth,h=innerHeight,pr=Math.min(2,(devicePixelRatio||1));renderer.setPixelRatio(pr);renderer.setSize(w,h,false);renderer.render(scene,camera);
