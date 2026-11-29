@@ -2107,7 +2107,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129152213';
+const BUILD='20261129152511';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -3257,8 +3257,8 @@ $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
 const UPDATES=[
  {v:'2.0',d:'2026-11-30',
-  en:['The shop now takes pebbles instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','Glow stickers in the shop: stick as many as you like on the back glass in white, yellow or green; they glow at night and while your fish sleeps','Mid-century furniture in the shop','Double-tap a friend\u2019s fish and everyone plays chase','Friend fish eat the food yours leaves','Swap your fish\u2019s play stone in edit','8 new muted fish colours','Rock stacking is now a race: stack as high as you can in 20 seconds','Your pebbles show under your level; each gravel stone you add in edit costs one (picking stones up gives them back)','After a duel both fish get pebbles; once you have every ring, a win gives xp'],
-  ko:['이제 상점은 경험치 대신 조약돌로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점에 야광 스티커가 생겼어요. 뒷유리에 원하는 만큼 붙이고 흰색·노란색·초록색을 고를 수 있어요. 밤이나 물고기가 잘 때 빛나요','상점에 미드센추리 가구가 생겼어요','친구 물고기를 두 번 탭하면 다 같이 쫓기 놀이를 해요','내 물고기가 남긴 먹이는 친구 물고기들이 먹어요','편집 > 놀이 돌에서 물고기 장난감을 바꿀 수 있어요','톤다운된 물고기 색 8가지가 추가됐어요','돌 쌓기는 이제 20초 동안 최대한 높이 쌓는 경주예요','레벨 아래에 내 조약돌 개수가 보여요. 편집에서 자갈을 하나 놓을 때마다 조약돌 1개가 들어요 (치우면 돌려받아요)','결투가 끝나면 둘 다 조약돌을 받고, 반지를 다 모았으면 이길 때 경험치를 받아요']}];
+  en:['The shop now takes pebbles instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: mid-century furniture, and glow stickers for the back glass that shine at night','8 new muted fish colours','Swap your fish\u2019s play stone in edit'],
+  ko:['이제 상점은 경험치 대신 조약돌로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: 미드센추리 가구, 그리고 밤에 빛나는 뒷유리 야광 스티커','톤다운된 물고기 색 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 장난감을 바꿀 수 있어요']}];
 const updNew=()=>UPDATES.length&&parseFloat(UPDATES[0].v)>parseFloat(save.updSeen||'0');
 function bellDot(){$('#bellDot').hidden=!((save.inbox||[]).some(i=>i.n)||updNew());}
 // when a notification came in, on this device's own clock: just the time for today, the date and time before that
