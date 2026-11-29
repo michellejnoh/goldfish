@@ -1092,10 +1092,10 @@ function buildFish(lo){
       return [-0.66-r*Math.cos(a)-0.05*u,0.03+t*0.12*(1-u)+r*Math.sin(a)*0.9-0.1*u*u,s*(0.03+0.3*Math.pow(u,1.2))+0.06*u*u*Math.sin(t*4+s)];}};
   R.mkFins=fs=>{const rb=fs==='ribbon',tf=TAILF[fs]||TAILF.fan;
   for(const s of [-1,1])addFin(finGeo(lo?22:44,30,tf(s),(u,v)=>finCol(u,v*2-1,0.95,0.6)),true);
-  addFin(finGeo(18,14,rb?(u,v)=>{const x0=0.12-u*0.56,b=topY(x0)-0.05,h=0.9*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.95+0.03)),1.2)*(1-0.2*u);return [x0-v*h*0.28,b+v*h,0,v];}
+  addFin(finGeo(18,14,rb?(u,v)=>{const x0=0.12-u*0.56,b=topY(x0)-0.05,h=0.9*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.95+0.03)),1.2)*(1-0.2*u);return [x0-v*h*(0.4+0.25*v),b+v*h*(1-0.06*v),0,v];}
     :(u,v)=>{const x0=0.2-u*0.72,b=topY(x0)-0.05,h=0.72*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.9+0.07)),0.75)*(1-0.32*u)+0.012*Math.sin(u*17);
     return [x0-v*h*0.62*(0.55+0.45*v),b+v*h*(1-0.12*v),0,v];},(u,v)=>finCol(v,u*2-1,0.95,0.55,OD),'u'),true);
-  for(const s of [-1,1])addFin(finGeo(10,10,rb?(u,v)=>{const x0=-0.36-u*0.2,b=-botY(x0)+0.05,h=0.52*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.95+0.03)),1.2);return [x0-v*h*0.3,b-v*h,s*(0.05+v*0.09),v];}
+  for(const s of [-1,1])addFin(finGeo(10,10,rb?(u,v)=>{const x0=-0.36-u*0.2,b=-botY(x0)+0.05,h=0.52*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.95+0.03)),1.2);return [x0-v*h*(0.42+0.25*v),b-v*h*(1-0.06*v),s*(0.05+v*0.09),v];}
     :(u,v)=>{const x0=-0.34-u*0.26,b=-botY(x0)+0.05,h=0.44*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.88+0.08)),0.7)*(1-0.25*u);
     return [x0-v*h*0.6*(0.5+0.5*v),b-v*h,s*(0.05+v*0.09),v];},(u,v)=>finCol(v,u*2-1,0.92,0.55),'u'),true);
   const fan=(len,sp)=>finGeo(14,14,rb?(u,v)=>{const q=v*2-1,a=q*sp*0.7,r=u*len*1.1*Math.pow(1-q*q,0.8);return [-r*Math.cos(a)*0.9,-r*Math.sin(a)*0.45-u*0.1,0];}
@@ -2145,7 +2145,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129153347';
+const BUILD='20261129153829';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
