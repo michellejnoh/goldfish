@@ -415,6 +415,7 @@ body.lookdock #viewArrows{display:flex}
     <p class="sec">my fish</p>
     <button type="button" class="mrow" id="colorBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 1.9-1 1.4-2-.6-1.2.3-2.3 1.5-2.3h2.3a3.8 3.8 0 0 0 3.8-3.8c0-5.2-4-9.5-9-9.5z"/><circle cx="7.8" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.1" fill="currentColor"/><circle cx="15" cy="7.6" r="1.1" fill="currentColor"/></svg></span><span class="mt"><b>color</b><small>25 shades to choose from</small></span></button>
     <button type="button" class="mrow" id="patBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 12.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 17.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span><span class="mt"><b>pattern</b><small>fade, dark fins &amp; patches</small></span></button>
+    <button type="button" class="mrow" id="finBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12C9 8 5 5 3 5c1 3 1 11 0 14 2 0 6-3 9-7z"/><path d="M12 12c3-2 6-2 9 0-3 2-6 2-9 0z"/></svg></span><span class="mt"><b>fins</b><small>fantail, veil, butterfly, ribbon, halfmoon</small></span></button>
     <button type="button" class="mrow" id="skinBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 17L3 7.8l5 4.2 4-6.5 4 6.5 5-4.2-1.2 9.2z"/><path d="M4.8 20.2h14.4"/></svg></span><span class="mt"><b>skin</b><small>special looks, like christmas</small></span></button>
     <button type="button" class="mrow" id="friendsBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(-0.5 0.5) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g><g transform="translate(8.2 9.4) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g></svg></span><span class="mt"><b>friends’ fish</b><small id="friendsTxt"></small></span></button>
     <button type="button" class="mrow" id="snailBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.5h15.5c1.5 0 2.5-1 2.5-2.5V13"/><path d="M19.5 13l-1.2-4.5M21 13l.8-4.3"/><circle cx="10.5" cy="12" r="5.2"/><path d="M10.5 12a2 2 0 1 1 2-2"/></svg></span><span class="mt"><b>snails</b><small id="snailSub">up to two for each fish</small></span></button>
@@ -486,6 +487,14 @@ body.lookdock #viewArrows{display:flex}
     <h2>fish color</h2>
     <div class="lookgrid" id="colorList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="colorsClose">back</button></div>
+  </div>
+</div>
+<div class="sheet dock" id="finsSheet" hidden>
+  <div class="card">
+    <h2>fins</h2>
+    <p class="small">the shape of your fish’s tail and fins</p>
+    <div class="lookgrid pat" id="finList"></div>
+    <div class="row2 topclose"><span></span><button type="button" class="go" id="finsClose">back</button></div>
   </div>
 </div>
 <div class="sheet dock" id="skins" hidden>
@@ -600,7 +609,7 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'heart':'하트','sparkle':'반짝','fishy':'물고기','bubbles':'방울','cucumber':'오이','yum':'냠','crunch':'아삭','zucchini':'애호박','banana':'바나나',
 'a little fish like yours · 50 pebbles':'내 금붕어를 닮은 작은 물고기 · 조약돌 50','send · 50 pebbles':'보내기 · 조약돌 50','friends’ fish':'친구 물고기','tap a fish to show or hide it in your tank':'물고기를 탭해서 어항에 보이거나 숨겨요','no skin':'스킨 없음','little fish your friends send you swim here':'친구가 보낸 작은 물고기가 여기서 헤엄쳐요',
 'visit · type a friend’s username to visit their tank, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'방문 · 친구 아이디를 입력해 어항에 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','duel':'결투','notifications':'알림','nothing yet':'아직 없어요','snails':'달팽이','up to two for each fish':'물고기 한 마리당 두 마리까지','gold shell':'금와','white body':'백와','black & brown':'흑백와','black & gold':'흑금와','all black':'흑와','put away':'치우기','tap a decoration first':'먼저 장식을 눌러 주세요','my fish':'내 금붕어','tank':'어항','more':'더보기','tank view':'어항 뷰','see your tank in its room':'방 안의 어항 보기','photo':'사진','save a picture of your tank':'어항 사진 저장','sound':'소리','on':'켜짐','off':'꺼짐','account & language':'계정 · 언어','friends':'친구','visit a keeper by username, or tap one you’ve visited':'아이디로 놀러 가거나, 전에 갔던 친구를 눌러요','gift':'선물','home':'집','rings':'반지','won in duels':'결투에서 얻어요',
-'your level · tap for missions. your fish grows every 5 levels':'레벨 · 누르면 미션이 나와요. 5레벨마다 금붕어가 자라요','shop · winter decorations, crystals and rings':'상점 · 겨울 장식, 크리스탈, 반지','friends · visit a keeper, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'친구 · 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','more · tank view, photos, sound, account and language':'더보기 · 어항 뷰, 사진, 소리, 계정과 언어','winter':'겨울','crystals':'크리스탈','amethyst':'자수정','rose quartz':'로즈 쿼츠','citrine':'시트린','aquamarine':'아쿠아마린','fluorite':'형석','rings · won in duels':'반지 · 결투에서 얻어요','win a duel':'결투에서 이기면','tallest tower wins':'더 높이 쌓으면 승리','keep the stones on your nose longest':'코 위 돌을 끝까지 지키면 승리','the fish play it out in the tank · winner gets a ring (or +100 xp) · pebbles for both':'물고기들이 어항에서 직접 겨뤄요 · 이기면 반지 (다 있으면 +100 xp) · 둘 다 조약돌을 받아요','notifications':'알림','turn on':'켜기','turn off':'끄기','notifications are on':'알림이 켜져 있어요','notifications · add Goldfish to your home screen first':'알림 · 먼저 Goldfish를 홈 화면에 추가해 주세요',"notifications aren’t available here":'여기서는 알림을 쓸 수 없어요','notifications are blocked in settings':'설정에서 알림이 꺼져 있어요','rock stacking':'돌 쌓기','rock balancing':'돌 균형 잡기','who stacks the tallest tower':'누가 더 높이 쌓나','whose stack stays up longer':'누구 탑이 더 오래 버티나','pick a game. winning is pure luck · the winner gets a shiny winner ring (+50 xp)':'게임을 골라요. 승패는 순전히 운 · 이기면 반짝이는 승리 반지 (+50 xp)','winner ring':'승리 반지','skin':'스킨','special looks, like christmas':'크리스마스 같은 특별한 모습','a skin is worn over your color and pattern · tap it again to reshuffle':'스킨은 색과 무늬 위에 입혀져요 · 한 번 더 누르면 모양이 바뀌어요','none':'없음','christmas':'크리스마스','at least 20 stones stay in the tank':'어항에는 돌이 최소 20개 남아 있어야 해요','skip':'건너뛰기',
+'your level · tap for missions. your fish grows every 5 levels':'레벨 · 누르면 미션이 나와요. 5레벨마다 금붕어가 자라요','shop · winter decorations, crystals and rings':'상점 · 겨울 장식, 크리스탈, 반지','friends · visit a keeper, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'친구 · 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','more · tank view, photos, sound, account and language':'더보기 · 어항 뷰, 사진, 소리, 계정과 언어','winter':'겨울','crystals':'크리스탈','amethyst':'자수정','rose quartz':'로즈 쿼츠','citrine':'시트린','aquamarine':'아쿠아마린','fluorite':'형석','rings · won in duels':'반지 · 결투에서 얻어요','win a duel':'결투에서 이기면','tallest tower wins':'더 높이 쌓으면 승리','keep the stones on your nose longest':'코 위 돌을 끝까지 지키면 승리','the fish play it out in the tank · winner gets a ring (or +100 xp) · pebbles for both':'물고기들이 어항에서 직접 겨뤄요 · 이기면 반지 (다 있으면 +100 xp) · 둘 다 조약돌을 받아요','notifications':'알림','turn on':'켜기','turn off':'끄기','notifications are on':'알림이 켜져 있어요','notifications · add Goldfish to your home screen first':'알림 · 먼저 Goldfish를 홈 화면에 추가해 주세요',"notifications aren’t available here":'여기서는 알림을 쓸 수 없어요','notifications are blocked in settings':'설정에서 알림이 꺼져 있어요','rock stacking':'돌 쌓기','rock balancing':'돌 균형 잡기','who stacks the tallest tower':'누가 더 높이 쌓나','whose stack stays up longer':'누구 탑이 더 오래 버티나','pick a game. winning is pure luck · the winner gets a shiny winner ring (+50 xp)':'게임을 골라요. 승패는 순전히 운 · 이기면 반짝이는 승리 반지 (+50 xp)','winner ring':'승리 반지','skin':'스킨','fins':'지느러미','fantail, veil, butterfly, ribbon, halfmoon':'부채, 베일, 나비, 리본, 반달','the shape of your fish’s tail and fins':'물고기 꼬리와 지느러미 모양','fantail':'부채','veil':'베일','butterfly':'나비','ribbon':'리본','halfmoon':'반달','special looks, like christmas':'크리스마스 같은 특별한 모습','a skin is worn over your color and pattern · tap it again to reshuffle':'스킨은 색과 무늬 위에 입혀져요 · 한 번 더 누르면 모양이 바뀌어요','none':'없음','christmas':'크리스마스','at least 20 stones stay in the tank':'어항에는 돌이 최소 20개 남아 있어야 해요','skip':'건너뛰기',
 'hand · drag to lead your fish, tap to call it, tap the fish or a snail to say hi':'손 · 끌어서 금붕어를 데려가고, 탭해서 부르고, 금붕어나 달팽이를 탭하면 인사해요',
 'food · tap the water to sprinkle flakes':'먹이 · 물을 탭해서 먹이를 뿌려요','clean · when the glass gets dirty, rub it clean':'청소 · 유리가 더러워지면 문질러서 닦아요',
 'toy · drag the lure and let your fish chase it':'장난감 · 미끼를 끌면 금붕어가 쫓아와요','sleep · turns the lights off so your fish can rest':'재우기 · 불을 꺼서 금붕어를 쉬게 해요',
@@ -970,7 +979,7 @@ vec3 porc(){vec3 p=vRest;float ink=0.;
 function porcOff(F){F.inner.traverse(o=>{if(o.userData.baseMat){o.material=o.userData.baseMat;delete o.userData.baseMat;}});}
 function porcOn(F,pc){F.inner.traverse(o=>{if(!o.isMesh||(o.material!==MAT_FISH&&o.material!==MAT_FIN))return;const g=o.geometry;if(!g.attributes.aRest&&g.userData.rest)g.setAttribute('aRest',new THREE.BufferAttribute(g.userData.rest,3));
   if(!g.attributes.aRest)return;o.userData.baseMat=o.material;o.material=porcMat(pc,o.material===MAT_FIN);});}
-function applyLook(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();porcOff(F);applyLook0(F,lk,st);if(lk.skin==='porcelain')porcOn(F,lk.pc||'blue');}
+function applyLook(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();setFins(F,lk.fin||'fan');porcOff(F);applyLook0(F,lk,st);if(lk.skin==='porcelain')porcOn(F,lk.pc||'blue');}
 function applyLook0(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();setCracker(F,lk.skin==='cracker');if(st===undefined)st=F===R?growStage():10;const Yc=youth(st);F.inner.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(F.inner.matrixWorld).invert(),m=new THREE.Matrix4(),v=new V3();
   const geos=[];F.inner.traverse(o=>{if(!o.isMesh||(o.material!==MAT_FISH&&o.material!==MAT_FIN))return;const g=o.geometry;
     if(!g.userData.rest){const src=g.userData.base0||g.attributes.position.array,rest=new Float32Array(src.length);m.multiplyMatrices(inv,o.matrixWorld);
@@ -986,7 +995,7 @@ function applyLook0(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();setCracker(F,lk
    coloring in and growing long fins toward the adult (lv 50). s = growth stage 0..10 (may be fractional) */
 function youth(s){const slim=clamp(1-s/3),pale=clamp(2-s),speck=clamp(Math.min(s-0.3,6.5-s)/1.5);
   return {size:0.3+0.7*Math.pow(s/10,1.1),lx:1+0.26*slim,ly:1-0.45*slim,lz:1-0.38*slim,eye:1+0.75*clamp(1-s/6),tail:0.42+0.58*clamp(s/8),fin:0.55+0.45*clamp(s/6),pale,speck};}
-function poseYouth(F,s,innerToo){const Y=youth(s);
+function poseYouth(F,s,innerToo){const Y=youth(s);F.ys=s;
   if(!F.tails){F.tails=[];F.inner.traverse(o=>{if(o.isMesh&&o.geometry.userData.kind==='tail')F.tails.push(o);});}
   for(const m of F.tails){m.scale.set(Y.tail,0.6+0.4*Y.tail,1);m.position.x=-0.66*(1-Y.tail);}
   for(const p of F.fins)p.scale.setScalar(Y.fin);
@@ -999,10 +1008,20 @@ function fishThumb(lk,st,big){if(!FT){const r=new THREE.WebGLRenderer({antialias
     const sc=new THREE.Scene(),f=buildFish();sc.add(f.g);f.g.rotation.set(0,-0.42,0.04);f.g.updateMatrixWorld(true);
     const bb=new THREE.Box3().setFromObject(f.g),c=bb.getCenter(new V3()),sz=bb.getSize(new V3()),cam=new THREE.PerspectiveCamera(24,168/120,0.05,50);
     const d=Math.max(sz.x/(2*Math.tan(Math.PI*12/180)*(168/120)),sz.y/(2*Math.tan(Math.PI*12/180)))*1.12;cam.position.set(c.x,c.y+d*0.08,c.z+d);cam.lookAt(c);FT={r,sc,f,cam};applyLook(f,lk,10);}
-  st=st===undefined?10:st;poseYouth(FT.f,st,true);applyLook(FT.f,lk,st);FT.f.g.scale.setScalar(typeof big==='number'?0.434*big:big?0.434:0.434*youth(st).size/youth(10).size);FT.r.render(FT.sc,FT.cam);return FT.r.domElement.toDataURL();}
+  st=st===undefined?10:st;poseYouth(FT.f,st,true);applyLook(FT.f,lk,st);const fk={veil:[0.8,0.1],ribbon:[0.74,0.16],halfmoon:[0.88,0.04]}[lk&&lk.fin]||[1,0];FT.f.g.position.x=fk[1];FT.f.g.scale.setScalar(fk[0]*(typeof big==='number'?0.434*big:big?0.434:0.434*youth(st).size/youth(10).size));FT.r.render(FT.sc,FT.cam);return FT.r.domElement.toDataURL();}
 
 /* ================= the goldfish ================= */
 let R;
+function finKind(g){if(!g.userData.flex)return;const b=g.userData.base0;let mnx=9,mxy=-9;for(let i=0;i<b.length;i+=3){mnx=Math.min(mnx,b[i]);mxy=Math.max(mxy,b[i+1]);}
+  g.userData.kind=mnx<-1.1?'tail':mxy>0.5?'dorsal':'fin';}
+const FIN_STYLES=['fan','veil','butterfly','ribbon','halfmoon'];
+// swap a fish's fins for another style: the old fin meshes go, new ones are built in their place and grown to the fish's age
+function setFins(F,fs){if(!F||!F.mkFins)return;if(!FIN_STYLES.includes(fs))fs='fan';if(F.fs===fs)return;
+  for(const o of F.inner.children.filter(o=>o.userData.fin)){F.inner.remove(o);o.traverse(m=>{if(m.isMesh)m.geometry.dispose();});}
+  for(let i=F.wave.length-1;i>=0;i--)if(F.wave[i].userData.fin)F.wave.splice(i,1);F.fins.length=0;const n0=F.wave.length,c0=F.inner.children.length;
+  F.mkFins(fs);for(let i=n0;i<F.wave.length;i++)finKind(F.wave[i]);
+  if(F.cracker)for(let i=c0;i<F.inner.children.length;i++){const o=F.inner.children[i];o.userData.wasVis=true;o.visible=false;}
+  F.tails=null;if(F.ys!==undefined)poseYouth(F,F.ys,false);}
 function buildFish(lo){
   const Or=C('#F2801C'),Dp=C('#D9501A'),Gd=C('#F7BE62'),Cr=C('#FCE4BE'),Rd=C('#E2461A');
   const O=[0.95,0.5,0.12],P=[0.99,0.72,0.47],Wh=[1,0.96,0.9];
@@ -1054,23 +1073,42 @@ function buildFish(lo){
     const a=(1-ss(0.05,0.9,u)*0.42)*(1-ss(0.93,1,u)*0.55)*(1-ss(0.9,1,Math.abs(t))*0.5);
     return [c[0]*ray,c[1]*ray,c[2]*ray,a];};
   const OD=[0.89,0.37,0.11];
-  const addFin=(g,wave)=>{const m=new THREE.Mesh(g,MAT_FIN);m.userData.part='tail';m.renderOrder=2;R.inner.add(m);if(wave){g.userData.base0=g.attributes.position.array.slice();R.wave.push(g);}return m;};
-  for(const s of [-1,1])// large double fantail
-    addFin(finGeo(lo?22:44,30,(u,v)=>{const t=v*2-1,at=Math.abs(t),Lv=1.45*(1-0.26*Math.pow(1-at,2))*(1-0.22*Math.pow(at,6))+0.045*Math.sin(t*11+s)+0.02*Math.sin(t*27+s*2);
-      return [-0.66-u*Lv,t*(0.12+0.47*Math.pow(u,0.85))*(1-0.16*Math.pow(u,6))-0.17*u*u+0.03,s*(0.03+0.4*Math.pow(u,1.2))+0.03*u*Math.sin(t*8)];},(u,v)=>finCol(u,v*2-1,0.95,0.6)),true);
-  addFin(finGeo(18,14,(u,v)=>{const x0=0.2-u*0.72,b=topY(x0)-0.05,h=0.72*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.9+0.07)),0.75)*(1-0.32*u)+0.012*Math.sin(u*17);
+  // fin styles: the tail (and for ribbon the other fins too) can be swapped later with setFins, so they're built by R.mkFins
+  const addFin=(g,wave)=>{const m=new THREE.Mesh(g,MAT_FIN);m.userData.part='tail';m.userData.fin=1;g.userData.fin=1;m.renderOrder=2;R.inner.add(m);if(wave){g.userData.base0=g.attributes.position.array.slice();R.wave.push(g);}return m;};
+  const TAILF={
+    fan:s=>(u,v)=>{const t=v*2-1,at=Math.abs(t),Lv=1.45*(1-0.26*Math.pow(1-at,2))*(1-0.22*Math.pow(at,6))+0.045*Math.sin(t*11+s)+0.02*Math.sin(t*27+s*2);
+      return [-0.66-u*Lv,t*(0.12+0.47*Math.pow(u,0.85))*(1-0.16*Math.pow(u,6))-0.17*u*u+0.03,s*(0.03+0.4*Math.pow(u,1.2))+0.03*u*Math.sin(t*8)];},
+    // long and draping, falling away like cloth
+    veil:s=>(u,v)=>{const t=v*2-1,at=Math.abs(t),Lv=2.0*(1-0.12*Math.pow(1-at,2))*(1-0.22*Math.pow(at,4))+0.07*Math.sin(t*3.6+s*0.7)+0.025*Math.sin(t*7.3+1);
+      return [-0.66-u*Lv,0.03+t*(0.12+0.58*Math.pow(u,0.8))-0.6*u*u*(1-0.25*t)+0.04*Math.sin(u*4+t*2),s*(0.03+0.22*Math.pow(u,1.2))+0.09*u*u*Math.sin(t*3+u*2.5+s)];},
+    // two lobes spread wide to the sides, like wings seen from above
+    butterfly:s=>(u,v)=>{const t=v*2-1,at=Math.abs(t),Lv=1.15*(1-0.32*Math.pow(1-at,3))*(1-0.18*Math.pow(at,5))+0.03*Math.sin(t*13);
+      return [-0.66-u*Lv,t*(0.12+0.55*Math.pow(u,0.8))-0.08*u*u+0.03,s*(0.04+0.95*Math.pow(u,1.05))];},
+    // a deep fork with long thin streamers
+    ribbon:s=>(u,v)=>{const t=v*2-1,at=Math.abs(t),Lv=1.0+1.55*Math.pow(at,2.6)+0.03*Math.sin(t*15);
+      return [-0.66-u*Lv,t*(0.12+0.5*Math.pow(u,0.9))-0.22*u*u+0.03,s*(0.03+0.32*Math.pow(u,1.2))];},
+    // a round soft fan with a gently rippled rim
+    halfmoon:s=>(u,v)=>{const t=v*2-1,at=Math.abs(t),a=t,r=u*(1.28+0.05*Math.sin(t*4.2+s)+0.018*Math.sin(t*11+s*2))*(1-0.06*Math.pow(at,6));
+      return [-0.66-r*Math.cos(a)-0.05*u,0.03+t*0.12*(1-u)+r*Math.sin(a)*0.9-0.1*u*u,s*(0.03+0.3*Math.pow(u,1.2))+0.06*u*u*Math.sin(t*4+s)];}};
+  R.mkFins=fs=>{const rb=fs==='ribbon',tf=TAILF[fs]||TAILF.fan;
+  for(const s of [-1,1])addFin(finGeo(lo?22:44,30,tf(s),(u,v)=>finCol(u,v*2-1,0.95,0.6)),true);
+  addFin(finGeo(18,14,rb?(u,v)=>{const x0=0.12-u*0.56,b=topY(x0)-0.05,h=0.9*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.95+0.03)),1.2)*(1-0.2*u);return [x0-v*h*0.28,b+v*h,0,v];}
+    :(u,v)=>{const x0=0.2-u*0.72,b=topY(x0)-0.05,h=0.72*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.9+0.07)),0.75)*(1-0.32*u)+0.012*Math.sin(u*17);
     return [x0-v*h*0.62*(0.55+0.45*v),b+v*h*(1-0.12*v),0,v];},(u,v)=>finCol(v,u*2-1,0.95,0.55,OD),'u'),true);
-  for(const s of [-1,1])addFin(finGeo(10,10,(u,v)=>{const x0=-0.34-u*0.26,b=-botY(x0)+0.05,h=0.44*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.88+0.08)),0.7)*(1-0.25*u);
+  for(const s of [-1,1])addFin(finGeo(10,10,rb?(u,v)=>{const x0=-0.36-u*0.2,b=-botY(x0)+0.05,h=0.52*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.95+0.03)),1.2);return [x0-v*h*0.3,b-v*h,s*(0.05+v*0.09),v];}
+    :(u,v)=>{const x0=-0.34-u*0.26,b=-botY(x0)+0.05,h=0.44*Math.pow(Math.sin(Math.PI*Math.min(1,u*0.88+0.08)),0.7)*(1-0.25*u);
     return [x0-v*h*0.6*(0.5+0.5*v),b-v*h,s*(0.05+v*0.09),v];},(u,v)=>finCol(v,u*2-1,0.92,0.55),'u'),true);
-  const fan=(len,sp)=>finGeo(14,14,(u,v)=>{const a=lerp(-sp,sp,v),r=u*len*(1-0.3*Math.pow(Math.abs(v*2-1),2))*(1+0.03*Math.sin(v*19));return [-r*Math.cos(a)*0.9,-r*Math.sin(a)*0.45-u*0.1,0];},(u,v)=>finCol(u,v*2-1,0.92,0.6));
+  const fan=(len,sp)=>finGeo(14,14,rb?(u,v)=>{const q=v*2-1,a=q*sp*0.7,r=u*len*1.1*Math.pow(1-q*q,0.8);return [-r*Math.cos(a)*0.9,-r*Math.sin(a)*0.45-u*0.1,0];}
+    :(u,v)=>{const a=lerp(-sp,sp,v),r=u*len*(1-0.3*Math.pow(Math.abs(v*2-1),2))*(1+0.03*Math.sin(v*19));return [-r*Math.cos(a)*0.9,-r*Math.sin(a)*0.45-u*0.1,0];},(u,v)=>finCol(u,v*2-1,0.92,0.6));
   [[0.3,-0.17,0.2,0.5,0.75,0.9,0],[0.02,-0.33,0.09,0.54,0.5,0.35,-0.35]].forEach(([x,y,z,l,sp,rx,rz])=>{for(const s of [-1,1]){
-    const p=new THREE.Group();p.position.set(x,y,z*s);p.rotation.set(rx*s,0,rz);p.userData.s=s;p.userData.bx=x;const m=new THREE.Mesh(fan(l,sp),MAT_FIN);m.renderOrder=2;m.userData.part='body';p.add(m);R.inner.add(p);R.fins.push(p);}});
+    const p=new THREE.Group();p.position.set(x,y,z*s);p.rotation.set(rx*s,0,rz);p.userData.s=s;p.userData.bx=x;p.userData.fin=1;const m=new THREE.Mesh(fan(l,sp),MAT_FIN);m.renderOrder=2;m.userData.part='body';p.add(m);R.inner.add(p);R.fins.push(p);}});
+  R.fs=fs;};
+  R.mkFins('fan');
   const px=new THREE.Mesh(new THREE.SphereGeometry(0.9,10,8),PROXY);px.position.set(-0.4,0,0);px.scale.set(1.7,1.1,0.9);px.userData.part='body';px.userData.proxy=true;R.inner.add(px);
   R.g.scale.setScalar(0.434);
   R.mouth=new V3(L+0.02,shift(1)+0.006,0);R.reach=(L+0.02)*0.434;
   bg.userData.base0=bg.attributes.position.array.slice();
-  R.wave.forEach(g=>{if(!g.userData.flex)return;const b=g.userData.base0;let mnx=9,mxy=-9;for(let i=0;i<b.length;i+=3){mnx=Math.min(mnx,b[i]);mxy=Math.max(mxy,b[i+1]);}
-    g.userData.kind=mnx<-1.1?'tail':mxy>0.5?'dorsal':'fin';});
+  R.wave.forEach(finKind);
   return R;
 }
 // the backbone: 10 soft sections down the body and 3 down the tail. Each one is a spring that chases the swim wave
@@ -2011,7 +2049,7 @@ function saveAdds(m){const a=(m&&m.save)||{},t=a.tank||{},h=homeSave(),ht=h.tank
   for(const k in t.owned||{})if(!(ht.owned||{})[k])return true;for(const it of t.items||[])if(!(ht.items||[]).some(i=>i.id===it.id))return true;
   if(a.idh&&!h.idh)return true;for(const k in a.pals||{})if(!(h.pals||{})[k])return true;for(const k in a.preqIn||{})if(!(h.preqIn||{})[k])return true;
   const fk=new Set(friendKeys(h.friends));return friendKeys(a.friends).some(k=>k&&!fk.has(k));}
-function takeMerged(c){if(!c)return false;if(VISIT){VISIT.cloud=c;return false;}const m=mergeRec(curRec(),c),more=saveAdds(m)||(m.prog&&PROG&&(m.prog.total||0)>(PROG.total||0))||(m.prog&&PROG&&(m.prog.spent||0)>(PROG.spent||0))||(c.updated||0)>lastChange+500||(m.prog&&PROG&&(m.prog.grow||0)>(PROG.grow||0));
+function takeMerged(c){if(!c)return false;if(VISIT){VISIT.cloud=c;return false;}const m=mergeRec(curRec(),c),more=saveAdds(m)||(m.prog&&PROG&&(m.prog.total||0)>(PROG.total||0))||(m.prog&&PROG&&(m.prog.spent||0)>(PROG.spent||0))||(c.updated||0)>lastChange+500||(m.prog&&PROG&&(m.prog.grow||0)>(PROG.grow||0))||(m.prog&&PROG&&(sumO(m.prog.pg)>sumO(PROG.pg)||sumO(m.prog.ps)>sumO(PROG.ps)));
   if(more){lastChange=m.updated;adopt(m);persistLocal();}return more;}
 let cloudReady=false;
 const BKEY=n=>'goldfish-best-'+n;
@@ -2107,7 +2145,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129152511';
+const BUILD='20261129153347';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2118,10 +2156,13 @@ setTimeout(checkBuild,1500);setInterval(checkBuild,10*60000);document.addEventLi
    worth), so coming back always finds a handful waiting. Each device keeps its own tally of what it earned and spent, merged like xp. */
 const PEB_ON=45,PEB_OFF=30,PEB_CAP=1440;// one every 45 s while open; one every 30 s while away; at most 1440 for one absence
 const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
-function pebTick(){if(!PROG||!USER||VISIT)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;persist();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
+// saving pebbles only touches progress (merged per device), never the save's time of last change: otherwise every open tab or
+// waking phone would claim the newest save and an older copy could replace snails, stickers and the rest from another device
+function pebSave(){persistLocal();cloudDirty=true;clearTimeout(pushT);pushT=setTimeout(()=>cloudPut(),4000);}
+function pebTick(){if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
   let g;if(el>180){g=Math.min(PEB_CAP,Math.floor(el/PEB_OFF));PROG.pt=now;if(g>0)toast('while you were away, pebbles piled up \u00b7 +'+g,3.6);}
   else{g=Math.floor(el/PEB_ON);PROG.pt+=g*PEB_ON*1000;}
-  if(g>0){PROG.pg[DEV]=(PROG.pg[DEV]||0)+g;persist();if(!$('#shop').hidden)renderShop();}}
+  if(g>0){PROG.pg[DEV]=(PROG.pg[DEV]||0)+g;pebSave();updateStats();if(!$('#shop').hidden)renderShop();}}
 setInterval(()=>{if(!document.hidden)pebTick();},15000);setTimeout(pebTick,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pebTick,2500);});
 function takeXP(P,n){P.exp-=n;while(P.exp<0&&P.level>1){P.level--;P.exp+=need(P.level);}P.exp=Math.max(0,P.exp);}
 function spendXP(n){if(!PROG||wallet()<n)return false;PROG.ps[DEV]=(PROG.ps[DEV]||0)+n;updateStats();return true;}// pays in pebbles (the name stays so every caller keeps working)
@@ -2138,6 +2179,13 @@ function openSkins(){$('#tank').hidden=true;$('#skins').hidden=false;const el=$(
     const t=document.createElement('span');t.textContent=k;b.append(im,t);b.setAttribute('aria-pressed',(lk.skin||'none')===k);
     b.onclick=()=>{const l=lookOf();if(k==='christmas'&&l.skin==='christmas')l.seed=Math.floor(Math.random()*1000);const was=l.skin;l.skin=k==='none'?'':k;applyLook();persist();openSkins();if(k==='cracker'&&was!=='cracker')midMsg(pet().name+' turned into a cracker!');showFishChange(k==='none'?'no skin':k);};el.appendChild(b);}}
 $('#skinBtn').onclick=openSkins;
+const FIN_NAME={fan:'fantail',veil:'veil',butterfly:'butterfly',ribbon:'ribbon',halfmoon:'halfmoon'};
+function openFins(){$('#tank').hidden=true;$('#finsSheet').hidden=false;const el=$('#finList');el.textContent='';const lk=lookOf();
+  for(const k of FIN_STYLES){const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.alt='';im.src=fishThumb(Object.assign({},lk,{fin:k}));
+    const t=document.createElement('span');t.textContent=FIN_NAME[k];b.append(im,t);b.setAttribute('aria-pressed',(lk.fin||'fan')===k);
+    b.onclick=()=>{const l=lookOf();if(k==='fan')delete l.fin;else l.fin=k;applyLook();persist();openFins();};el.appendChild(b);}}
+$('#finBtn').onclick=openFins;$('#finsClose').onclick=()=>{$('#finsSheet').hidden=true;openTank();};
+
 function porcRow(){const lk=lookOf(),row=$('#porcRow');row.hidden=lk.skin!=='porcelain';row.textContent='';if(row.hidden)return;
   for(const [k,ko] of [['blue','파랑'],['green','초록'],['purple','보라']]){const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=PORC[k][0];b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',(lk.pc||'blue')===k);b.title=k;
     b.onclick=()=>{lookOf().pc=k;applyLook();persist();openSkins();};row.appendChild(b);}}
