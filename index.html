@@ -265,7 +265,7 @@ body.lookdock #viewArrows{display:flex}
 .fx-sent{position:fixed;left:50%;top:calc(42% + 64px);font-size:24px;color:#111;pointer-events:none;z-index:21;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .fx-float{position:fixed;transform:translate(-50%,-50%);font-size:22px;color:var(--ink);pointer-events:none;z-index:8;transition:transform 1.8s ease-out,opacity 1.8s ease-in;opacity:1;white-space:nowrap}.fx-float.go{transform:translate(-50%,-160%);opacity:0}.fx-glow{position:fixed;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,rgba(255,244,214,.85) 0%,rgba(255,236,190,.45) 38%,rgba(255,236,190,0) 70%);mix-blend-mode:screen}
 .fx-note{position:fixed;font-size:22px;color:#111;pointer-events:none;z-index:21;white-space:nowrap;transform:translate(-50%,-100%)}
-</style>
+#inbox .upd li strong{font-weight:700}</style>
 </head>
 <body>
 
@@ -2161,7 +2161,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129155239';
+const BUILD='20261129161031';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -3321,8 +3321,8 @@ $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
 const UPDATES=[
  {v:'2.0',d:'2026-11-30',
-  en:['The shop now takes pebbles instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: mid-century furniture, and glow stickers for the back glass that shine at night','8 new muted fish colours','Swap your fish\u2019s play stone in edit'],
-  ko:['이제 상점은 경험치 대신 조약돌로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: 미드센추리 가구, 그리고 밤에 빛나는 뒷유리 야광 스티커','톤다운된 물고기 색 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 장난감을 바꿀 수 있어요']}];
+  en:['The shop now takes **pebbles** instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: **mid-century furniture**, and **glow stickers** for the back glass that shine at night','8 new **muted fish colours**','Swap your fish\u2019s **play stone** in edit'],
+  ko:['이제 상점은 경험치 대신 **조약돌**로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: **미드센추리 가구**, 그리고 밤에 빛나는 뒷유리 **야광 스티커**','**톤다운된 물고기 색** 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 **장난감**을 바꿀 수 있어요']}];
 const updNew=()=>UPDATES.length&&parseFloat(UPDATES[0].v)>parseFloat(save.updSeen||'0');
 function bellDot(){$('#bellDot').hidden=!((save.inbox||[]).some(i=>i.n)||updNew());}
 // when a notification came in, on this device's own clock: just the time for today, the date and time before that
@@ -3332,7 +3332,7 @@ let IBTAB='n';
 function renderInbox(){const l=$('#inboxList'),ib=save.inbox||[];l.textContent='';document.querySelectorAll('[data-ib]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ib===IBTAB));
   if(IBTAB==='u'){if(!UPDATES.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
     for(const u of UPDATES){const nw=parseFloat(u.v)>parseFloat(save.updSeen||'0'),r=document.createElement('div');r.className='ib upd'+(nw?' new':'');const b=document.createElement('b');b.textContent='v'+u.v;const sm=document.createElement('small');sm.textContent=u.d.slice(5).replace('-','/');r.append(b,sm);
-      const ul=document.createElement('ul');for(const t of (LANG==='ko'?u.ko:u.en)){const li=document.createElement('li');li.textContent=t;ul.appendChild(li);}r.appendChild(ul);l.appendChild(r);}
+      const ul=document.createElement('ul');for(const t of (LANG==='ko'?u.ko:u.en)){const li=document.createElement('li');t.split('**').forEach((x,k)=>{if(!x)return;if(k%2){const st=document.createElement('strong');st.textContent=x;li.appendChild(st);}else li.appendChild(document.createTextNode(x));});ul.appendChild(li);}r.appendChild(ul);l.appendChild(r);}
     if(updNew()){save.updSeen=UPDATES[0].v;persist();}}
   else{if(!ib.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
     for(const i of ib){const r=document.createElement('div');r.className='ib'+(i.n?' new':'');const b=document.createElement('b');b.textContent=i.x;const sm=document.createElement('small');sm.textContent=ago(i.t);r.append(b,sm);l.appendChild(r);}
