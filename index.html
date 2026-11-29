@@ -2161,7 +2161,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129161031';
+const BUILD='20261129161341';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -3321,8 +3321,8 @@ $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
 const UPDATES=[
  {v:'2.0',d:'2026-11-30',
-  en:['The shop now takes **pebbles** instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: **mid-century furniture**, and **glow stickers** for the back glass that shine at night','8 new **muted fish colours**','Swap your fish\u2019s **play stone** in edit'],
-  ko:['이제 상점은 경험치 대신 **조약돌**로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: **미드센추리 가구**, 그리고 밤에 빛나는 뒷유리 **야광 스티커**','**톤다운된 물고기 색** 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 **장난감**을 바꿀 수 있어요']}];
+  en:['The shop now takes **pebbles** instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: **mid-century furniture**, and **glow stickers** for the back glass that shine at night','8 new **muted fish colours**','Swap your fish\u2019s **play stone** in edit','New **fin shapes** in edit: veil, butterfly, ribbon and halfmoon, with tails that flutter as your fish swims'],
+  ko:['이제 상점은 경험치 대신 **조약돌**로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: **미드센추리 가구**, 그리고 밤에 빛나는 뒷유리 **야광 스티커**','**톤다운된 물고기 색** 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 **장난감**을 바꿀 수 있어요','편집에서 **지느러미 모양**을 바꿀 수 있어요: 베일, 나비, 리본, 반달. 헤엄칠 때 꼬리가 나풀거려요']}];
 const updNew=()=>UPDATES.length&&parseFloat(UPDATES[0].v)>parseFloat(save.updSeen||'0');
 function bellDot(){$('#bellDot').hidden=!((save.inbox||[]).some(i=>i.n)||updNew());}
 // when a notification came in, on this device's own clock: just the time for today, the date and time before that
