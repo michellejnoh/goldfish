@@ -1500,7 +1500,7 @@ function snackBite(f,dt){const sn=f.snack,m=mouthWorld();S.faceT=f.pos;
   sn.bite-=dt;if(sn.bite>0)return;
   if(!sn.order.length){if(!sn.gone){removeFood(f);track('eat');S.eatCap=2.2;CUR.mouth=0.5;say(pick(['mm','yum','nom nom']),1.2);}return;}
   const w=sn.order.shift();sn.gone={w,t:0};sn.kick=1;sn.bite=0.55+Math.random()*0.25;
-  squish(-2.6);CUR.gulp=1;CUR.mouth=0.9;snd.blub();if(S.sayCD<=0){S.sayCD=0.7;say(pick(['nom','munch','crunch','nom nom']),1);}
+  squish(-1.2);CUR.gulp=1;CUR.mouth=0.9;snd.blub();if(S.sayCD<=0){S.sayCD=0.7;say(pick(['nom','munch','crunch','nom nom']),1);}
   for(let i=0;i<5;i++){const o=spawn({mesh:new THREE.Mesh(BUB,flatMat({color:pick(sn.col)})),vel:new V3(rnd(-0.3,0.3),rnd(-0.08,0.22),rnd(-0.18,0.18)),life:rnd(0.6,1.1),s0:rnd(0.008,0.016)});o.mesh.position.copy(m);}
   if(Math.random()<0.6)bubble(m,0.022);}
 // a friend fish eats a leftover the same way yours does: flakes are sucked in one after another with a little gulp each,
@@ -1524,7 +1524,7 @@ function updateFoods(dt){updateRipples(dt);
   if(f.snack){if(f.eating){snackBite(f,dt);continue;}if(f.pos.y>B.floor+0.2){f.pos.y-=dt*(f.pos.y>B.surf?0.5:f.pos.y>B.surf-0.8?0.3:0.16);f.pos.x+=Math.sin(T*1.4+f.age)*0.1*dt;f.m.rotation.z=Math.sin(T*1.6+f.age)*0.35;f.m.rotation.x=Math.sin(T*1.1+f.age)*0.25;}continue;}
   // eating: the flakes are sucked into the mouth one after another, each with a little gulp
   if(f.eating){f.t+=dt;const m=mouthWorld(),ks=f.m.children,lm=f.m.worldToLocal(m.clone());
-    ks.forEach((k,i)=>{const t0=i*0.13,u=clamp((f.t-t0)/0.16);if(u<=0)return;if(!k.userData.sucked&&u>=1){k.userData.sucked=1;k.visible=false;squish(-1.1);CUR.mouth=0.95;crumb(m);if(i<ks.length-1)snd.pop();}
+    ks.forEach((k,i)=>{const t0=i*0.13,u=clamp((f.t-t0)/0.16);if(u<=0)return;if(!k.userData.sucked&&u>=1){k.userData.sucked=1;k.visible=false;squish(-0.35);S.vel.addScaledVector(new V3(Math.cos(S.heading),0,-Math.sin(S.heading)),0.05);CUR.mouth=0.95;crumb(m);if(i<ks.length-1)snd.pop();}
       if(!k.userData.sucked){k.position.lerp(lm,1-Math.exp(-22*dt));k.scale.setScalar(Math.max(0.05,1-u*0.8));k.rotation.y+=dt*14;}});
     CUR.mouth=Math.max(CUR.mouth,0.7+0.25*Math.sin(f.t*40));
     if(f.t>=0.13*(ks.length-1)+0.18)gulp(f);continue;}
@@ -1649,13 +1649,16 @@ function mouthTarget(p){const side=Math.sign(S.pos.x-p.x)||1,mo=R.mouth.x*R.g.sc
 function faceToward(p){S.wantH=Math.atan2(-(p.z-S.pos.z),p.x-S.pos.x);}
 function eat(f,dt){S.seeCap=0.6;if(S.mode==='tidy'||S.mode==='juggle')S.mode='idle';
   if(f.snack&&!f.eating&&f.pos.y>B.surf-0.75){S.faceT=f.pos;const t=new V3(f.pos.x+(Math.sign(S.pos.x-f.pos.x)||1)*0.6,Math.min(f.pos.y-0.3,B.ymax),f.pos.z);move(t.x,t.y,t.z,1.0,dt);return;}
-  if(f.eating){brake(dt);S.faceT=f.pos;if(!f.snack)CUR.mouth=Math.max(CUR.mouth,0.9);return;}
+  if(f.eating){S.faceT=f.pos;S.eatHover=0.6;if(!f.snack)CUR.mouth=Math.max(CUR.mouth,0.9);
+    // hold station a little behind the food, drifting gently, so it keeps finning like a real fish feeding
+    const fw=new V3(Math.cos(S.heading),0,-Math.sin(S.heading)),st=f.pos.clone().addScaledVector(fw,-R.mouth.x*R.g.scale.x*0.9);st.y+=Math.sin(T*1.7)*0.012;st.x+=Math.sin(T*1.1)*0.01;
+    S.vel.lerp(st.sub(S.pos).multiplyScalar(2.2),1-Math.exp(-dt*4));return;}
   const m=mouthWorld(),dm=m.distanceTo(f.pos);
   if(dm<(f.snack?0.2:0.24)){f.eating=true;f.t=0;CUR.mouth=0.9;snd.pop();return;}
   if(f.side===undefined)f.side=Math.sign(S.pos.x-f.pos.x)||1;
   const mo=R.mouth.x*R.g.scale.x,t=new V3(f.pos.x+f.side*mo,f.pos.y+0.035,f.pos.z),d=move(t.x,t.y,t.z,1.6,dt,B.floor+0.1,B.surf);
   if(d<0.9||dm<0.7)S.faceT=f.pos;}
-function gulp(f){track('eat');squish(-3.5);removeFood(f);add('food',4);S.eatCap=2.2;CUR.gulp=1;CUR.mouth=0.6;snd.blub();
+function gulp(f){track('eat');squish(-1.3);removeFood(f);add('food',4);S.eatCap=2.2;CUR.gulp=1;CUR.mouth=0.6;snd.blub();
   if(S.sayCD<=0){S.sayCD=0.6;say(pick(['nom','nom nom','munch','mm']),1.1);}
   const m=mouthWorld();for(let i=0;i<4;i++)crumb(m);bubble(m,0.025);}
 const CRUMBM=[0xe0502a,0xf2a33a,0xe8c64a].map(c=>flatMat({color:c,roughness:0.9}));
@@ -1756,7 +1759,8 @@ function animate(dt){CUR.mouth=damp(CUR.mouth,0,8,dt);CUR.burst=damp(CUR.burst,0
   S.flick=damp(S.flick||0,0,3.2,dt);const curl=(S.flickDir||1)*0.34*Math.sin(Math.PI*clamp(1-S.flick))*S.flick*2.2;
   // beats come in bursts with short glides when cruising slowly
   const pulse=sp>0.5||S.asleep?1:0.4+0.6*ss(-0.4,0.5,Math.sin(T*0.85)+0.4*Math.sin(T*2.3));
-  S.amp=damp(S.amp||0.08,(0.08+Math.min(0.14,sp*0.1)+CUR.burst*0.1)*pulse*(S.asleep?0.5:1),5,dt);
+  S.eatHover=Math.max(0,(S.eatHover||0)-dt);
+  S.amp=damp(S.amp||0.08,(0.08+Math.min(0.14,sp*0.1)+CUR.burst*0.1+(S.eatHover>0?0.03:0))*(S.eatHover>0?Math.max(pulse,0.8):pulse)*(S.asleep?0.5:1),5,dt);
   // squash & stretch: a jelly spring that stretches with speed and squishes on stops, turns and pokes
   {const ft=clamp(S.turnRate*0.55,-1.25,1.25)+curl*2.2;S.foldV=(S.foldV||0)+((ft-(S.fold||0))*60-(S.foldV||0)*7)*dt;S.fold=clamp((S.fold||0)+S.foldV*dt,-1.3,1.3);
    const fyt=(S.react&&S.react.type==='trick')?0:clamp(-(S.pitchV||0)*0.9-clamp(S.vel.y*0.35,-0.25,0.25)*((S.flick||0)>0.2?1:0.3),-0.95,0.95);S.foldYV=(S.foldYV||0)+((fyt-(S.foldY||0))*55-(S.foldYV||0)*6.5)*dt;S.foldY=clamp((S.foldY||0)+S.foldYV*dt,-1.05,1.05);
@@ -2083,7 +2087,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129145412';
+const BUILD='20261129145524';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
