@@ -2050,7 +2050,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129011224';
+const BUILD='20261129134325';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2863,11 +2863,14 @@ function claimLeftovers(){const full=pet().s.food>=99,mine=nearestFood();FRIENDS
 // double-tap a friend fish: every fish swims two fast loops around the middle of the screen, spaced evenly round the ring
 let DANCE=null;function startDance(){if(lightsOff)return;const all=[...(R.g.visible&&!R.cracker?[S]:[]),...FRIENDS.filter(f=>!f.F.cracker&&f.g.visible)];if(all.length<2&&!FRIENDS.length)return;
   DANCE={t:0,dur:6.2,n:all.length,dir:Math.random()<0.5?1:-1};all.forEach((o,i)=>{o.danceI=i;o.danceJ=[rnd(0.86,1.1),rnd(0,6),rnd(-0.25,0.25)];});FRIENDS.forEach(f=>{f.rx=null;f.fd=null;});}
-// a real fish doesn't loop the loop: they all swim round the middle of the tank in a flat ring (left-right and near-far), each at its
-// own depth and a slightly different width, at a steady cruise that only eases at the start and the end, nose along the ring
-function dancePos(o,lead){const D=DANCE,tt=D.t+(lead||0),J=o.danceJ||[1,0,0],C=new V3(0,(B.ymin+B.ymax)/2,0.12),rx=Math.min(B.x*0.7,1.0)*J[0],rz=0.55*J[0],ph=(o.danceI||0)/D.n*Math.PI*2,
-  r0=0.7,T1=D.dur-0.4,w=Math.PI*4/(T1-r0),ang=tt<r0?w*tt*tt/(2*r0):tt<T1-r0?w*(tt-r0/2):w*(T1-r0)-w*Math.pow(Math.max(0,T1-tt),2)/(2*r0),a=ph+D.dir*Math.min(ang,Math.PI*4);
-  return C.add(new V3(Math.cos(a)*rx,J[2]*0.9+Math.sin(a*2+J[1])*0.05,Math.sin(a)*rz));}
+// the loop round the middle of the screen, swum the way a fish would: up one side coming toward you, over the top, down the other side
+// heading away, under the bottom - so it turns through depth instead of standing on its tail, nose always along the way it's going.
+// The pace pulses with the tail beats (a push, a glide) and each fish keeps its own slightly different line
+function dancePos(o,lead){const D=DANCE,tt=D.t+(lead||0),J=o.danceJ||[1,0,0],C=new V3(0,(B.ymin+B.ymax)/2+0.05,0.1),rx=Math.min(B.x*0.68,0.98)*J[0],ry=(B.ymax-B.ymin)*0.33*J[0],rz=0.5,
+  ph=(o.danceI||0)/D.n*Math.PI*2,r0=0.8,T1=D.dur-0.3,w=Math.PI*4/(T1-r0),
+  ang=tt<r0?w*tt*tt/(2*r0):tt<T1-r0?w*(tt-r0/2):w*(T1-r0)-w*Math.pow(Math.max(0,T1-tt),2)/(2*r0),
+  a=ph+D.dir*(Math.min(ang,Math.PI*4)+0.12*Math.sin(tt*5.5+J[1]));
+  return C.add(new V3(Math.cos(a)*rx,Math.sin(a)*ry,Math.sin(a)*rz*D.dir+J[2]*0.3));}
 function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;if(DANCE.t>=DANCE.dur){DANCE=null;[S,...FRIENDS].forEach(o=>{delete o.danceI;o.t=0;});}}if(!DANCE)claimLeftovers();if(IACT){IACT.t-=dt;if(IACT.t<=0){IACT=null;iactT=rnd(14,26);}}else if(iactT<=0){iactPick();if(!IACT)iactT=4;}
   const night=lightsOff,camL=world.worldToLocal(camera.position.clone());
   FRIENDS.forEach((f,i)=>{if(f.F.cracker){crackerTick(f,dt,ptr.down&&ptr.onFriend===f&&ptr.moved>8&&ptr.world);f.g.position.copy(f.pos);const h=clamp((f.pos.y-sandAt(f.pos.x,f.pos.z)-0.03)/0.5,0,1);f.crk=damp(f.crk||0,1-h,3,dt);
