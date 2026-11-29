@@ -44,7 +44,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-ac
 body{position:fixed;inset:0;width:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
-#dark{position:fixed;inset:0;background:#0c0c0f;opacity:0;transition:opacity 1.2s ease;pointer-events:none;z-index:1}
+#stkGlow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#dark{position:fixed;inset:0;background:#0c0c0f;opacity:0;transition:opacity 1.2s ease;pointer-events:none;z-index:1}
 body.night #dark{opacity:.55}
 #say{position:fixed;left:0;top:0;z-index:2;pointer-events:none;color:#3a3a3a;font:500 24px/1 var(--font);letter-spacing:.03em;white-space:nowrap;
   filter:blur(1px);opacity:0;transition:opacity .4s;transform:translate(-50%,-100%)}
@@ -118,7 +118,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #fade{position:fixed;inset:0;z-index:20;background:var(--bg);opacity:0;transition:opacity .45s ease;pointer-events:none}#fade.on{opacity:1}
 #inboxList{max-height:56vh;overflow-y:auto;margin:6px 0 4px}#inboxList .ib{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:15px}#inboxList .ib:last-child{border:0}
 #inboxList .ib small{margin-left:auto;opacity:.5;white-space:nowrap;font-size:12px}#inboxList .ib.new b{font-weight:600}#inboxList p{opacity:.55;text-align:center;margin:18px 0}
-#inboxList .ibh{margin:10px 0 4px;font-size:15px;opacity:.55}#inboxList .ib.upd b{font-weight:400}#bellBtn{position:relative}#bellBtn i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ink)}#bellBtn i[hidden]{display:none}
+#inboxList .ibh{margin:10px 0 4px;font-size:15px;opacity:.55;text-align:left}#inboxList .ib.upd{display:block}#inboxList .ib.upd ul{margin:4px 0 2px;padding-left:18px;font-size:15px;line-height:1.35}#inboxList .ib.upd li{margin:2px 0}#inboxList .ib.upd small{float:right}#stkRow{display:flex;justify-content:center;gap:18px;margin:6px 0 2px}#stkRow[hidden]{display:none}#stkRow span{display:flex;gap:4px}#stkRow button{min-width:34px;height:34px;border:0;background:none;font-size:20px;color:var(--ink);border-radius:10px;opacity:.45}#stkRow button[aria-pressed=true]{opacity:1;background:rgba(0,0,0,.06)}#stkRow i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}#bellBtn{position:relative}#bellBtn i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ink)}#bellBtn i[hidden]{display:none}
 .gbtn{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #e3e3e3;border-radius:12px;font-size:17px;color:#111;cursor:pointer}
 .gbtn:disabled{opacity:.35;cursor:default}
 .gi svg{display:block}
@@ -270,7 +270,7 @@ body.lookdock #viewArrows{display:flex}
 <body>
 
 <canvas id="c" aria-label="Goldfish tank. Tap, drag and feed to interact."></canvas>
-<div id="dark"></div>
+<div id="dark"></div><canvas id="stkGlow"></canvas>
 <canvas id="touch" aria-hidden="true"></canvas>
 <div id="photoBar" hidden><div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="flash"></div>
   <button type="button" class="go" id="photoClose">close</button><button type="button" id="shutter" aria-label="Take picture"></button></div>
@@ -329,8 +329,8 @@ body.lookdock #viewArrows{display:flex}
 <div class="sheet" id="giftOut" hidden>
   <div class="card">
     <h2 id="giftTitle">send a gift</h2>
-    <p class="small"><span>snack</span> · <span>a little fish like yours · 50 xp</span></p>
-    <div class="giftrow bare"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span id="giftFishTxt">send · 50 xp</span></button></div>
+    <p class="small"><span>snack</span> · <span>a little fish like yours · 50 pebbles</span></p>
+    <div class="giftrow bare"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span id="giftFishTxt">send · 50 pebbles</span></button></div>
     <div hidden><button type="button" class="gbtn" id="sendSnack"><span class="gi"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M5 9l7-4 7 4-2 9H7z" fill="#f4b06a" stroke="#c97e3a" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11.5h6M9.5 14.5h5" stroke="#c97e3a" stroke-width="1.4" stroke-linecap="round"/></svg></span><span id="snackLeft"></span></button></div>
     <p class="small">decoration · paid with your xp</p>
     <div class="shopgrid" id="giftDeco"></div>
@@ -354,8 +354,8 @@ body.lookdock #viewArrows{display:flex}
   </div>
 </div>
 <div id="viewBar" hidden><p id="viewHint">drag to turn · pinch to zoom</p><span class="zoombtns"><button type="button" class="icon" id="tvOut" aria-label="Zoom out">−</button><button type="button" class="icon" id="tvIn" aria-label="Zoom in">+</button></span><button type="button" class="go" id="viewDone">close</button></div>
-<div id="editBar" hidden><nav aria-label="Edit tools"><button type="button" id="pebTab" data-ko="자갈">pebbles</button><button type="button" id="ownBtn" data-ko="내 장식">my things</button><button type="button" data-e="arrange" data-ko="장식 옮기기">move decorations</button><button type="button" class="done" id="editDone">done</button></nav>
-<div id="pebRow" hidden><button type="button" data-e="add" data-ko="놓기">add</button><button type="button" data-e="remove" data-ko="치우기">remove</button><button type="button" data-e="pmove" data-ko="옮기기">move</button></div><p id="editHint"></p><div id="turnRow" hidden><button type="button" data-turn="1">turn left</button><button type="button" data-turn="-1">turn right</button><button type="button" id="putAway">put away</button></div></div>
+<div id="editBar" hidden><nav aria-label="Edit tools"><button type="button" id="pebTab" data-ko="자갈">gravel</button><button type="button" id="ownBtn" data-ko="내 장식">my things</button><button type="button" data-e="arrange" data-ko="장식 옮기기">move decorations</button><button type="button" id="stkTab" data-e="stk" data-ko="야광 스티커" hidden>glow stickers</button><button type="button" class="done" id="editDone">done</button></nav>
+<div id="pebRow" hidden><button type="button" data-e="add" data-ko="놓기">add</button><button type="button" data-e="remove" data-ko="치우기">remove</button><button type="button" data-e="pmove" data-ko="옮기기">move</button></div><div id="stkRow" hidden><span class="sk"><button type="button" data-sk="star" aria-label="star">★</button><button type="button" data-sk="moon" aria-label="moon">☾</button><button type="button" data-sk="sparkle" aria-label="sparkle">✦</button><button type="button" data-sk="dot" aria-label="dot">•</button></span><span class="sc"><button type="button" data-sc="w" aria-label="white"><i style="background:#eef6ff"></i></button><button type="button" data-sc="y" aria-label="yellow"><i style="background:#ffe97a"></i></button><button type="button" data-sc="g" aria-label="green"><i style="background:#9ff59a"></i></button></span></div><p id="editHint"></p><div id="turnRow" hidden><button type="button" data-turn="1">turn left</button><button type="button" data-turn="-1">turn right</button><button type="button" id="putAway">put away</button></div></div>
 <div id="letter" hidden><div class="env"><i class="eb"></i><div class="paper"><small id="lFrom"></small><p id="lMsg"></p></div><i class="ef"></i><i class="flap"></i></div></div>
 <div class="sheet dock" id="ownSheet" hidden>
   <div class="card">
@@ -410,7 +410,7 @@ body.lookdock #viewArrows{display:flex}
 <div class="sheet" id="tank" hidden>
   <div class="card">
     <h2>edit</h2>
-    <button type="button" class="mrow" id="decorMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5c.75 4.4 2.3 6.1 6.7 6.8-4.4.75-5.95 2.45-6.7 6.95-.75-4.5-2.3-6.2-6.7-6.95 4.4-.7 5.95-2.4 6.7-6.8z"/><path d="M18 2.8c.38 2 1.1 2.75 3.1 3.15-2 .4-2.72 1.15-3.1 3.2-.38-2.05-1.1-2.8-3.1-3.2 2-.4 2.72-1.15 3.1-3.15z"/></svg></span><span class="mt"><b>decorations</b><small>shop, move &amp; pebbles</small></span></button>
+    <button type="button" class="mrow" id="decorMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5c.75 4.4 2.3 6.1 6.7 6.8-4.4.75-5.95 2.45-6.7 6.95-.75-4.5-2.3-6.2-6.7-6.95 4.4-.7 5.95-2.4 6.7-6.8z"/><path d="M18 2.8c.38 2 1.1 2.75 3.1 3.15-2 .4-2.72 1.15-3.1 3.2-.38-2.05-1.1-2.8-3.1-3.2 2-.4 2.72-1.15 3.1-3.15z"/></svg></span><span class="mt"><b>decorations</b><small>shop, move &amp; gravel</small></span></button>
     <p class="sec">my fish</p>
     <button type="button" class="mrow" id="colorBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6c1.3 0 1.9-1 1.4-2-.6-1.2.3-2.3 1.5-2.3h2.3a3.8 3.8 0 0 0 3.8-3.8c0-5.2-4-9.5-9-9.5z"/><circle cx="7.8" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7.3" r="1.1" fill="currentColor"/><circle cx="15" cy="7.6" r="1.1" fill="currentColor"/></svg></span><span class="mt"><b>color</b><small>25 shades to choose from</small></span></button>
     <button type="button" class="mrow" id="patBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 12.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 17.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span><span class="mt"><b>pattern</b><small>fade, dark fins &amp; patches</small></span></button>
@@ -508,7 +508,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2>shop</h2>
     <p class="small" id="wallet"></p>
-    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">mid-century</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button></div>
+    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">mid-century</button><button type="button" role="tab" data-pg="4">glow</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button></div>
     <div class="shopgrid" id="shopList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="shopClose">back</button></div>
   </div>
@@ -583,7 +583,7 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 '25 shades to choose from':'25가지 색 중에서 골라요','On iPhone, touch and hold the picture, then choose Save to Photos.':'아이폰에서는 사진을 길게 누른 뒤 ‘사진 앱에 저장’을 고르세요.',
 'a cool, soft tint':'시원하고 은은한 푸른빛','a little mossy':'살짝 이끼 낀 느낌','bright and plain':'맑고 깨끗하게',
 'achievements':'업적','add pebbles':'자갈 놓기','drag a pebble to move it':'자갈을 끌어서 옮기세요','my things':'내 장식','tap one to put it in the tank':'눌러서 어항에 넣기','everything you own is already in the tank':'가진 장식이 모두 어항에 있어요','remove pebbles':'자갈 치우기','back':'뒤로','close':'닫기','done':'완료','download':'다운로드',
-'buy winter decorations with xp':'경험치로 겨울 장식 사기','clear, blue or green':'투명, 파랑, 초록','color':'색','color & pattern':'색과 무늬','color, pattern, skin & friends':'색, 무늬, 스킨, 친구 물고기',
+'buy winter decorations with xp':'경험치로 겨울 장식 사기','shop, move & gravel':'상점, 옮기기, 자갈','clear, blue or green':'투명, 파랑, 초록','color':'색','color & pattern':'색과 무늬','color, pattern, skin & friends':'색, 무늬, 스킨, 친구 물고기',
 'decorations':'장식','drag them, twist to rotate':'끌어서 옮기고 비틀어 돌리기','edit':'편집','fish color':'금붕어 색','keep it':'이 이름으로 할게요',
 'keeper':'키퍼','move & turn':'옮기기 · 돌리기','move decorations':'장식 옮기기','pattern':'무늬','pick another':'다른 이름 고르기',
 'rub over them to pick up':'문질러서 줍기','save':'저장','shop':'상점','shop, move & pebbles':'상점, 옮기기, 자갈','fade, dark fins & patches':'그러데이션, 진한 지느러미, 얼룩',
@@ -597,7 +597,7 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'decoration · paid with your xp':'장식 · 내 xp로 결제','none left today':'오늘은 다 보냈어요','sending…':'보내는 중…','you got gifts':'선물이 왔어요','thanks':'고마워요',
 'gifts need the new database rules (see the guide)':'선물을 보내려면 새 저장 서버 규칙이 필요해요','visiting needs the online save':'방문하려면 온라인 저장이 필요해요',
 'heart':'하트','sparkle':'반짝','fishy':'물고기','bubbles':'방울','cucumber':'오이','yum':'냠','crunch':'아삭','zucchini':'애호박','banana':'바나나',
-'a little fish like yours · 50 xp':'내 금붕어를 닮은 작은 물고기 · 50 xp','send · 50 xp':'보내기 · 50 xp','friends’ fish':'친구 물고기','tap a fish to show or hide it in your tank':'물고기를 탭해서 어항에 보이거나 숨겨요','no skin':'스킨 없음','little fish your friends send you swim here':'친구가 보낸 작은 물고기가 여기서 헤엄쳐요',
+'a little fish like yours · 50 pebbles':'내 금붕어를 닮은 작은 물고기 · 조약돌 50','send · 50 pebbles':'보내기 · 조약돌 50','friends’ fish':'친구 물고기','tap a fish to show or hide it in your tank':'물고기를 탭해서 어항에 보이거나 숨겨요','no skin':'스킨 없음','little fish your friends send you swim here':'친구가 보낸 작은 물고기가 여기서 헤엄쳐요',
 'visit · type a friend’s username to visit their tank, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'방문 · 친구 아이디를 입력해 어항에 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','duel':'결투','notifications':'알림','nothing yet':'아직 없어요','snails':'달팽이','up to two for each fish':'물고기 한 마리당 두 마리까지','gold shell':'금와','white body':'백와','black & brown':'흑백와','black & gold':'흑금와','all black':'흑와','put away':'치우기','tap a decoration first':'먼저 장식을 눌러 주세요','my fish':'내 금붕어','tank':'어항','more':'더보기','tank view':'어항 뷰','see your tank in its room':'방 안의 어항 보기','photo':'사진','save a picture of your tank':'어항 사진 저장','sound':'소리','on':'켜짐','off':'꺼짐','account & language':'계정 · 언어','friends':'친구','visit a keeper by username, or tap one you’ve visited':'아이디로 놀러 가거나, 전에 갔던 친구를 눌러요','gift':'선물','home':'집','rings':'반지','won in duels':'결투에서 얻어요',
 'your level · tap for missions. your fish grows every 5 levels':'레벨 · 누르면 미션이 나와요. 5레벨마다 금붕어가 자라요','shop · winter decorations, crystals and rings':'상점 · 겨울 장식, 크리스탈, 반지','friends · visit a keeper, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'친구 · 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','more · tank view, photos, sound, account and language':'더보기 · 어항 뷰, 사진, 소리, 계정과 언어','winter':'겨울','crystals':'크리스탈','amethyst':'자수정','rose quartz':'로즈 쿼츠','citrine':'시트린','aquamarine':'아쿠아마린','fluorite':'형석','rings · won in duels':'반지 · 결투에서 얻어요','win a duel':'결투에서 이기면','tallest tower wins':'더 높이 쌓으면 승리','keep the stones on your nose longest':'코 위 돌을 끝까지 지키면 승리','the fish play it out in the tank · pure luck · winner gets a ring (+100 xp)':'물고기들이 어항에서 직접 겨뤄요 · 순전히 운 · 이기면 반지 (+100 xp)','notifications':'알림','turn on':'켜기','turn off':'끄기','notifications are on':'알림이 켜져 있어요','notifications · add Goldfish to your home screen first':'알림 · 먼저 Goldfish를 홈 화면에 추가해 주세요',"notifications aren’t available here":'여기서는 알림을 쓸 수 없어요','notifications are blocked in settings':'설정에서 알림이 꺼져 있어요','rock stacking':'돌 쌓기','rock balancing':'돌 균형 잡기','who stacks the tallest tower':'누가 더 높이 쌓나','whose stack stays up longer':'누구 탑이 더 오래 버티나','pick a game. winning is pure luck · the winner gets a shiny winner ring (+50 xp)':'게임을 골라요. 승패는 순전히 운 · 이기면 반짝이는 승리 반지 (+50 xp)','winner ring':'승리 반지','skin':'스킨','special looks, like christmas':'크리스마스 같은 특별한 모습','a skin is worn over your color and pattern · tap it again to reshuffle':'스킨은 색과 무늬 위에 입혀져요 · 한 번 더 누르면 모양이 바뀌어요','none':'없음','christmas':'크리스마스','at least 20 stones stay in the tank':'어항에는 돌이 최소 20개 남아 있어야 해요','skip':'건너뛰기',
 'hand · drag to lead your fish, tap to call it, tap the fish or a snail to say hi':'손 · 끌어서 금붕어를 데려가고, 탭해서 부르고, 금붕어나 달팽이를 탭하면 인사해요',
@@ -608,6 +608,10 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'camera · take a picture of your tank':'카메라 · 어항 사진을 찍어요','your keeper name · tap to switch keepers':'키퍼 이름 · 탭하면 다른 키퍼로 바꿔요','growth':'성장','drag it where you like · twist or use the arrows to turn it':'원하는 곳으로 끌어 놓고, 비틀거나 화살표로 돌려요','send':'보내기','cancel':'취소','turn your fish':'물고기 돌리기','language':'언어','growth · by level':'성장 · 레벨별','Take picture':'사진 찍기','Sound on':'소리 켜짐','Sound off':'소리 꺼짐','Tank view':'어항 보기','drag to turn · pinch to zoom':'끌어서 돌리기 · 두 손가락으로 확대','Zoom in':'확대','Zoom out':'축소','Goldfish tank. Tap, drag and feed to interact.':'금붕어 수조. 탭하고 끌고 먹이를 주며 놀아 주세요.',
 ': check the Firestore rules':': Firestore 규칙을 확인해 주세요',': is the Firestore database created?':': Firestore 데이터베이스가 만들어졌는지 확인해 주세요'};
 const KO_RX=[
+[/^(\d+) pebbles · they pile up over time, faster while you’re away$/,'조약돌 $1개 · 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요'],
+[/^buy · (\d+) pebbles$/,'사기 · 조약돌 $1'],[/^(\d+) pebbles$/,'조약돌 $1'],[/^(\d+) more$/,'$1개 더 필요'],
+[/^send · (\d+) pebbles$/,'보내기 · 조약돌 $1'],[/^(.+) · (\d+) pebbles$/,'$1 · 조약돌 $2'],
+[/^while you were away, pebbles piled up · \+(\d+)$/,'없는 동안 조약돌이 쌓였어요 · +$1'],
 [/^@(.+)’s fish is a cracker right now · crackers can’t duel$/,'@$1의 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요'],
 [/^@(.+) decorated the cracker you sent$/,'@$1님이 보낸 크래커를 꾸몄어요'],[/^@(.+) can come and see it$/,'@$1에게 알렸어요 · 놀러 와서 볼 수 있어요'],
 [/^decorate @(.+)’s cracker$/,'@$1의 크래커 꾸미기'],
@@ -673,7 +677,7 @@ const n3=(x,y,z)=>(Math.sin(x*1.7+Math.sin(y*2.3))+Math.sin(y*1.9+Math.sin(z*2.9
 
 /* ================= text ================= */
 const DEF='Kumquat',WORDS=['blub','blub blub','o','o  o','· °'];
-const HINT={pmove:'drag a pebble to move it',hand:'drag to lead · tap to call · tap the fish to say hi · tap the sand to make a pebble heap',food:'tap to sprinkle flakes',wash:'rub the dirty spots on the glass to wipe them off',toy:'drag the lure',add:'tap or drag on the floor to add pebbles \u00b7 they pile up where they touch',remove:'rub over pebbles to pick them up',arrange:'drag to move \u00b7 twist with two fingers or tap turn to rotate the last one you touched'};
+const HINT={stk:'tap the back glass to stick one \u00b7 tap a sticker to peel it off \u00b7 they glow in the dark',pmove:'drag a pebble to move it',hand:'drag to lead · tap to call · tap the fish to say hi · tap the sand to make a pebble heap',food:'tap to sprinkle flakes',wash:'rub the dirty spots on the glass to wipe them off',toy:'drag the lure',add:'tap or drag on the floor to add pebbles \u00b7 they pile up where they touch',remove:'rub over pebbles to pick them up',arrange:'drag to move \u00b7 twist with two fingers or tap turn to rotate the last one you touched'};
 const MOOD={food:'{n} is nosing at the surface.',clean:'The glass is getting dirty. Tap clean and rub it off.',energy:'{n} is drifting low.',fun:'{n} is pacing the glass.',ok:'{n} is gliding around.'};
 const STATS=[['food','full'],['clean','clean'],['energy','energy'],['fun','fun']];
 const RATE={food:1.3,clean:0.6,energy:0.7,fun:1.0}; // per minute
@@ -1176,7 +1180,17 @@ const MCM={teak:0x8f8c88,walnut:0x5a6069,white:0xeef0f2,mustard:0x6f8fae,teal:0x
 const fmD=c=>flatMat({color:c,side:THREE.DoubleSide});
 // a tapered round leg from (x,0,z) splayed outward by (ax, az)
 function mcmLeg(x,z,h,ax,az,col,r0,r1){const m=new THREE.Mesh(new THREE.CylinderGeometry(r0||0.007,r1||0.0035,h,10),fm(col||MCM.teak));m.position.set(x+ax*h/2,h/2,z+az*h/2);m.rotation.set(az*1.0,0,-ax*1.0);return m;}
+// glow sticker shapes, unit size, flat in the x-y plane
+const STKG={};const STKPATH={};function stkGeo(k){if(STKG[k])return STKG[k];const sh=new THREE.Shape();
+  if(k==='star'||k==='sparkle'){const n=k==='star'?5:4,ri=k==='star'?0.45:0.3;for(let i=0;i<n*2;i++){const a=Math.PI/2+i*Math.PI/n,r=i%2?ri:1;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}}
+  else if(k==='moon'){// a crescent: the outer circle round the left, back along a smaller circle set off to the right
+    const N=20,a0=Math.PI*0.36,a1=Math.PI*1.64,c=0.42,r2=0.84;for(let i=0;i<=N;i++){const a=a0+i/N*(a1-a0);i?sh.lineTo(Math.cos(a),Math.sin(a)):sh.moveTo(Math.cos(a),Math.sin(a));}
+    for(let i=1;i<N;i++){const b=(Math.atan2(Math.sin(a1),Math.cos(a1)-c)+Math.PI*2)-i/N*((Math.atan2(Math.sin(a1),Math.cos(a1)-c)+Math.PI*2)-Math.atan2(Math.sin(a0),Math.cos(a0)-c));sh.lineTo(c+Math.cos(b)*r2,Math.sin(b)*r2);}}
+  else sh.absarc(0,0,1,0,Math.PI*2,false);
+  STKPATH[k]=sh.getPoints(8).map(p=>[p.x,p.y]);return STKG[k]=new THREE.ShapeGeometry(sh,8);}
 const SHOP=[
+ // glow-in-the-dark stickers: bought once, then stick as many as you like on the back glass; they glow when the lights are off
+ {id:'glowstk',name:'glow stickers',price:150,stk:true,make:()=>{const g=new THREE.Group();[[0,0.09,'star',0.07],[-0.06,0.03,'moon',0.06],[0.06,0.02,'sparkle',0.05],[0.01,-0.05,'star',0.05],[-0.07,-0.06,'dot',0.02],[0.07,-0.07,'dot',0.02]].forEach(([x,y,k,sz],i)=>{const m=new THREE.Mesh(stkGeo(k),new THREE.MeshBasicMaterial({color:[0xe9f5c8,0xf6eaa0,0xc9f0c0][i%3],side:THREE.DoubleSide}));m.scale.setScalar(sz);m.position.set(x,y+0.1,0);g.add(m);});return g;}},
  // mid-century modern pieces in the spirit of the era - generic designs, no designer names or copied models; sized for a nearly grown goldfish
  {id:'pedestal',sc:1.5,name:'pedestal table',price:140,mcm:true,make:()=>{const g=new THREE.Group(),pr=[[0,0],[0.085,0],[0.086,0.006],[0.05,0.016],[0.022,0.045],[0.013,0.09],[0.016,0.12],[0.04,0.148],[0,0.148]].map(([r,y])=>new THREE.Vector2(r,y));
    g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,28),fm(0xe4e8ec)));g.add(part(CYL,MCM.white,0,0.155,0,0.12,0.012,0.12));g.add(part(CYL,0xcfd5da,0,0.149,0,0.121,0.002,0.121));return g;}},
@@ -1354,7 +1368,7 @@ function buildEnv(){
   if(PILE.n){let sx=0,sz=0;for(const p of PEBBLES)if(p.inPile){sx+=p.m.position.x;sz+=p.m.position.z;}PILE.x=sx/PILE.n;PILE.z=sz/PILE.n;}// keep growing an existing heap where it is
   ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(1.8*(def.sc||1));g.position.set(mapX(it.x),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);}
   {const bm=toyMesh(toyKind());bm.position.set(B.x*0.25,F+0.1,-0.1);e.add(bm);BALL={m:bm,pos:bm.position,vel:new V3(),r:0.1,floor:F+0.1};}
-  BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);
+  BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
   // ribbon grass (vallisneria) in clusters
   const hmax=Math.min(2.6,B.surf-F-0.3);
   [[-B.x*0.85,-0.8,7],[-B.x*0.45,-1.15,5],[B.x*0.35,-1.05,6],[B.x*0.9,-0.95,8]].forEach(([cx,cz,n])=>{for(let i=0;i<n;i++){
@@ -1594,6 +1608,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   addEventListener('pointerup',e=>{if(!fd)return;const d=fd;fd=null;if(tool!=='food'||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>500)return;setNDC(e);dropFood(worldPoint());},true);}
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!ptr.down)ptr.seen=-9;});
 function tap(){
+  if(tool==='stk'){stkTap();return;}
   if(tool==='hand'){
     if(ptr.onSnail){snailPoke(ptr.onSnail);return;}
     if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance();else friendPoke(f,dbl);return;}
@@ -1905,7 +1920,7 @@ const ACH=[
 const PASSIVE={eat:1,hello:1,trick:2,catch:2,smudge:2,pebble:1};
 let USER=null,PROG=null,cloudT=0,cloudDirty=false,lastChange=0,pushT=0,SYNC={ok:null,msg:'',t:0};
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function newProg(){return {level:1,exp:0,total:0,spent:0,ea:{},sp:{},daily:null,life:{},ach:{},streak:{last:null,n:0}};}
+function newProg(){return {level:1,exp:0,total:0,spent:0,ea:{},sp:{},pg:{},ps:{},pt:0,daily:null,life:{},ach:{},streak:{last:null,n:0}};}
 /* xp earned and spent are kept as one running count per device (merged by taking each device's highest count, then adding them up),
    so no purchase or earning made on one device can be undone or double-counted by a copy from another device. Level and xp are then
    worked out from earned minus spent. */
@@ -1915,10 +1930,11 @@ const walletOf=P=>{let w=P.exp||0;for(let L=1;L<P.level;L++)w+=need(L);return w;
 function levelFrom(P,W){W=Math.max(0,Math.floor(W));let L=1;while(L<MAXL&&W>=need(L)){W-=need(L);L++;}P.level=L;P.exp=L>=MAXL?0:W;}
 function normProg(p){p=Object.assign(newProg(),p||{});p.level=clamp(Math.floor(p.level)||1,1,MAXL);p.life=p.life||{};p.ach=p.ach||{};p.streak=p.streak||{last:null,n:0};
   p.ea=Object.assign({},p.ea||{});p.sp=Object.assign({},p.sp||{});p.exp=Math.max(0,+p.exp||0);
+  p.pg=Object.assign({},p.pg||{});p.ps=Object.assign({},p.ps||{});p.pt=+p.pt||0;if(!p.pg._start)p.pg._start=300;// everyone starts with a little purse of pebbles
   // older saves: everything earned so far counts as one block, and anything spent before spending was recorded is worked out from the level
   const e0=sumO(p.ea);if((p.total||0)>e0)p.ea._=(p.ea._||0)+(p.total-e0);p.total=sumO(p.ea);
   const s0=sumO(p.sp),imp=Math.max(p.spent||0,p.total-walletOf(p));if(imp>s0)p.sp._=(p.sp._||0)+(imp-s0);p.spent=sumO(p.sp);
-  if(walletOf(p)>p.total-p.spent)levelFrom(p,p.total-p.spent);// xp that came back after being spent is taken off again
+  if(walletOf(p)!==p.total)levelFrom(p,p.total);// xp always goes to the level now; the shop is paid in pebbles
   return p;}
 function seeded(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%100000)/100000;};}
 function ensureDaily(){if(!PROG)return;const today=dayKey();if(PROG.daily&&PROG.daily.day===today)return;
@@ -1954,7 +1970,8 @@ function persistLocal(){if(!USER)return;if(VISIT){const cur=save.tank;save.tank=
 function mergeProg(a,b){if(!a)return b;if(!b)return a;a=normProg(JSON.parse(JSON.stringify(a)));b=normProg(JSON.parse(JSON.stringify(b)));
   const hi=(b.total||0)>(a.total||0)?b:a,lo=hi===a?b:a;
   for(const k in lo.ea)hi.ea[k]=Math.max(hi.ea[k]||0,lo.ea[k]||0);for(const k in lo.sp)hi.sp[k]=Math.max(hi.sp[k]||0,lo.sp[k]||0);
-  hi.total=sumO(hi.ea);hi.spent=sumO(hi.sp);levelFrom(hi,hi.total-hi.spent);
+  hi.total=sumO(hi.ea);hi.spent=sumO(hi.sp);levelFrom(hi,hi.total);
+  for(const k in lo.pg)hi.pg[k]=Math.max(hi.pg[k]||0,lo.pg[k]||0);for(const k in lo.ps)hi.ps[k]=Math.max(hi.ps[k]||0,lo.ps[k]||0);hi.pt=Math.max(hi.pt||0,lo.pt||0);
   for(const k in lo.ach)if(!hi.ach[k])hi.ach[k]=lo.ach[k];
   for(const k in lo.life)hi.life[k]=Math.max(hi.life[k]||0,lo.life[k]||0);
   hi.grow=Math.max(hi.grow||0,lo.grow||0);
@@ -2087,16 +2104,24 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129145736';
+const BUILD='20261129150812';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
 setTimeout(checkBuild,1500);setInterval(checkBuild,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkBuild();});
 
 /* ================= tank sheet ================= */
-const wallet=()=>{if(!PROG)return 0;let w=PROG.exp;for(let L=1;L<PROG.level;L++)w+=need(L);return w;};
+/* the shop currency: pebbles. They pile up by themselves - steadily while the app is open, and faster while you're away (up to half a day's
+   worth), so coming back always finds a handful waiting. Each device keeps its own tally of what it earned and spent, merged like xp. */
+const PEB_ON=45,PEB_OFF=30,PEB_CAP=1440;// one every 45 s while open; one every 30 s while away; at most 1440 for one absence
+const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
+function pebTick(){if(!PROG||!USER||VISIT)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;persist();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
+  let g;if(el>180){g=Math.min(PEB_CAP,Math.floor(el/PEB_OFF));PROG.pt=now;if(g>0)toast('while you were away, pebbles piled up \u00b7 +'+g,3.6);}
+  else{g=Math.floor(el/PEB_ON);PROG.pt+=g*PEB_ON*1000;}
+  if(g>0){PROG.pg[DEV]=(PROG.pg[DEV]||0)+g;persist();if(!$('#shop').hidden)renderShop();}}
+setInterval(()=>{if(!document.hidden)pebTick();},15000);setTimeout(pebTick,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pebTick,2500);});
 function takeXP(P,n){P.exp-=n;while(P.exp<0&&P.level>1){P.level--;P.exp+=need(P.level);}P.exp=Math.max(0,P.exp);}
-function spendXP(n){if(!PROG||wallet()<n)return false;PROG.sp[DEV]=(PROG.sp[DEV]||0)+n;PROG.spent=sumO(PROG.sp);PROG.exp-=n;while(PROG.exp<0&&PROG.level>1){PROG.level--;PROG.exp+=need(PROG.level);}PROG.exp=Math.max(0,PROG.exp);updateStats();return true;}
+function spendXP(n){if(!PROG||wallet()<n)return false;PROG.ps[DEV]=(PROG.ps[DEV]||0)+n;updateStats();return true;}// pays in pebbles (the name stays so every caller keeps working)
 function lookPick(list,key,label,onPick){const el=$(list);el.textContent='';const lk=lookOf();
   for(const k of key){const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.alt='';im.src=fishThumb(label(k));
     const t=document.createElement('span');t.textContent=k;b.append(im,t);b.setAttribute('aria-pressed',k===(list==='#colorList'?lk.c:lk.p));b.onclick=()=>{onPick(k);showFishChange(list==='#colorList'?k:k==='plain'?'plain':k);};el.appendChild(b);}}
@@ -2488,15 +2513,15 @@ function thumbsOf(list){const out={};const tr=new THREE.WebGLRenderer({antialias
   tr.dispose();if(tr.forceContextLoss)tr.forceContextLoss();return out;}
 let SHOPPG=0;
 function renderShop(){const t=save.tank,th=makeThumbs();document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.pg===SHOPPG));
-  $('#wallet').textContent=PROG?'level '+PROG.level+' \u00b7 '+wallet()+' xp to spend \u00b7 buying uses up xp, so your level can go down':'sign in to collect decorations';
-  $('#shopList').innerHTML=(SHOPPG===2?[]:SHOPPG===3?SHOP.filter(d=>d.mcm):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.mcm)).map(d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
+  $('#wallet').textContent=PROG?wallet()+' pebbles \u00b7 they pile up over time, faster while you\u2019re away':'sign in to collect decorations';
+  $('#shopList').innerHTML=(SHOPPG===2?[]:SHOPPG===3?SHOP.filter(d=>d.mcm):SHOPPG===4?SHOP.filter(d=>d.stk):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.mcm&&!d.stk)).map(d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
     const after=can?(()=>{let L=PROG.level,e=PROG.exp-d.price;while(e<0&&L>1){L--;e+=need(L);}return L;})():0;
-    const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+' xp'+(after<PROG.level?' (to lv '+after+')':'')+'</button>':'<em>'+d.price+' xp</em>'+(PROG?'<small class="need">'+(d.price-wallet())+' xp more</small>':'')):on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
+    const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+' pebbles</button>':'<em>'+d.price+' pebbles</em>'+(PROG?'<small class="need">'+(d.price-wallet())+' more</small>':'')):d.stk?'<button data-stk="1">stick some on</button>':on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
     return '<div class="item'+(!own&&!can?' locked':'')+'" data-id="'+d.id+'"><img src="'+th[d.id]+'" alt="'+d.name+'"><b>'+d.name+'</b>'+act+'</div>';}).join('')
     +(SHOPPG!==2?'':'<p class="small shophead">won in duels · a new ring each win</p>'+RINGS.map((r,i)=>{const own=t.owned[r.id],on=t.items.some(x=>x.id===r.id),k=RINGS.filter(x=>t.owned[x.id]).length;
       return '<div class="item'+(own?'':' locked')+'" data-id="'+r.id+'"><img src="'+th[r.id]+'" alt="'+r.name+'"><b>'+r.name+'</b>'+(!own?'<small class="need">'+(i===k?'win your next duel':'win '+(i-k+1)+' more duels')+'</small>':on?'<button data-off="'+r.id+'">put away</button>':'<button data-on="'+r.id+'">place in tank</button>')+'</div>';}).join(''));}
 document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.onclick=()=>{SHOPPG=+b.dataset.pg;renderShop();});
-{let sx=null;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const ord=[0,3,1,2],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,3)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
+{let sx=null;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const ord=[0,3,4,1,2],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,4)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
 function openShop(){if(VISIT)return;renderShop();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#shop').hidden=false;}
 $('#bagBtn').onclick=openShop;
 $('#editBtn').onclick=()=>openTank();
@@ -2518,17 +2543,41 @@ function renderLamps(){const el=$('#lampRow'),cur=save.lamp||'warm';el.textConte
     const t=document.createElement('span');t.textContent=k;b.append(i,t);b.onclick=()=>{save.lamp=k;persist();renderLamps();};el.appendChild(b);}}
 $('#lampMenuBtn').onclick=()=>{openSub('lampMenu');renderLamps();};$('#lampClose').onclick=()=>{$('#lampMenu').hidden=true;openTank();};
 $('#waterRow').addEventListener('click',e=>{const b=e.target.closest('[data-w]'),w=b&&b.dataset.w;if(!w)return;save.tank.water=w;applyWater();persist();renderTank();});
-function setEdit(m){if(toy)endToy(true);if(m==='arrange')tool='arrange';else{tool='peb';S.pebMode=m;}$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#ownSheet').hidden=true;
-  $('#pebRow').hidden=m==='arrange';$('#pebTab').setAttribute('aria-pressed',m!=='arrange');
+function setEdit(m){if(toy)endToy(true);if(m==='arrange')tool='arrange';else if(m==='stk')tool='stk';else{tool='peb';S.pebMode=m;}$('#stkRow').hidden=m!=='stk';$('#stkTab').hidden=!(save.tank&&save.tank.owned&&save.tank.owned.glowstk);stkPick();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#ownSheet').hidden=true;
+  $('#pebRow').hidden=m==='arrange'||m==='stk';$('#pebTab').setAttribute('aria-pressed',m!=='arrange'&&m!=='stk');
   document.body.classList.add('editing');$('#editBar').hidden=false;R.g.visible=false;say('');
   document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===m));$('#editHint').textContent=HINT[m]||'';$('#turnRow').hidden=m!=='arrange';}
+/* glow stickers on the back glass: pale little plastic shapes by day; with the lights off they glow (white, yellow or green) with a soft halo */
+const STK_ZB=-1.712,STKC={w:[0xe6e9e4,0xf2fbff],y:[0xe9e5c9,0xfff09a],g:[0xd8e4d2,0xb2ffab]},STKS={star:0.06,moon:0.065,sparkle:0.045,dot:0.018};
+let STK=null,STKM={},STKGLOW=0;const STKHALO=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(0.3,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+function stkMat(c){if(!STKM[c]){STKM[c]={m:new THREE.MeshBasicMaterial({color:STKC[c][0],side:THREE.DoubleSide,fog:false}),h:new THREE.SpriteMaterial({map:STKHALO,color:STKC[c][1],transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending})};}return STKM[c];}
+function stkMesh(q){const [u,v,k,c,r]=q,M=stkMat(c),g=new THREE.Group(),m=new THREE.Mesh(stkGeo(k),M.m),sz=STKS[k]||0.04;m.scale.setScalar(sz);m.rotation.z=r||0;g.add(m);
+  const h=new THREE.Sprite(M.h);h.scale.setScalar(sz*4.5);h.position.z=0.004;g.add(h);g.position.set(mapX(u),B.floor+v*(B.surf-B.floor),STK_ZB);g.userData.q=q;return g;}
+function buildStickers(e){STK=new THREE.Group();STK.renderOrder=2;e.add(STK);for(const q of (save.tank.stk||[]))STK.add(stkMesh(q));}
+// the night veil dims the whole canvas, so the glow itself is drawn on a thin layer above it: each sticker's shape in its glow colour with a soft halo
+const SGC=$('#stkGlow'),SGX=SGC.getContext('2d'),SGCOL={w:'240,250,255',y:'255,236,140',g:'170,255,165'};
+function stkTick(dt){if(!STK)return;STKGLOW=damp(STKGLOW,lightsOff&&!TV.on?1:0,2.5,dt);for(const c in STKM){const M=STKM[c],a=STKC[c];M.m.color.setHex(a[0]).lerp(new THREE.Color(a[1]),STKGLOW);M.h.opacity=0;}
+  const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);if(SGC.width!==W||SGC.height!==H){SGC.width=W;SGC.height=H;}SGX.clearRect(0,0,W,H);
+  if(STKGLOW<0.02||!STK.children.length)return;const v=new V3(),v2=new V3(),pulse=0.9+0.1*Math.sin(T*1.3);
+  for(const g of STK.children){const q=g.userData.q,m=g.children[0];m.getWorldPosition(v);v2.copy(v).add(new V3(m.scale.x*Math.abs(g.scale.x),0,0));v.project(camera);v2.project(camera);if(v.z>1)continue;
+    const x=(v.x+1)/2*W,y=(1-v.y)/2*H,r=Math.max(2,Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)),col=SGCOL[q[3]]||SGCOL.y,k=STKGLOW*pulse;
+    SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.shadowColor='rgba('+col+','+(0.9*k)+')';SGX.shadowBlur=r*1.6;SGX.fillStyle='rgba('+col+','+(0.95*k)+')';SGX.beginPath();
+    const P=stkGeo(q[2]).attributes.position,idx=stkGeo(q[2]).index;if(q[2]==='dot'){SGX.arc(0,0,r,0,Math.PI*2);}else{const sh=STKPATH[q[2]];sh.forEach(([px,py],i)=>i?SGX.lineTo(px*r,-py*r):SGX.moveTo(px*r,-py*r));SGX.closePath();}
+    SGX.fill();SGX.restore();}}
+function stkPick(){S.stkShape=S.stkShape||'star';S.stkCol=S.stkCol||'y';document.querySelectorAll('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sk===S.stkShape));document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===S.stkCol));}
+document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{S.stkShape=b.dataset.sk;stkPick();});document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.stkCol=b.dataset.sc;stkPick();});
+function stkTap(){if(!STK)return;const hit=ray.intersectObjects(STK.children,true).find(h=>h.object.isMesh);
+  if(hit){let g=hit.object;while(g.parent!==STK)g=g.parent;const q=g.userData.q;save.tank.stk=(save.tank.stk||[]).filter(x=>x!==q);STK.remove(g);persist();snd.pop&&snd.pop();return;}
+  const pl=new THREE.Plane(new V3(0,0,1),0),zw=world.localToWorld(new V3(0,0,STK_ZB)).z;pl.constant=-zw;const p=ray.ray.intersectPlane(pl,new V3());if(!p)return;world.worldToLocal(p);
+  if(Math.abs(p.x)>B.hw-0.06||p.y<B.floor+0.05||p.y>B.surf-0.08)return;const L=save.tank.stk=(save.tank.stk||[]);if(L.length>=150){toast('the glass is full of stickers');return;}
+  const q=[+(p.x/XU).toFixed(3),+((p.y-B.floor)/(B.surf-B.floor)).toFixed(3),S.stkShape||'star',S.stkCol||'y',+rnd(-0.5,0.5).toFixed(2)];L.push(q);const g=stkMesh(q);g.scale.setScalar(0.01);STK.add(g);g.userData.pop=0;persist();snd.pop&&snd.pop();}
 function endEdit(){tool='hand';document.body.classList.remove('editing');$('#editBar').hidden=true;R.g.visible=true;renderUI();}
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setEdit(b.dataset.p));
 $('#arrangeBtn').onclick=()=>setEdit('arrange');
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setEdit(b.dataset.e));
 $('#pebTab').onclick=()=>setEdit(S.pebMode&&tool==='peb'?S.pebMode:'add');
 // decorations you own that aren't in the tank: pick one and it appears in the tank, selected, ready to move
-function openOwned(){const t=save.tank,list=ALLDECO().filter(d=>t.owned[d.id]&&!t.items.some(i=>i.id===d.id)),th=makeThumbs(),g=$('#ownGrid');g.textContent='';
+function openOwned(){const t=save.tank,list=ALLDECO().filter(d=>!d.stk&&t.owned[d.id]&&!t.items.some(i=>i.id===d.id)),th=makeThumbs(),g=$('#ownGrid');g.textContent='';
   $('#ownNote').textContent=list.length?'tap one to put it in the tank':'everything you own is already in the tank';
   for(const d of list){const b=document.createElement('button');b.type='button';b.innerHTML='<img alt="" src="'+(th[d.id]||'')+'">';const sp=document.createElement('span');sp.textContent=d.name;b.appendChild(sp);b.onclick=()=>{$('#ownSheet').hidden=true;placeItem(d.id);};g.appendChild(b);}
   $('#ownSheet').hidden=false;}
@@ -2549,7 +2598,8 @@ document.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{const o=selIt
 function placeItem(id){const it={id,x:0,z:0.25,r:+rnd(-0.6,0.6).toFixed(2),t:Date.now()};save.tank.items.push(it);rebuildTank();persist();
   $('#shop').hidden=true;setEdit('arrange');selItem=ITEMS_ON.find(o=>o.userData.item===it)||null;growIn(selItem);}
 $('#shopList').addEventListener('click',e=>{const d=e.target.dataset||{};
-  if(d.buy){const it=ALLDECO().find(x=>x.id===d.buy&&!x.prize);if(!it)return;const lv0=PROG?PROG.level:1;if(!spendXP(it.price))return;save.tank.owned[it.id]=true;placeItem(it.id);toast(it.name+' added to the tank'+(PROG.level<lv0?' \u00b7 now level '+PROG.level:''));}
+  if(d.stk){$('#shop').hidden=true;setEdit('stk');return;}
+  if(d.buy){const it=ALLDECO().find(x=>x.id===d.buy&&!x.prize);if(!it)return;const lv0=PROG?PROG.level:1;if(!spendXP(it.price))return;save.tank.owned[it.id]=true;if(it.stk){persist();$('#shop').hidden=true;setEdit('stk');toast('tap the back glass to stick them on');return;}placeItem(it.id);toast(it.name+' added to the tank');}
   else if(d.on)placeItem(d.on);
   else if(d.off){save.tank.items=save.tank.items.filter(i=>i.id!==d.off);save.tank.gone=Object.assign({},save.tank.gone,{[d.off]:Date.now()});rebuildTank();persist();}
   renderShop();});
@@ -3011,14 +3061,14 @@ function sendGift(kind,item,done){if(!VISIT||!DB||!USER)return;giftMsg('sending�
     .catch(()=>giftMsg('couldn’t reach the online save'));}
 function openGiftOut(){if(!VISIT)return;$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');
   const w0=wallet(),snr=$('#snackRow');snr.textContent='';
-  for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+' · 5 xp</span>';b.disabled=w0<5;
+  for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+' · 5 pebbles</span>';b.disabled=w0<5;
     b.onclick=()=>{if(wallet()<5)return;const im=b.querySelector('img');sendGift('snack',k,()=>{spendXP(5);persist();$('#giftOut').hidden=true;giftFly('',null,SNACKS[k].name+' sent to @'+VISIT.n+'!');dropSnack(k,true);});};snr.appendChild(b);}
   {const myLook=pet().look||{c:'orange',p:'plain',seed:1};$('#giftFishImg').src=fthumb(myLook,myStage());$('#sendFish').disabled=w0<50;
     $('#sendFish').onclick=()=>{if(wallet()<50)return;const st=myStage();sendGift('fish',packLook(myLook,st),()=>{spendXP(50);persist();$('#giftOut').hidden=true;giftFly('',null,'a little fish swam off to @'+VISIT.n+'!');
       VISIT.friends=(VISIT.friends||[]).concat([{from:USER,look:unpackLook(packLook(myLook)),stage:st}]).slice(-6);spawnFriends();});};}
   const th=makeThumbs(),gd=$('#giftDeco');gd.textContent='';const w=wallet();
   for(const d of SHOP.concat(CRYSTALS)){const it=document.createElement('div');it.className='item';const im=document.createElement('img');im.src=th[d.id];im.alt='';const nb=document.createElement('b');nb.textContent=d.name;
-    const bt=document.createElement('button');bt.type='button';bt.textContent='send · '+d.price+' xp';bt.disabled=w<d.price;
+    const bt=document.createElement('button');bt.type='button';bt.textContent='send · '+d.price+' pebbles';bt.disabled=w<d.price;
     bt.onclick=()=>{if(wallet()<d.price)return;startGiftPlace(d);};it.append(im,nb,bt);gd.appendChild(it);}
   $('#giftOut').hidden=false;}
 $('#giftBtn').onclick=openGiftOut;$('#giftClose').onclick=()=>{$('#giftOut').hidden=true;};
@@ -3183,14 +3233,18 @@ function openGifts(list){const el=$('#giftInList');if($('#giftIn').hidden)el.tex
   if(placedGift){const before=new Set(ITEMS_ON.map(o=>o.userData.item));rebuildTank();setTimeout(()=>{for(const o of ITEMS_ON)if(!before.has(o.userData.item))dropIn(o);},0);}if(!el.childElementCount)return;renderUI();persist();$('#giftIn').hidden=false;snd.pop&&snd.pop();el.querySelectorAll('.gift-line').forEach((r,i)=>r.style.animationDelay=(i*0.12)+'s');}
 $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
-const UPDATES=[];
-const updNew=()=>UPDATES.length&&UPDATES[0].v>(save.updSeen||'');
+const UPDATES=[
+ {v:'2.0',d:'2026-11-30',
+  en:['The shop now takes pebbles instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','Glow stickers in the shop: stick as many as you like on the back glass in white, yellow or green; they glow at night and while your fish sleeps','Mid-century furniture in the shop','Double-tap a friend\u2019s fish and everyone plays chase','Friend fish eat the food yours leaves','Swap your fish\u2019s play stone in edit','8 new muted fish colours'],
+  ko:['이제 상점은 경험치 대신 조약돌로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점에 야광 스티커가 생겼어요. 뒷유리에 원하는 만큼 붙이고 흰색·노란색·초록색을 고를 수 있어요. 밤이나 물고기가 잘 때 빛나요','상점에 미드센추리 가구가 생겼어요','친구 물고기를 두 번 탭하면 다 같이 쫓기 놀이를 해요','내 물고기가 남긴 먹이는 친구 물고기들이 먹어요','편집 > 놀이 돌에서 물고기 장난감을 바꿀 수 있어요','톤다운된 물고기 색 8가지가 추가됐어요']}];
+const updNew=()=>UPDATES.length&&parseFloat(UPDATES[0].v)>parseFloat(save.updSeen||'0');
 function bellDot(){$('#bellDot').hidden=!((save.inbox||[]).some(i=>i.n)||updNew());}
 // when a notification came in, on this device's own clock: just the time for today, the date and time before that
 function ago(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;}
 $('#bellBtn').onclick=()=>{if(VISIT)return;const l=$('#inboxList'),ib=save.inbox||[];l.textContent='';
   if(UPDATES.length){const h=document.createElement('p');h.className='ibh';h.textContent=LANG==='ko'?'업데이트':'updates';l.appendChild(h);
-    for(const u of UPDATES.slice(0,3)){const r=document.createElement('div');r.className='ib upd'+(u.v>(save.updSeen||'')?' new':'');const b=document.createElement('b');b.textContent=LANG==='ko'?u.ko:u.en;const sm=document.createElement('small');sm.textContent=u.v;r.append(b,sm);l.appendChild(r);}
+    for(const u of UPDATES.slice(0,2)){const nw=parseFloat(u.v)>parseFloat(save.updSeen||'0'),r=document.createElement('div');r.className='ib upd'+(nw?' new':'');const b=document.createElement('b');b.textContent='v'+u.v;const sm=document.createElement('small');sm.textContent=u.d.slice(5).replace('-','/');r.append(b,sm);
+      const ul=document.createElement('ul');for(const t of (LANG==='ko'?u.ko:u.en)){const li=document.createElement('li');li.textContent=t;ul.appendChild(li);}r.appendChild(ul);l.appendChild(r);}
     const h2=document.createElement('p');h2.className='ibh';h2.textContent=LANG==='ko'?'알림':'notifications';l.appendChild(h2);
     if(updNew()){save.updSeen=UPDATES[0].v;persist();}}
   if(!ib.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
@@ -3683,6 +3737,7 @@ function frame(){requestAnimationFrame(frame);
     const look=['#colors','#patterns','#skins'].some(k=>!$(k).hidden);document.body.classList.toggle('lookdock',look);}updateStats();updateCap();if(PROG){ensureDaily();const n=pet().s,ok=n.food>60&&n.clean>60&&n.energy>60&&n.fun>60;if(ok&&!S.happyNow)track('needs');S.happyNow=ok;}}
   if(S.toastT>0)S.toastT-=dt;
   if((saveT+=dt)>5){saveT=0;persistLocal();}
+  stkTick(dt);if(STK)for(const g of STK.children)if(g.userData.pop!==undefined&&g.userData.pop<1){g.userData.pop=Math.min(1,g.userData.pop+dt/0.25);const u=g.userData.pop;g.scale.setScalar(Math.max(0.01,1+0.25*Math.sin(u*Math.PI)-0.0*u));}
   renderer.render(scene,camera);perfWatch();}
 // if the device can't keep up (frames over ~28 ms for a couple of seconds), render at a lower resolution; never below 60% of normal
 function perfWatch(){const now=performance.now(),P=perfWatch;if(frame.cap){P.t=0;return;}if(P.t){const d=now-P.t;if(d<250){P.sum=(P.sum||0)+d;P.n=(P.n||0)+1;}}P.t=now;
