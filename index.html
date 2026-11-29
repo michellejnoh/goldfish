@@ -118,7 +118,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #fade{position:fixed;inset:0;z-index:20;background:var(--bg);opacity:0;transition:opacity .45s ease;pointer-events:none}#fade.on{opacity:1}
 #inboxList{max-height:56vh;overflow-y:auto;margin:6px 0 4px}#inboxList .ib{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:15px}#inboxList .ib:last-child{border:0}
 #inboxList .ib small{margin-left:auto;opacity:.5;white-space:nowrap;font-size:12px}#inboxList .ib.new b{font-weight:600}#inboxList p{opacity:.55;text-align:center;margin:18px 0}
-#inboxList .ibh{margin:10px 0 4px;font-size:15px;opacity:.55;text-align:left}#inboxList .ib.upd{display:block}#inboxList .ib.upd ul{margin:4px 0 2px;padding-left:18px;font-size:15px;line-height:1.35}#inboxList .ib.upd li{margin:2px 0}#inboxList .ib.upd small{float:right}#stkRow{display:flex;justify-content:center;gap:18px;margin:6px 0 2px}#stkRow[hidden]{display:none}#stkRow span{display:flex;gap:4px}#stkRow button{min-width:34px;height:34px;border:0;background:none;font-size:20px;color:var(--ink);border-radius:10px;opacity:.45}#stkRow button[aria-pressed=true]{opacity:1;background:rgba(0,0,0,.06)}#stkRow i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}#bellBtn{position:relative}#bellBtn i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ink)}#bellBtn i[hidden]{display:none}
+#ibTabs button.dot::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:5px;vertical-align:middle}#inboxList .ib.upd{display:block}#inboxList .ib.upd ul{margin:4px 0 2px;padding-left:18px;font-size:15px;line-height:1.35}#inboxList .ib.upd li{margin:2px 0}#inboxList .ib.upd small{float:right}#stkRow{display:flex;justify-content:center;gap:18px;margin:6px 0 2px}#stkRow[hidden]{display:none}#stkRow span{display:flex;gap:4px}#stkRow button{min-width:34px;height:34px;border:0;background:none;font-size:20px;color:var(--ink);border-radius:10px;opacity:.45}#stkRow button[aria-pressed=true]{opacity:1;background:rgba(0,0,0,.06)}#stkRow i{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}#bellBtn{position:relative}#bellBtn i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ink)}#bellBtn i[hidden]{display:none}
 .gbtn{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #e3e3e3;border-radius:12px;font-size:17px;color:#111;cursor:pointer}
 .gbtn:disabled{opacity:.35;cursor:default}
 .gi svg{display:block}
@@ -263,7 +263,7 @@ body.lookdock #viewArrows{display:flex}
 #viewArrows button:active{transform:scale(.92)}
 .fx-fly{position:fixed;pointer-events:none;z-index:21;object-fit:contain}
 .fx-sent{position:fixed;left:50%;top:calc(42% + 64px);font-size:24px;color:#111;pointer-events:none;z-index:21;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
-.fx-glow{position:fixed;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,rgba(255,244,214,.85) 0%,rgba(255,236,190,.45) 38%,rgba(255,236,190,0) 70%);mix-blend-mode:screen}
+.fx-float{position:fixed;transform:translate(-50%,-50%);font-size:22px;color:var(--ink);pointer-events:none;z-index:8;transition:transform 1.8s ease-out,opacity 1.8s ease-in;opacity:1;white-space:nowrap}.fx-float.go{transform:translate(-50%,-160%);opacity:0}.fx-glow{position:fixed;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,rgba(255,244,214,.85) 0%,rgba(255,236,190,.45) 38%,rgba(255,236,190,0) 70%);mix-blend-mode:screen}
 .fx-note{position:fixed;font-size:22px;color:#111;pointer-events:none;z-index:21;white-space:nowrap;transform:translate(-50%,-100%)}
 </style>
 </head>
@@ -303,7 +303,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2 id="duelTitle">duel</h2>
     <p class="small" id="duelNote">the fish play it out in the tank · pure luck · winner gets a ring (+100 xp)</p>
-    <div class="duelopts" id="duelPick"><button type="button" class="gbtn" data-duel="stack"><b>rock stacking</b><small>tallest tower wins</small></button>
+    <div class="duelopts" id="duelPick"><button type="button" class="gbtn" data-duel="stack"><b>rock stacking</b><small>stack as high as you can in 20 seconds</small></button>
     <button type="button" class="gbtn" data-duel="balance"><b>rock balancing</b><small>keep the stones on your nose longest</small></button></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="duelClose">close</button></div>
   </div>
@@ -322,6 +322,7 @@ body.lookdock #viewArrows{display:flex}
 <div class="sheet" id="inbox" hidden>
   <div class="card">
     <h2>notifications</h2>
+    <div class="shoptabs" id="ibTabs" role="tablist"><button type="button" role="tab" data-ib="n">notifications</button><button type="button" role="tab" data-ib="u">updates</button></div>
     <div id="inboxList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="inboxClose">close</button></div>
   </div>
@@ -560,7 +561,7 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'dusty rose':'더스티 로즈','terracotta':'테라코타','mustard':'머스타드','sage':'세이지','slate':'슬레이트','mauve':'모브','clay':'점토색','fog':'안개색',
 'clear':'투명','green':'초록','warm':'따뜻한','blue':'파랑','purple':'보라','night lamp':'무드등','play stone':'놀이 돌','what your fish bumps around':'물고기가 가지고 노는 것','stone':'돌','heart gem':'하트 보석','the color of the light at night':'밤에 켜지는 빛의 색',
 'a mood lamp beside the tank, on from 9 pm to 5 am':'어항 옆 무드등 · 밤 9시부터 새벽 5시까지 켜져요',
-'candy cane':'지팡이 사탕','mid-century':'미드센추리','pedestal table':'원형 테이블','boomerang table':'부메랑 테이블','shell chair':'셸 체어','credenza':'크레덴자','sunburst clock':'선버스트 시계','gift box':'선물 상자','ice crystals':'얼음 결정','snowman':'눈사람','little sled':'작은 썰매','pine tree':'소나무',
+'candy cane':'지팡이 사탕','updates':'업데이트','stack as high as you can in 20 seconds':'20초 동안 최대한 높이 쌓기','mid-century':'미드센추리','pedestal table':'원형 테이블','boomerang table':'부메랑 테이블','shell chair':'셸 체어','credenza':'크레덴자','sunburst clock':'선버스트 시계','gift box':'선물 상자','ice crystals':'얼음 결정','snowman':'눈사람','little sled':'작은 썰매','pine tree':'소나무',
 'penguin':'펭귄','cracker':'크래커','porcelain':'도자기','go see':'보러 가기','thin':'얇게','medium':'보통','thick':'두껍게','undo':'되돌리기','igloo':'이글루','polar bear':'북극곰','snow globe':'스노볼',
 'first meal':'첫 식사','100 flakes eaten':'먹이 100개 먹기','caught the lure 100 times':'미끼 100번 잡기','50 tricks':'재주 50번',
 'a heap of 20 pebbles':'자갈 20개 더미','100 smudges wiped':'얼룩 100개 닦기','7 days in a row':'7일 연속','30 days in a row':'30일 연속',
@@ -599,7 +600,7 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'heart':'하트','sparkle':'반짝','fishy':'물고기','bubbles':'방울','cucumber':'오이','yum':'냠','crunch':'아삭','zucchini':'애호박','banana':'바나나',
 'a little fish like yours · 50 pebbles':'내 금붕어를 닮은 작은 물고기 · 조약돌 50','send · 50 pebbles':'보내기 · 조약돌 50','friends’ fish':'친구 물고기','tap a fish to show or hide it in your tank':'물고기를 탭해서 어항에 보이거나 숨겨요','no skin':'스킨 없음','little fish your friends send you swim here':'친구가 보낸 작은 물고기가 여기서 헤엄쳐요',
 'visit · type a friend’s username to visit their tank, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'방문 · 친구 아이디를 입력해 어항에 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','duel':'결투','notifications':'알림','nothing yet':'아직 없어요','snails':'달팽이','up to two for each fish':'물고기 한 마리당 두 마리까지','gold shell':'금와','white body':'백와','black & brown':'흑백와','black & gold':'흑금와','all black':'흑와','put away':'치우기','tap a decoration first':'먼저 장식을 눌러 주세요','my fish':'내 금붕어','tank':'어항','more':'더보기','tank view':'어항 뷰','see your tank in its room':'방 안의 어항 보기','photo':'사진','save a picture of your tank':'어항 사진 저장','sound':'소리','on':'켜짐','off':'꺼짐','account & language':'계정 · 언어','friends':'친구','visit a keeper by username, or tap one you’ve visited':'아이디로 놀러 가거나, 전에 갔던 친구를 눌러요','gift':'선물','home':'집','rings':'반지','won in duels':'결투에서 얻어요',
-'your level · tap for missions. your fish grows every 5 levels':'레벨 · 누르면 미션이 나와요. 5레벨마다 금붕어가 자라요','shop · winter decorations, crystals and rings':'상점 · 겨울 장식, 크리스탈, 반지','friends · visit a keeper, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'친구 · 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','more · tank view, photos, sound, account and language':'더보기 · 어항 뷰, 사진, 소리, 계정과 언어','winter':'겨울','crystals':'크리스탈','amethyst':'자수정','rose quartz':'로즈 쿼츠','citrine':'시트린','aquamarine':'아쿠아마린','fluorite':'형석','rings · won in duels':'반지 · 결투에서 얻어요','win a duel':'결투에서 이기면','tallest tower wins':'더 높이 쌓으면 승리','keep the stones on your nose longest':'코 위 돌을 끝까지 지키면 승리','the fish play it out in the tank · pure luck · winner gets a ring (+100 xp)':'물고기들이 어항에서 직접 겨뤄요 · 순전히 운 · 이기면 반지 (+100 xp)','notifications':'알림','turn on':'켜기','turn off':'끄기','notifications are on':'알림이 켜져 있어요','notifications · add Goldfish to your home screen first':'알림 · 먼저 Goldfish를 홈 화면에 추가해 주세요',"notifications aren’t available here":'여기서는 알림을 쓸 수 없어요','notifications are blocked in settings':'설정에서 알림이 꺼져 있어요','rock stacking':'돌 쌓기','rock balancing':'돌 균형 잡기','who stacks the tallest tower':'누가 더 높이 쌓나','whose stack stays up longer':'누구 탑이 더 오래 버티나','pick a game. winning is pure luck · the winner gets a shiny winner ring (+50 xp)':'게임을 골라요. 승패는 순전히 운 · 이기면 반짝이는 승리 반지 (+50 xp)','winner ring':'승리 반지','skin':'스킨','special looks, like christmas':'크리스마스 같은 특별한 모습','a skin is worn over your color and pattern · tap it again to reshuffle':'스킨은 색과 무늬 위에 입혀져요 · 한 번 더 누르면 모양이 바뀌어요','none':'없음','christmas':'크리스마스','at least 20 stones stay in the tank':'어항에는 돌이 최소 20개 남아 있어야 해요','skip':'건너뛰기',
+'your level · tap for missions. your fish grows every 5 levels':'레벨 · 누르면 미션이 나와요. 5레벨마다 금붕어가 자라요','shop · winter decorations, crystals and rings':'상점 · 겨울 장식, 크리스탈, 반지','friends · visit a keeper, send gifts, or challenge them to a duel. fish you’re sent swim with yours':'친구 · 놀러 가서 선물을 보내거나 결투를 신청해요. 선물받은 물고기는 내 물고기랑 같이 놀아요','more · tank view, photos, sound, account and language':'더보기 · 어항 뷰, 사진, 소리, 계정과 언어','winter':'겨울','crystals':'크리스탈','amethyst':'자수정','rose quartz':'로즈 쿼츠','citrine':'시트린','aquamarine':'아쿠아마린','fluorite':'형석','rings · won in duels':'반지 · 결투에서 얻어요','win a duel':'결투에서 이기면','tallest tower wins':'더 높이 쌓으면 승리','keep the stones on your nose longest':'코 위 돌을 끝까지 지키면 승리','the fish play it out in the tank · winner gets a ring (or +100 xp) · pebbles for both':'물고기들이 어항에서 직접 겨뤄요 · 이기면 반지 (다 있으면 +100 xp) · 둘 다 조약돌을 받아요','notifications':'알림','turn on':'켜기','turn off':'끄기','notifications are on':'알림이 켜져 있어요','notifications · add Goldfish to your home screen first':'알림 · 먼저 Goldfish를 홈 화면에 추가해 주세요',"notifications aren’t available here":'여기서는 알림을 쓸 수 없어요','notifications are blocked in settings':'설정에서 알림이 꺼져 있어요','rock stacking':'돌 쌓기','rock balancing':'돌 균형 잡기','who stacks the tallest tower':'누가 더 높이 쌓나','whose stack stays up longer':'누구 탑이 더 오래 버티나','pick a game. winning is pure luck · the winner gets a shiny winner ring (+50 xp)':'게임을 골라요. 승패는 순전히 운 · 이기면 반짝이는 승리 반지 (+50 xp)','winner ring':'승리 반지','skin':'스킨','special looks, like christmas':'크리스마스 같은 특별한 모습','a skin is worn over your color and pattern · tap it again to reshuffle':'스킨은 색과 무늬 위에 입혀져요 · 한 번 더 누르면 모양이 바뀌어요','none':'없음','christmas':'크리스마스','at least 20 stones stay in the tank':'어항에는 돌이 최소 20개 남아 있어야 해요','skip':'건너뛰기',
 'hand · drag to lead your fish, tap to call it, tap the fish or a snail to say hi':'손 · 끌어서 금붕어를 데려가고, 탭해서 부르고, 금붕어나 달팽이를 탭하면 인사해요',
 'food · tap the water to sprinkle flakes':'먹이 · 물을 탭해서 먹이를 뿌려요','clean · when the glass gets dirty, rub it clean':'청소 · 유리가 더러워지면 문질러서 닦아요',
 'toy · drag the lure and let your fish chase it':'장난감 · 미끼를 끌면 금붕어가 쫓아와요','sleep · turns the lights off so your fish can rest':'재우기 · 불을 꺼서 금붕어를 쉬게 해요',
@@ -608,6 +609,8 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'camera · take a picture of your tank':'카메라 · 어항 사진을 찍어요','your keeper name · tap to switch keepers':'키퍼 이름 · 탭하면 다른 키퍼로 바꿔요','growth':'성장','drag it where you like · twist or use the arrows to turn it':'원하는 곳으로 끌어 놓고, 비틀거나 화살표로 돌려요','send':'보내기','cancel':'취소','turn your fish':'물고기 돌리기','language':'언어','growth · by level':'성장 · 레벨별','Take picture':'사진 찍기','Sound on':'소리 켜짐','Sound off':'소리 꺼짐','Tank view':'어항 보기','drag to turn · pinch to zoom':'끌어서 돌리기 · 두 손가락으로 확대','Zoom in':'확대','Zoom out':'축소','Goldfish tank. Tap, drag and feed to interact.':'금붕어 수조. 탭하고 끌고 먹이를 주며 놀아 주세요.',
 ': check the Firestore rules':': Firestore 규칙을 확인해 주세요',': is the Firestore database created?':': Firestore 데이터베이스가 만들어졌는지 확인해 주세요'};
 const KO_RX=[
+[/^you won · (.*)\+100 xp · \+(\d+) pebbles$/,'이겼어요 · $1+100 xp · 조약돌 +$2'],[/^@(.+) won · \+(\d+) pebbles$/,'@$1 승리 · 조약돌 +$2'],[/^\+(\d+) pebbles$/,'조약돌 +$1'],
+[/^(\d+)s · you (\d+) · @(.+) (\d+)$/,'$1초 · 나 $2 · @$3 $4'],
 [/^(\d+) pebbles · they pile up over time, faster while you’re away$/,'조약돌 $1개 · 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요'],
 [/^buy · (\d+) pebbles$/,'사기 · 조약돌 $1'],[/^(\d+) pebbles$/,'조약돌 $1'],[/^(\d+) more$/,'$1개 더 필요'],
 [/^send · (\d+) pebbles$/,'보내기 · 조약돌 $1'],[/^(.+) · (\d+) pebbles$/,'$1 · 조약돌 $2'],
@@ -2104,7 +2107,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129150812';
+const BUILD='20261129151351';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -3091,12 +3094,12 @@ let DX=null;
 function openDuel(){if(!VISIT||!USER||DX)return;const n=VISIT.n,done=(save.duels||{})[n]===dayKey();$('#duelTitle').textContent='duel @'+n;
   // a cracker can't swim, so it can't play: say so instead of starting a duel that never moves
   const mine=((pet()&&pet().look)||{}).skin==='cracker',theirs=!!R.cracker;
-  $('#duelPick').hidden=done||mine||theirs;$('#duelNote').textContent=mine?'your fish is a cracker right now · crackers can\u2019t duel':theirs?'@'+n+'\u2019s fish is a cracker right now · crackers can\u2019t duel':done?'you already dueled @'+n+' today':'the fish play it out in the tank · pure luck · winner gets a ring (+100 xp)';$('#duel').hidden=false;}
+  $('#duelPick').hidden=done||mine||theirs;$('#duelNote').textContent=mine?'your fish is a cracker right now · crackers can\u2019t duel':theirs?'@'+n+'\u2019s fish is a cracker right now · crackers can\u2019t duel':done?'you already dueled @'+n+' today':'the fish play it out in the tank · winner gets a ring (or +100 xp) · pebbles for both';$('#duel').hidden=false;}
 $('#duelBtn').onclick=openDuel;$('#duelClose').onclick=()=>{$('#duel').hidden=true;};
 document.querySelectorAll('[data-duel]').forEach(b=>b.onclick=()=>{$('#duel').hidden=true;startDuel(b.dataset.duel);});
 function duelCap(t){const c=$('#duelCap');c.textContent=t;c.hidden=!t;}
 function startDuel(kind){if(!VISIT||DX)return;const n=VISIT.n;save.duels=Object.assign({},save.duels);for(const k in save.duels)if(save.duels[k]!==dayKey())delete save.duels[k];save.duels[n]=dayKey();persist();
-  if(toy)endToy(true);const win=Math.random()<0.5,F=B.floor,z=0.4,sx=B.x*0.38;
+  if(toy)endToy(true);let win=Math.random()<0.5;const F=B.floor,z=0.4,sx=B.x*0.38;
   // your fish, full size, swimming in from the left
   const st=myStage(),G=buildFish(),Yg=poseYouth(G,st,true);applyLook(G,pet().look||{c:'orange',p:'plain',seed:1},st);G.g.scale.setScalar(0.434*youth(st).size);
   G.g.traverse(o=>{if(o.userData&&o.userData.proxy)o.visible=false;});
@@ -3104,11 +3107,11 @@ function startDuel(kind){if(!VISIT||DX)return;const n=VISIT.n;save.duels=Object.
   const hid=[];for(const pb of PEBBLES){const p=pb.m.position;if(pb.m.visible&&p.z>-0.25&&Math.abs(Math.abs(p.x)-sx)<B.x*0.55){pb.m.visible=false;hid.push(pb.m);}}for(const d of DECOS){const p=d.m.position;if(d.m.visible&&p.z>-0.25){d.m.visible=false;hid.push(d.m);}}
   const mk=(side,cnt)=>{const src=[];for(let i=0;i<cnt;i++){const r=(kind==='stack'?rnd(0.1,0.12):rnd(0.07,0.082))*(1-i*0.035),fl=rnd(0.42,0.5),g=stoneGeo(r,i*3+side,false,fl),v=rnd(0.55,0.8);tint(g,()=>pebbleCol.setRGB(v,v,v));
       const m=new THREE.Mesh(g,MAT),x=side*B.x*(0.72+(i%3)*0.09),zz=0.05+Math.floor(i/3)*0.22+(i%2)*0.07;m.position.set(x,F+r*fl*0.9,zz);m.rotation.y=rnd(0,6);world.add(m);src.push({m,r,fl,h:r*fl*1.8});}return src;};
-  const nW=kind==='stack'?6:3,nL=kind==='stack'?5:3;
-  const me={side:-1,G,g:G.g,Y:Yg,flick:0,burst:0,pos:new V3(-B.x*1.1,B.ymin+0.7,z),vel:new V3(),head:0,ph:0,base:new V3(-sx,F,z),stack:[],steps:[],face:null,droop:0,carry:null,lose:!win};
-  const host={side:1,host:true,base:new V3(sx,F,z),stack:[],steps:[],face:null,droop:0,carry:null,lose:win};
+  const nW=kind==='stack'?12:3,nL=kind==='stack'?12:3;
+  const me={side:-1,G,g:G.g,Y:Yg,flick:0,burst:0,pos:new V3(-B.x*1.1,B.ymin+0.7,z),vel:new V3(),head:0,ph:0,base:new V3(-sx,F,z),stack:[],steps:[],face:null,droop:0,carry:null,lose:kind==='stack'?false:!win,spd:kind==='stack'?rnd(0.85,1.18):1};
+  const host={side:1,host:true,base:new V3(sx,F,z),stack:[],steps:[],face:null,droop:0,carry:null,lose:kind==='stack'?false:win,spd:kind==='stack'?rnd(0.85,1.18):1};
   me.src=mk(-1,win?nW:nL);host.src=mk(1,win?nL:nW);
-  DX={kind,win,me,host,t:0,n,stones:[],fall:[],sway:0,ring:null,phase:'build',endT:0,hid};
+  DX={kind,win:kind==='stack'?null:win,me,host,t:0,n,stones:[],fall:[],sway:0,ring:null,phase:'build',endT:0,hid,TL:20};
   for(const P of [me,host]){if(P===me)P.steps.push({go:new V3(-B.x*0.6,B.ymin+0.5,z),v:1.2});P.src.forEach((st2,i)=>{fetchSteps(P,st2);if(kind==='stack')placeSteps(P,st2,i===P.src.length-1);else noseSteps(P,st2);});P.steps.push({fn:()=>{P.done=true;}});}
   duelCap((kind==='stack'?'rock stacking':'rock balancing')+' · you vs @'+n);}
 const mouthOf=P=>P.host?R.mouth.x*R.g.scale.x:P.G.mouth.x*P.G.g.scale.x;
@@ -3123,12 +3126,17 @@ function stackTop(P){let y=P.nose?headTop(P).y:P.base.y;for(const q of P.stack)y
 function placeSteps(P,st,last){const slot=()=>new V3(P.base.x+rnd(-0.01,0.01),stackTop(P)+st.h*0.5,P.base.z);
   P.steps.push({go:()=>{const b=bodyAt(P,slot().add(new V3(0,0.16,0)),P.side);return b;},v:2.1,loose:0.07},{go:()=>bodyAt(P,slot().add(new V3(0,0.04,0)),P.side),v:1.1},{wait:0.1},
     {fn:()=>{const to=slot();P.carry=null;P.stack.push(st);st.from=st.m.position.clone();st.to=to;st.k=0;st.rest=to.clone();st.wob=0.25;
-      if(last&&P.lose&&DX.kind==='stack')P.steps.unshift({wait:0.5},{fn:()=>topple(P)});}},{go:()=>{const b=bodyAt(P,slot(),P.side);b.p.x+=P.side*0.2;b.p.y+=0.14;return b;},v:1.5,loose:0.08});}
+      // a tall tower sometimes wobbles and loses its top stones - then it's back to building
+      if(DX.kind==='stack'&&P.stack.length>=4&&Math.random()<0.13)P.steps.unshift({wait:0.35},{fn:()=>tumbleTop(P,1+Math.floor(Math.random()*2))});}},{go:()=>{const b=bodyAt(P,slot(),P.side);b.p.x+=P.side*0.2;b.p.y+=0.14;return b;},v:1.5,loose:0.08});}
 // balancing: lift the stone up and flip it onto the nose, on top of any already there
 function noseSteps(P,st){P.steps.push({go:()=>({p:new V3(posOf(P).x+P.side*0.15,B.ymin+0.55,P.base.z)}),v:1.4,loose:0.08},{wait:0.12},
   {fn:()=>{P.nose=true;P.carry=null;st.from=st.m.position.clone();st.k=0;P.stack.push(st);}},{wait:0.35});}
 function sandPuffAt(p){for(let i=0;i<3;i++)bubble(new V3(p.x+rnd(-0.05,0.05),p.y+0.05,p.z),0.012,0.25);}
 // a stack giving way: each stone tumbles off with its own push and spin, then settles on the sand
+function tumbleTop(P,n){const o=P.side;for(let i=0;i<n&&P.stack.length>1;i++){const q=P.stack.pop();q.fall={v:new V3(o*rnd(0.2,0.45),rnd(0.05,0.2),rnd(-0.15,0.15)),w:new V3(rnd(-3,3),rnd(-2,2),o*-rnd(2,4))};DX.fall.push(q);}if(P===DX.me||P===DX.host){if(P.host)squish(-1.5);}}
+// little words that float up from a fish and fade: what it won
+function floatText(p,t,delay){setTimeout(()=>{const v=p.clone();world.localToWorld(v);v.project(camera);const el=document.createElement('div');el.className='fx-float';el.textContent=LANG==='ko'?trs(t):t;
+  el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('go'));setTimeout(()=>el.remove(),2200);},delay||0);}
 function topple(P){if(P.fallen)return;P.fallen=true;P.steps=[];const o=DX.kind==='balance'?(Math.sign(P.lean||P.sway||1)):P.side;
   P.stack.forEach((q,i)=>{q.fall={v:new V3(o*rnd(0.25,0.55)*(0.6+i*0.25),rnd(0.05,0.25),rnd(-0.15,0.15)),w:new V3(rnd(-3,3),rnd(-2,2),o*-rnd(2,4))};DX.fall.push(q);});
   // the loser startles back, then sinks down beside the scattered stones, nose low
@@ -3136,6 +3144,14 @@ function topple(P){if(P.fallen)return;P.fallen=true;P.steps=[];const o=DX.kind==
 function cheer(P){if(DX.kind==='balance'){P.sway=0;const h0=posOf(P).clone();P.steps=[];for(let i=0;i<3;i++)P.steps.push({go:h0.clone().add(new V3(0,0.07,0)),v:0.7,loose:0.02},{go:h0.clone(),v:0.7,loose:0.02});P.steps.push({fn:()=>{for(let i=0;i<6;i++)setTimeout(()=>bubble(posOf(P).clone().add(new V3(rnd(-0.1,0.1),0.05,0))),i*110);}},{wait:9});return;}
   const c=P.base.clone(),h=stackTop(P);P.steps=[];const pts=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI*2+(P.side>0?0:Math.PI);pts.push(new V3(c.x+Math.cos(a)*0.38,h+0.15+i*0.025,c.z+Math.sin(a)*0.3));}
   pts.forEach(p=>P.steps.push({go:p,v:1.7,loose:0.12}));P.steps.push({fn:()=>{for(let i=0;i<8;i++)setTimeout(()=>bubble(posOf(P).clone().add(new V3(rnd(-0.1,0.1),0.1,0))),i*90);P.spin=1;}},{wait:1},{go:new V3(c.x+P.side*0.3,h+0.35,c.z+0.2),v:0.8},{wait:9});}
+// the result: pebbles for both; the winner gets the next ring - or, once every ring is collected, just the xp, floating up
+function duelResult(W){const D=DX,won=!!D.win,pe=won?40:15;if(PROG){PROG.pg[DEV]=(PROG.pg[DEV]||0)+pe;}
+  const top=()=>{const P=D.me;return (P.nose?headTop(P):new V3(P.base.x,stackTop(P),P.base.z)).add(new V3(0,0.25,0));};
+  if(won){const home=VISIT?VISIT.mine:save.tank,left=RINGS.some(r=>!home.owned[r.id]);if(left){ringPop(W);const r=awardRing();duelCap('you won \u00b7 '+(r?r.name+' ':'')+'+100 xp \u00b7 +'+pe+' pebbles');}
+    else{awardRing();duelCap('you won \u00b7 +100 xp \u00b7 +'+pe+' pebbles');floatText(top(),'+100 xp',200);floatText(top(),'+'+pe+' pebbles',900);for(let i=0;i<6;i++)setTimeout(()=>bubble(top().clone().add(new V3(rnd(-0.1,0.1),-0.1,0)),0.02),i*120);}}
+  else{duelCap('@'+D.n+' won \u00b7 +'+pe+' pebbles');floatText(top(),'+'+pe+' pebbles',400);}
+  persist();
+  if(DB&&USER){const body={fields:{from:{stringValue:USER},kind:{stringValue:'duel'},item:{stringValue:D.kind+'.'+(won?'w':'l')},at:{timestampValue:new Date().toISOString()}}};fetch(GBOX(D.n)+'?key='+DB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});}}
 function ringPop(P){const own=(P.host?save.tank:VISIT.mine).owned||{},def=RINGS.find(r=>!own[r.id])||RING,g=def.make();g.scale.setScalar(0.001);const h=stackTop(P),x=P.nose?posOf(P).x:P.base.x,z=P.nose?posOf(P).z:P.base.z;g.position.set(x,h+0.3,z);world.add(g);DX.ring={g,t:0,y:h+0.35,P};}
 function runSteps(P,dt){const st=P.steps[0];if(!st)return null;
   if(st.wait!==undefined){st.wait-=dt;if(st.wait<=0)P.steps.shift();return {hold:true};}
@@ -3147,7 +3163,7 @@ function duelHost(dt){if(DX.phase==='outro'){S.mode='idle';S.pitch=damp(S.pitch,
   if(!st||st.hold){brake(dt);if(P.face)S.faceT=P.face;}else{const d=st.target.clone().sub(S.pos),L=d.length(),k=L>1e-4?stepSpeed(P,st,L)/L:0;
     S.vel.x=damp(S.vel.x,d.x*k,3.5,dt);S.vel.y=damp(S.vel.y,d.y*k,3.5,dt);S.vel.z=damp(S.vel.z,d.z*k,3.5,dt);P.face=st.face;if(st.face&&L<0.3)S.faceT=st.face;}
   S.pitch=damp(S.pitch,-0.32*P.droop,2,dt);if(P.spin>0){P.spin-=dt;S.wantH+=dt*9;}}
-function stepSpeed(P,st,L){return st.v*clamp(L/0.3,P.steps.length>1&&st.loose?0.45:0,1);}
+function stepSpeed(P,st,L){return st.v*(P.spd||1)*clamp(L/0.3,P.steps.length>1&&st.loose?0.45:0,1);}
 function duelGuest(dt){const P=DX.me,st=runSteps(P,dt);let want=new V3();
   if(st&&!st.hold){const d=st.target.clone().sub(P.pos),L=d.length();want=d.multiplyScalar(L>1e-4?stepSpeed(P,st,L)/L:0);P.face=st.face;}
   P.vel.lerp(want,1-Math.exp(-dt*3.5));P.pos.addScaledVector(P.vel,dt);const sp=P.vel.length(),hs=Math.hypot(P.vel.x,P.vel.z);
@@ -3165,6 +3181,12 @@ function duelTick(dt){const D=DX;if(!D)return;D.t+=dt;duelGuest(dt);
         else{q.m.position.set(tx,ty,tz);q.m.rotation.z=-P.lean*(1+i*0.2);}y+=q.h*0.92;});}
     else for(const q of P.stack){if(q.fall)continue;if(q.k<1){q.k=Math.min(1,q.k+dt/0.28);const e=1-Math.pow(1-q.k,3);q.m.position.lerpVectors(q.from,q.to,e);}
       q.wob=damp(q.wob||0,0,3,dt);q.m.rotation.z=Math.sin(D.t*9+q.r*50)*0.12*q.wob;}}
+  if(D.kind==='stack'&&D.phase==='build'){const left=Math.max(0,Math.ceil(D.TL-D.t));duelCap(left+'s \u00b7 you '+D.me.stack.length+' \u00b7 @'+D.n+' '+D.host.stack.length);
+    if(D.t>=D.TL){// time's up: drop whatever is being carried, then the taller tower wins (a tie is a coin toss)
+      for(const P of [D.me,D.host]){P.steps=[];if(P.carry){const q=P.carry;P.carry=null;q.fall={v:new V3(0,-0.1,0),w:new V3(rnd(-2,2),0,rnd(-2,2))};D.fall.push(q);}}
+      const hm=stackTop(D.me)-D.me.base.y,hh=stackTop(D.host)-D.host.base.y;D.win=Math.abs(hm-hh)<1e-3?Math.random()<0.5:hm>hh;
+      const W=D.win?D.me:D.host,L=D.win?D.host:D.me;L.droop=1;L.steps=[{go:new V3(L.base.x+L.side*0.45,B.ymin+0.12,L.base.z+0.25),v:0.35},{wait:9}];
+      D.phase='result';D.endT=D.t;cheer(W);duelResult(W);}}
   if(D.kind==='balance'&&D.me.done&&D.host.done&&D.phase==='build'){D.phase='sway';D.swayT=0;
     for(const P of [D.me,D.host]){P.hover=new V3(P.side*B.x*0.36,B.ymin+0.6,0.35);P.steps=[{go:P.hover,v:0.9,loose:0.05},{wait:99}];}}
   if(D.phase==='sway'){D.swayT+=dt;for(const P of [D.me,D.host]){if(P.fallen)continue;const ts=D.swayT,A=P.lose?0.05+ts*0.05:0.05+Math.min(0.04,ts*0.012)*(ts>3.6?Math.max(0,1-(ts-3.6)):1);
@@ -3178,9 +3200,8 @@ function duelTick(dt){const D=DX;if(!D)return;D.t+=dt;duelGuest(dt);
     q.m.position.x=clamp(q.m.position.x,-B.x*0.98,B.x*0.98);}
   // result: once the loser's stack is down and the winner has finished building
   const W=D.win?D.me:D.host,L=D.win?D.host:D.me;
-  if((D.phase==='build'||D.phase==='sway')&&L.fallen&&(W.done||D.kind==='balance')&&D.fall.every(q=>q.fall.done)){D.phase='result';D.endT=D.t;cheer(W);ringPop(W);
-    if(D.win){const r=awardRing();duelCap('you won · '+(r?r.name+' ':'')+'+100 xp');}else duelCap('@'+D.n+' won');
-    if(DB&&USER){const body={fields:{from:{stringValue:USER},kind:{stringValue:'duel'},item:{stringValue:D.kind+'.'+(D.win?'w':'l')},at:{timestampValue:new Date().toISOString()}}};fetch(GBOX(D.n)+'?key='+DB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});}}
+  if(D.kind!=='stack'&&(D.phase==='build'||D.phase==='sway')&&L.fallen&&(W.done||D.kind==='balance')&&D.fall.every(q=>q.fall.done)){D.phase='result';D.endT=D.t;cheer(W);duelResult(W);
+  }
   if(D.ring){const r=D.ring,g=r.g;r.t+=dt;
     if(r.t<1.6){g.scale.setScalar(1.9*Math.min(1,r.t*2.2)*(1+0.25*Math.max(0,Math.sin(Math.min(1,r.t*2.2)*Math.PI))));g.position.y=r.y+Math.sin(r.t*2)*0.03;g.rotation.y+=dt*1.2;}
     else{const P=r.P,F=P.host?R:P.G,top=headTop(P).add(new V3(0,0.035,0)),k=1-Math.exp(-dt*(r.t<2.6?4:14));g.position.lerp(top,k);g.scale.setScalar(damp(g.scale.x,1.15,4,dt));
@@ -3235,21 +3256,25 @@ $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
 const UPDATES=[
  {v:'2.0',d:'2026-11-30',
-  en:['The shop now takes pebbles instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','Glow stickers in the shop: stick as many as you like on the back glass in white, yellow or green; they glow at night and while your fish sleeps','Mid-century furniture in the shop','Double-tap a friend\u2019s fish and everyone plays chase','Friend fish eat the food yours leaves','Swap your fish\u2019s play stone in edit','8 new muted fish colours'],
-  ko:['이제 상점은 경험치 대신 조약돌로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점에 야광 스티커가 생겼어요. 뒷유리에 원하는 만큼 붙이고 흰색·노란색·초록색을 고를 수 있어요. 밤이나 물고기가 잘 때 빛나요','상점에 미드센추리 가구가 생겼어요','친구 물고기를 두 번 탭하면 다 같이 쫓기 놀이를 해요','내 물고기가 남긴 먹이는 친구 물고기들이 먹어요','편집 > 놀이 돌에서 물고기 장난감을 바꿀 수 있어요','톤다운된 물고기 색 8가지가 추가됐어요']}];
+  en:['The shop now takes pebbles instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','Glow stickers in the shop: stick as many as you like on the back glass in white, yellow or green; they glow at night and while your fish sleeps','Mid-century furniture in the shop','Double-tap a friend\u2019s fish and everyone plays chase','Friend fish eat the food yours leaves','Swap your fish\u2019s play stone in edit','8 new muted fish colours','Rock stacking is now a race: stack as high as you can in 20 seconds','After a duel both fish get pebbles; once you have every ring, a win gives xp'],
+  ko:['이제 상점은 경험치 대신 조약돌로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점에 야광 스티커가 생겼어요. 뒷유리에 원하는 만큼 붙이고 흰색·노란색·초록색을 고를 수 있어요. 밤이나 물고기가 잘 때 빛나요','상점에 미드센추리 가구가 생겼어요','친구 물고기를 두 번 탭하면 다 같이 쫓기 놀이를 해요','내 물고기가 남긴 먹이는 친구 물고기들이 먹어요','편집 > 놀이 돌에서 물고기 장난감을 바꿀 수 있어요','톤다운된 물고기 색 8가지가 추가됐어요','돌 쌓기는 이제 20초 동안 최대한 높이 쌓는 경주예요','결투가 끝나면 둘 다 조약돌을 받고, 반지를 다 모았으면 이길 때 경험치를 받아요']}];
 const updNew=()=>UPDATES.length&&parseFloat(UPDATES[0].v)>parseFloat(save.updSeen||'0');
 function bellDot(){$('#bellDot').hidden=!((save.inbox||[]).some(i=>i.n)||updNew());}
 // when a notification came in, on this device's own clock: just the time for today, the date and time before that
 function ago(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;}
-$('#bellBtn').onclick=()=>{if(VISIT)return;const l=$('#inboxList'),ib=save.inbox||[];l.textContent='';
-  if(UPDATES.length){const h=document.createElement('p');h.className='ibh';h.textContent=LANG==='ko'?'업데이트':'updates';l.appendChild(h);
-    for(const u of UPDATES.slice(0,2)){const nw=parseFloat(u.v)>parseFloat(save.updSeen||'0'),r=document.createElement('div');r.className='ib upd'+(nw?' new':'');const b=document.createElement('b');b.textContent='v'+u.v;const sm=document.createElement('small');sm.textContent=u.d.slice(5).replace('-','/');r.append(b,sm);
+// the bell opens two tabs: your notifications, and the game's update notes (opens on updates when there's a new one)
+let IBTAB='n';
+function renderInbox(){const l=$('#inboxList'),ib=save.inbox||[];l.textContent='';document.querySelectorAll('[data-ib]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ib===IBTAB));
+  if(IBTAB==='u'){if(!UPDATES.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
+    for(const u of UPDATES){const nw=parseFloat(u.v)>parseFloat(save.updSeen||'0'),r=document.createElement('div');r.className='ib upd'+(nw?' new':'');const b=document.createElement('b');b.textContent='v'+u.v;const sm=document.createElement('small');sm.textContent=u.d.slice(5).replace('-','/');r.append(b,sm);
       const ul=document.createElement('ul');for(const t of (LANG==='ko'?u.ko:u.en)){const li=document.createElement('li');li.textContent=t;ul.appendChild(li);}r.appendChild(ul);l.appendChild(r);}
-    const h2=document.createElement('p');h2.className='ibh';h2.textContent=LANG==='ko'?'알림':'notifications';l.appendChild(h2);
     if(updNew()){save.updSeen=UPDATES[0].v;persist();}}
-  if(!ib.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
-  for(const i of ib){const r=document.createElement('div');r.className='ib'+(i.n?' new':'');const b=document.createElement('b');b.textContent=i.x;const sm=document.createElement('small');sm.textContent=ago(i.t);r.append(b,sm);l.appendChild(r);}
-  $('#inbox').hidden=false;if(ib.some(i=>i.n)){ib.forEach(i=>{i.n=0;});persist();}bellDot();};
+  else{if(!ib.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
+    for(const i of ib){const r=document.createElement('div');r.className='ib'+(i.n?' new':'');const b=document.createElement('b');b.textContent=i.x;const sm=document.createElement('small');sm.textContent=ago(i.t);r.append(b,sm);l.appendChild(r);}
+    if(ib.some(i=>i.n)){ib.forEach(i=>{i.n=0;});persist();}}
+  document.querySelectorAll('[data-ib]').forEach(b=>b.classList.toggle('dot',b.dataset.ib==='u'?!!updNew():(save.inbox||[]).some(i=>i.n)));bellDot();}
+document.querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{IBTAB=b.dataset.ib;renderInbox();});
+$('#bellBtn').onclick=()=>{if(VISIT)return;IBTAB=updNew()&&!(save.inbox||[]).some(i=>i.n)?'u':'n';$('#inbox').hidden=false;renderInbox();};
 $('#inboxClose').onclick=()=>{$('#inbox').hidden=true;};
 setInterval(()=>{if(!document.hidden)checkGifts();},240000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkGifts,1500);});
 
