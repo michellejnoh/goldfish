@@ -2172,7 +2172,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130013326';
+const BUILD='20261130013811';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2640,12 +2640,28 @@ const STKE={w:0xa9aeb2,y:0xcdb94e,g:0x86b67e};let STKED=0;
 function stkTick(dt){if(!STK)return;STKGLOW=damp(STKGLOW,lightsOff&&!TV.on?1:0,2.5,dt);STKED=damp(STKED,document.body.classList.contains('editing')?1:0,6,dt);
   for(const c in STKM){const M=STKM[c],a=STKC[c];M.m.color.setHex(a[0]).lerp(new THREE.Color(STKE[c]),STKED*(1-STKGLOW)).lerp(new THREE.Color(a[1]),STKGLOW);const vis=Math.max(STKED,STKGLOW);if(!M.m.transparent){M.m.transparent=true;M.m.needsUpdate=true;}M.m.opacity=0.06+0.94*vis;M.h.opacity=0;}
   const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);if(SGC.width!==W||SGC.height!==H){SGC.width=W;SGC.height=H;}SGX.clearRect(0,0,W,H);
-  if(STKGLOW<0.02||!STK.children.length)return;const v=new V3(),v2=new V3(),pulse=0.9+0.1*Math.sin(T*1.3);
+  if(STKGLOW<0.02||!STK.children.length)return;const v=new V3(),v2=new V3(),pulse=0.94+0.06*Math.sin(T*1.1);
+  stkOcc();
   for(const g of STK.children){const q=g.userData.q,m=g.children[0];m.getWorldPosition(v);v2.copy(v).add(new V3(m.scale.x*Math.abs(g.scale.x),0,0));v.project(camera);v2.project(camera);if(v.z>1)continue;
-    const x=(v.x+1)/2*W,y=(1-v.y)/2*H,r=Math.max(2,Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)),col=SGCOL[q[3]]||SGCOL.y,k=STKGLOW*pulse;
-    SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.shadowColor='rgba('+col+','+(0.9*k)+')';SGX.shadowBlur=r*1.6;SGX.fillStyle='rgba('+col+','+(0.95*k)+')';SGX.beginPath();
-    const P=stkGeo(q[2]).attributes.position,idx=stkGeo(q[2]).index;if(q[2]==='dot'){SGX.arc(0,0,r,0,Math.PI*2);}else{const sh=STKPATH[q[2]];sh.forEach(([px,py],i)=>i?SGX.lineTo(px*r,-py*r):SGX.moveTo(px*r,-py*r));SGX.closePath();}
+    const vis=g.userData.vis??1;if(vis<0.02)continue;
+    const x=(v.x+1)/2*W,y=(1-v.y)/2*H,r=Math.max(2,Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)),col=SGCOL[q[3]]||SGCOL.y,k=STKGLOW*pulse*vis;
+    // a wide faint haze first, then the shape itself, softened so its edge melts into the haze
+    const hz=SGX.createRadialGradient(x,y,0,x,y,r*3.2);hz.addColorStop(0,'rgba('+col+','+(0.28*k)+')');hz.addColorStop(0.45,'rgba('+col+','+(0.1*k)+')');hz.addColorStop(1,'rgba('+col+',0)');
+    SGX.fillStyle=hz;SGX.fillRect(x-r*3.2,y-r*3.2,r*6.4,r*6.4);
+    SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.filter='blur('+Math.max(0.6,r*0.12).toFixed(2)+'px)';SGX.shadowColor='rgba('+col+','+(0.5*k)+')';SGX.shadowBlur=r*1.2;SGX.fillStyle='rgba('+col+','+(0.75*k)+')';SGX.beginPath();
+    if(q[2]==='dot'){SGX.arc(0,0,r,0,Math.PI*2);}else{const sh=STKPATH[q[2]];sh.forEach(([px,py],i)=>i?SGX.lineTo(px*r,-py*r):SGX.moveTo(px*r,-py*r));SGX.closePath();}
     SGX.fill();SGX.restore();}}
+// the glow layer sits above everything, so to keep the stickers behind things, a few rays from the camera check each sticker now and then
+// (a handful per frame, round-robin): the part hidden by a plant, rock, decoration, fish or snail dims, and it eases in and out
+const _src=new THREE.Raycaster(),_sp=new V3(),_sd=new V3();let STKI=0;
+function stkHidBy(h){let o=h.object;if(o.userData.fx||o.userData.room)return false;const mt=o.material;if(mt&&mt.transparent&&(mt.opacity??1)<0.6&&mt!==MAT_FIN)return false;
+  for(;o;o=o.parent)if(o===STK)return false;return true;}
+function stkOcc(){const L=STK.children,n=L.length;if(!n)return;const T0=[ENV,R&&R.g,...FRIENDS.map(f=>f.g),...SNAILS.map(q=>q.g)].filter(Boolean),cam=camera.getWorldPosition(new V3());
+  for(let c=0;c<Math.min(5,n);c++){const g=L[STKI++%n],m=g.children[0];m.getWorldPosition(_sp);const rad=m.scale.x*Math.abs(g.scale.x)*0.7;let seen=0;
+    for(const [ox,oy] of [[0,0],[rad,0],[-rad,0],[0,rad],[0,-rad]]){_sd.set(_sp.x+ox,_sp.y+oy,_sp.z).sub(cam);const d=_sd.length();_sd.multiplyScalar(1/d);_src.set(cam,_sd);_src.camera=camera;_src.far=d-0.03;
+      const hs=_src.intersectObjects(T0,true);if(!hs.some(stkHidBy))seen++;}
+    g.userData.vt=seen/5;}
+  for(const g of L)g.userData.vis=damp(g.userData.vis??1,g.userData.vt??1,5,1/30);}
 function stkPick(){S.stkShape=S.stkShape||'star';S.stkCol=S.stkCol||'y';document.querySelectorAll('[data-sk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sk===S.stkShape));document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===S.stkCol));}
 document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{S.stkShape=b.dataset.sk;stkPick();});document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.stkCol=b.dataset.sc;stkPick();});
 function stkTap(){if(!STK)return;const hit=ray.intersectObjects(STK.children,true).find(h=>h.object.isMesh);
