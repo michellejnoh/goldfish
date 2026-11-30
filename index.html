@@ -858,11 +858,13 @@ function lookColor(x,y,z,fin,lk,v,q){if(lk.skin==='christmas')return skinColor(x
     case 'dark fins':{// the color deepens smoothly from mid-body back toward the tail and runs on out to the fin tips, so body and fins read as one
       const sh=_hsl.l>0.86||_hsl.s<0.1?_dk.setHSL(_hsl.h,_hsl.s,_hsl.l*0.68):_hsl.l<0.3?_dk.setHSL(_hsl.h,_hsl.s*0.7,0.6):_dk.setHSL(_hsl.h,_hsl.s*0.85,_hsl.l*0.66);
       const along=ss(0.3,-0.8,x),t=fin?clamp(along*0.5+0.55*q):along*0.55+0.12*ss(0.6,1,v+wob);c.lerp(sh,t);break;}
-    case 'patches':if(lookNoise(x,y,z,sd,4.2)<0.05)c.copy(_cr);if(fin&&q>0.5&&lookNoise(x,y,z,sd+9,3)<-0.2)c.copy(_cr);break;
+    case 'patches':{// clean white patches; on a fish too pale for white to show, a deeper shade of its own colour instead
+      const pc=_hsl.l>0.78||(_hsl.l>0.68&&_hsl.s<0.35)?_pt.setHSL(_hsl.h,Math.min(1,_hsl.s*0.9+0.05),_hsl.l*0.66):_pt.set('#fbfaf7');
+      if(lookNoise(x,y,z,sd,4.2)<0.05)c.copy(pc);if(fin&&q>0.5&&lookNoise(x,y,z,sd+9,3)<-0.2)c.copy(pc);break;}
     case 'calico':if(lookNoise(x,y,z,sd,4)<0)c.copy(_cr);c.lerp(deep,speckle(x,y,z,sd+37,v,0.02));break;
     case 'spots':c.lerp(deep,speckle(x,y,z,sd+11,v,0));break;}
   if(fin&&lk.p!=='dark fins')c.lerp(_cr,0.16);return c;}
-const _fry=new THREE.Color('#d9d1c0'),_frySpot=new THREE.Color('#4a4034');
+const _pt=new THREE.Color(),_fry=new THREE.Color('#d9d1c0'),_frySpot=new THREE.Color('#4a4034');
 function youthColor(c,x,y,z,fin,v,Y){if(Y.pale>0)c.lerp(_fry,0.85*Y.pale*(fin?1:0.6+0.4*v));
   return c;}
 function bodyProfile(F){if(F.prof)return F.prof;let bg=null;F.inner.traverse(o=>{if(o.isMesh&&o.material===MAT_FISH&&o.userData.part==='body'&&!bg)bg=o.geometry;});
@@ -2170,7 +2172,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130012647';
+const BUILD='20261130012749';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
