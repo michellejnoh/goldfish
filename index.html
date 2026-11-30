@@ -1353,18 +1353,31 @@ function restPlane(P,H){// lowest plane (height at the middle a, slopes bx,bz) l
     for(let k=1;k<=8;k++){const t=0.7*k/8;let a=-1e9;for(let m=0;m<P.length;m++)a=Math.max(a,H[m]-t*(c*P[m][0]+sn*P[m][1]));if(a<best.a-1e-5)best={a,bx:t*c,bz:t*sn};}}
   return best;}
 function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.floor,done=[...BIGROCKS],o=new V3(),q=new THREE.Quaternion();e.updateMatrixWorld(true);
-  const key=g=>{if(g===dragItem)return 1e15;const r=RIDERS.findIndex(x=>x.o===g);return r>=0?1e15+1+r:(g.userData.item.t||0);},list=ITEMS_ON.slice().sort((a,b)=>key(a)-key(b));
+  const key=g=>{if(g===dragItem)return 1e15;const r=RIDERS.findIndex(x=>x.o===g);return r>=0?1e15+1+r:dep(g.userData.item)*1e13+(g.userData.item.t||0);},
+    its=ITEMS_ON.map(o=>o.userData.item),dep=(it,n=0)=>{const p=it.on&&n<4&&its.find(x=>x.id===it.on&&x!==it);return p?1+dep(p,n+1):0;},
+    furn=g=>{const id=g.userData.item.id,d=SHOP.find(x=>x.id===id);return d&&d.mcm?1:0;},
+    area=g=>{const lb=itemBox(g);return lb?(lb.max.x-lb.min.x)*(lb.max.z-lb.min.z)*g.scale.x*g.scale.x:0;},
+    // things lower in a stack settle first (whatever was moved last), then what sits on them; among the rest furniture, then a much bigger
+    // footprint, goes down first, so a table never ends up perched on the little thing that was meant to sit on it
+    list=ITEMS_ON.slice().sort((a,b)=>{const ka=key(a),kb=key(b);if(ka>=1e15||kb>=1e15||Math.floor(ka/1e13)!==Math.floor(kb/1e13))return ka-kb;
+      const fa=furn(a),fb=furn(b);if(fa!==fb)return fb-fa;const A=area(a),Bb=area(b);if(A>Bb*2.5)return -1;if(Bb>A*2.5)return 1;return ka-kb;});
   for(const g of list){g.rotation.order='YXZ';g.rotation.x=g.rotation.z=0;g.position.y=F;g.updateMatrixWorld(true);const lb=itemBox(g);if(!lb){done.push(g);continue;}
     const sc=g.scale.x,yaw=g.rotation.y,cy=Math.cos(yaw),sy=Math.sin(yaw),cx=(lb.min.x+lb.max.x)/2,cz=(lb.min.z+lb.max.z)/2,
-      toE=(lx,lz)=>[g.position.x+(lx*cy+lz*sy)*sc,g.position.z+(-lx*sy+lz*cy)*sc],C=toE(cx,cz),P=[],H=[];
+      toE=(lx,lz)=>[g.position.x+(lx*cy+lz*sy)*sc,g.position.z+(-lx*sy+lz*cy)*sc],C=toE(cx,cz),P=[],H=[];let sup=null,supY=F+0.02;
     for(let a=0;a<4;a++)for(let b=0;b<4;b++){const lx=lerp(lb.min.x,lb.max.x,0.08+0.84*a/3),lz=lerp(lb.min.z,lb.max.z,0.08+0.84*b/3),[x,z]=toE(lx,lz);
       o.set(x,B.top||B.surf+1,z);e.localToWorld(o);rc.set(o,down);const h=rc.intersectObjects(done,true).find(h=>!h.object.userData.fx);
-      P.push([x-C[0],z-C[1]]);H.push(h?Math.max(F,e.worldToLocal(h.point.clone()).y-0.004):F);}
+      const hy=h?Math.max(F,e.worldToLocal(h.point.clone()).y-0.004):F;P.push([x-C[0],z-C[1]]);H.push(hy);
+      if(h&&hy>supY+1e-4){let so=h.object;while(so&&!so.userData.item)so=so.parent;supY=hy;sup=so||null;}}
     const pl=restPlane(P,H),nE=new V3(-pl.bx,1,-pl.bz).normalize(),nl=new V3(nE.x*cy-nE.z*sy,nE.y,nE.x*sy+nE.z*cy);// into the item's turned frame
     g.rotation.z=Math.asin(clamp(-nl.x,-1,1));g.rotation.x=Math.atan2(nl.z,nl.y);g.updateMatrix();
     // put the foot of the thing (its own ground level, so things meant to sink a little into the sand still do) on the plane
     const bot=new V3(cx,0,cz).multiplyScalar(sc).applyQuaternion(q.setFromEuler(g.rotation));g.position.y=pl.a-bot.y;
-    g.userData.baseY=g.position.y;g.updateMatrixWorld(true);done.push(g);}}
+    g.userData.baseY=g.position.y;g.updateMatrixWorld(true);done.push(g);
+    // remember what it rests on (a vase on a credenza) and where along it, so a different screen width - which eases far-out things
+    // toward the middle by different amounts - keeps it on top instead of sliding the two apart
+    const it=g.userData.item;if(sup&&sup.userData.item){it.on=sup.userData.item.id;it.ox=+(g.position.x-sup.position.x).toFixed(3);}else{delete it.on;delete it.ox;}}}
+// where an item sits across the tank: on top of another, it keeps its spot along that one; otherwise its own place, eased in on narrow screens
+function itemX(it,items,n){const p=it.on&&(n||0)<4&&items.find(x=>x.id===it.on&&x!==it);return p&&typeof it.ox==='number'?itemX(p,items,(n||0)+1)+it.ox:mapX(it.x);}
 function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);applyWater();computeObst();applyLook();}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
 let BIGROCKS=[],OBST=[];const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
@@ -1425,7 +1438,7 @@ function buildEnv(){
   // the heap sits in the open toward the front, where it can be seen
   PILE=new V3((save.tank.pileSide||(save.tank.pileSide=Math.random()<0.5?-1:1))*B.x*0.4,F,0.45);if(save.tank.pile){PILE.x=save.tank.pile[0]*B.x;PILE.z=save.tank.pile[1];}PILE.n=PEBBLES.filter(p=>p.inPile).length;
   if(PILE.n){let sx=0,sz=0;for(const p of PEBBLES)if(p.inPile){sx+=p.m.position.x;sz+=p.m.position.z;}PILE.x=sx/PILE.n;PILE.z=sz/PILE.n;}// keep growing an existing heap where it is
-  ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(1.8*(def.sc||1));g.position.set(mapX(it.x),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);}
+  ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(1.8*(def.sc||1));g.position.set(itemX(it,save.tank.items||[]),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);}
   {const bm=toyMesh(toyKind());bm.position.set(B.x*0.25,F+0.1,-0.1);e.add(bm);BALL={m:bm,pos:bm.position,vel:new V3(),r:0.1,floor:F+0.1};}
   BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
   // ribbon grass (vallisneria) in clusters
@@ -2172,7 +2185,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130024032';
+const BUILD='20261130024310';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
