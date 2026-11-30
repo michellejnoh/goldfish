@@ -2170,7 +2170,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130012105';
+const BUILD='20261130012230';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2950,9 +2950,10 @@ function leaveVisit(){if(!VISIT)return;if(DX)endDuel();if(GPLACE)endGiftPlace(fa
 $('#visitHome').onclick=leaveVisit;
 // sending
 const PAT_CODE={plain:'a',fade:'b','dark fins':'c',patches:'d'};
-function packLook(l,st){const a=[l.c||'orange',PAT_CODE[l.p]||'a',(l.seed||0)%1000,l.skin==='christmas'?'x':l.skin==='cracker'?'k':l.skin==='porcelain'?'p'+(l.pc||'blue')[0]:''];if(st!==undefined)a.push(Math.round(clamp(st,0,10)));return a.join('.');}
+function packLook(l,st){const a=[l.c||'orange',PAT_CODE[l.p]||'a',(l.seed||0)%1000,l.skin==='christmas'?'x':l.skin==='cracker'?'k':l.skin==='porcelain'?'p'+(l.pc||'blue')[0]:''];a.push(st!==undefined?Math.round(clamp(st,0,10)):'');const fc=FIN_CODE[l.fin];if(fc)a.push(fc);else if(st===undefined)a.pop();return a.join('.');}
+const FIN_CODE={veil:'v',butterfly:'b',ribbon:'r',halfmoon:'h'};
 const fstage=f=>f&&f.stage!==undefined?f.stage:10,fthumb=(lk,st)=>fishThumb(lk,st,0.6+0.4*st/10),recStage=rec=>{const pr=normProg(rec&&rec.prog);return Math.min(10,Math.max(pr.grow||0,Math.floor(pr.level/5)));};
-function unpackLook(s){const [c,p,sd,sk,st]=String(s||'').split('.'),P=Object.keys(PAT_CODE).find(k=>PAT_CODE[k]===p)||'plain';return {c:LOOK_COLORS[c]?c:'orange',p:P,seed:+sd||0,skin:sk==='x'?'christmas':sk==='k'?'cracker':sk&&sk[0]==='p'?'porcelain':'',pc:sk&&sk[0]==='p'?({b:'blue',g:'green',p:'purple'})[sk[1]]||'blue':undefined};}
+function unpackLook(s){const [c,p,sd,sk,st,fc]=String(s||'').split('.'),P=Object.keys(PAT_CODE).find(k=>PAT_CODE[k]===p)||'plain';return {c:LOOK_COLORS[c]?c:'orange',p:P,seed:+sd||0,skin:sk==='x'?'christmas':sk==='k'?'cracker':sk&&sk[0]==='p'?'porcelain':'',pc:sk&&sk[0]==='p'?({b:'blue',g:'green',p:'purple'})[sk[1]]||'blue':undefined,fin:Object.keys(FIN_CODE).find(k=>FIN_CODE[k]===fc)};}
 let FRIENDS=[];
 // gifted fish: a fifth of an adult's size, in the sender's colors; they just potter about and can't be played with
 function spawnFriends(){// a respawn (new looks, cloud update) keeps each fish where it was - a cracker that already sank stays down instead of falling again
