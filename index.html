@@ -2172,7 +2172,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130013811';
+const BUILD='20261130024032';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2646,15 +2646,15 @@ function stkTick(dt){if(!STK)return;STKGLOW=damp(STKGLOW,lightsOff&&!TV.on?1:0,2
     const vis=g.userData.vis??1;if(vis<0.02)continue;
     const x=(v.x+1)/2*W,y=(1-v.y)/2*H,r=Math.max(2,Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)),col=SGCOL[q[3]]||SGCOL.y,k=STKGLOW*pulse*vis;
     // a wide faint haze first, then the shape itself, softened so its edge melts into the haze
-    const hz=SGX.createRadialGradient(x,y,0,x,y,r*3.2);hz.addColorStop(0,'rgba('+col+','+(0.28*k)+')');hz.addColorStop(0.45,'rgba('+col+','+(0.1*k)+')');hz.addColorStop(1,'rgba('+col+',0)');
-    SGX.fillStyle=hz;SGX.fillRect(x-r*3.2,y-r*3.2,r*6.4,r*6.4);
-    SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.filter='blur('+Math.max(0.6,r*0.12).toFixed(2)+'px)';SGX.shadowColor='rgba('+col+','+(0.5*k)+')';SGX.shadowBlur=r*1.2;SGX.fillStyle='rgba('+col+','+(0.75*k)+')';SGX.beginPath();
+    const hz=SGX.createRadialGradient(x,y,0,x,y,r*4);hz.addColorStop(0,'rgba('+col+','+(0.42*k)+')');hz.addColorStop(0.45,'rgba('+col+','+(0.16*k)+')');hz.addColorStop(1,'rgba('+col+',0)');
+    SGX.fillStyle=hz;SGX.fillRect(x-r*4,y-r*4,r*8,r*8);
+    SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.shadowColor='rgba('+col+','+(0.9*k)+')';SGX.shadowBlur=r*2;SGX.fillStyle='rgba('+col+','+(0.97*k)+')';SGX.beginPath();
     if(q[2]==='dot'){SGX.arc(0,0,r,0,Math.PI*2);}else{const sh=STKPATH[q[2]];sh.forEach(([px,py],i)=>i?SGX.lineTo(px*r,-py*r):SGX.moveTo(px*r,-py*r));SGX.closePath();}
     SGX.fill();SGX.restore();}}
 // the glow layer sits above everything, so to keep the stickers behind things, a few rays from the camera check each sticker now and then
 // (a handful per frame, round-robin): the part hidden by a plant, rock, decoration, fish or snail dims, and it eases in and out
 const _src=new THREE.Raycaster(),_sp=new V3(),_sd=new V3();let STKI=0;
-function stkHidBy(h){let o=h.object;if(o.userData.fx||o.userData.room)return false;const mt=o.material;if(mt&&mt.transparent&&(mt.opacity??1)<0.6&&mt!==MAT_FIN)return false;
+function stkHidBy(h){let o=h.object;if(o.userData.fx||o.userData.room)return false;const mt=o.material;if(mt&&mt.transparent&&mt!==MAT_FIN&&(mt.depthWrite===false||(mt.opacity??1)<0.6||o.renderOrder>=5))return false;
   for(;o;o=o.parent)if(o===STK)return false;return true;}
 function stkOcc(){const L=STK.children,n=L.length;if(!n)return;const T0=[ENV,R&&R.g,...FRIENDS.map(f=>f.g),...SNAILS.map(q=>q.g)].filter(Boolean),cam=camera.getWorldPosition(new V3());
   for(let c=0;c<Math.min(5,n);c++){const g=L[STKI++%n],m=g.children[0];m.getWorldPosition(_sp);const rad=m.scale.x*Math.abs(g.scale.x)*0.7;let seen=0;
