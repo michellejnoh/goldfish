@@ -2172,7 +2172,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130012749';
+const BUILD='20261130013326';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2638,7 +2638,7 @@ const SGC=$('#stkGlow'),SGX=SGC.getContext('2d'),SGCOL={w:'240,250,255',y:'255,2
 // by day the stickers blend into the glass; while you edit the tank they show in a deeper tint so you can see where they are
 const STKE={w:0xa9aeb2,y:0xcdb94e,g:0x86b67e};let STKED=0;
 function stkTick(dt){if(!STK)return;STKGLOW=damp(STKGLOW,lightsOff&&!TV.on?1:0,2.5,dt);STKED=damp(STKED,document.body.classList.contains('editing')?1:0,6,dt);
-  for(const c in STKM){const M=STKM[c],a=STKC[c];M.m.color.setHex(a[0]).lerp(new THREE.Color(STKE[c]),STKED*(1-STKGLOW)).lerp(new THREE.Color(a[1]),STKGLOW);M.h.opacity=0;}
+  for(const c in STKM){const M=STKM[c],a=STKC[c];M.m.color.setHex(a[0]).lerp(new THREE.Color(STKE[c]),STKED*(1-STKGLOW)).lerp(new THREE.Color(a[1]),STKGLOW);const vis=Math.max(STKED,STKGLOW);if(!M.m.transparent){M.m.transparent=true;M.m.needsUpdate=true;}M.m.opacity=0.06+0.94*vis;M.h.opacity=0;}
   const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);if(SGC.width!==W||SGC.height!==H){SGC.width=W;SGC.height=H;}SGX.clearRect(0,0,W,H);
   if(STKGLOW<0.02||!STK.children.length)return;const v=new V3(),v2=new V3(),pulse=0.9+0.1*Math.sin(T*1.3);
   for(const g of STK.children){const q=g.userData.q,m=g.children[0];m.getWorldPosition(v);v2.copy(v).add(new V3(m.scale.x*Math.abs(g.scale.x),0,0));v.project(camera);v2.project(camera);if(v.z>1)continue;
