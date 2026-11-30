@@ -2170,7 +2170,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261129222320';
+const BUILD='20261130012105';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2453,11 +2453,12 @@ const snDepth=(q,k=0)=>q.on&&k<6?1+snDepth(q.on,k+1):1,snAbove=(q,k=0)=>q.rider&
    and the snow inside swirls up and drifts down; the penguin turns round to look at it; a gift, candy cane or sled gets pushed or bumped;
    a crystal rocks and chimes with a ripple of bubbles. */
 const TOYS=['globe','gift','cane','penguin','sled'];
-const isToy=o=>{const id=o.userData.item&&o.userData.item.id;return !!id&&(/^ring/.test(id)||TOYS.includes(id)||CRYSTALS.some(c=>c.id===id));};
+// things up on furniture are out of a snail's reach
+const isToy=o=>{const id=o.userData.item&&o.userData.item.id;return !!id&&!((o.userData.baseY??o.position.y)>B.floor+0.04)&&(/^ring/.test(id)||TOYS.includes(id)||CRYSTALS.some(c=>c.id===id));};
 function toyNear(p,r){let best=null,bd=r;for(const o of ITEMS_ON||[])if(isToy(o)){const d=Math.hypot(o.position.x-p.x,o.position.z-p.z);if(d<bd){bd=d;best=o;}}return best;}
 function startPlay(sn,o){const id=o.userData.item.id,k=/^ring/.test(id)?(Math.random()<0.5?'push':'nest'):id==='globe'?'bump':id==='penguin'?'greet':TOYS.includes(id)?(Math.random()<0.6?'push':'bump'):'bump';
   if(!o.userData.rad){const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new V3());o.userData.rad=Math.max(sz.x,sz.z)/2;}sn.play={o,k,t:0,hits:0,cool:0};sn.st='crawl';sn.stT=99;}
-function playTick(sn,dt){const P=sn.play,o=P.o,g=sn.g;P.t+=dt;if(!ITEMS_ON.includes(o)||P.t>30||sn.sf!=='floor'){sn.play=null;sn.stT=1;return;}
+function playTick(sn,dt){const P=sn.play,o=P.o,g=sn.g;P.t+=dt;if(!ITEMS_ON.includes(o)||!isToy(o)||P.t>30||sn.sf!=='floor'){sn.play=null;sn.stT=1;return;}
   const dx=o.position.x-g.position.x,dz=o.position.z-g.position.z,d=Math.hypot(dx,dz),ux=dx/(d||1),uz=dz/(d||1);
   if(P.k==='nest'){sn.tgt={u:o.position.x,v:-o.position.z};if(d<0.05){sn.st='look';sn.stT=99;P.rest=(P.rest||0)+dt;if(P.rest>7){sn.play=null;sn.st='crawl';sn.stT=4;sn.tgt=null;}}return;}
   if(P.cool>0){P.cool-=dt;sn.tgt={u:g.position.x-ux*0.3,v:-(g.position.z-uz*0.3)};return;}
@@ -2718,7 +2719,13 @@ function surfPoint(){const ex=new Set([dragItem,...RIDERS.map(r=>r.o)]),list=ITE
     const db=new THREE.Box3().setFromObject(dragItem),hx=(db.max.x-db.min.x)/2,hz=(db.max.z-db.min.z)/2,
       fit=(v,a,b,r)=>b-a>2*r?clamp(v,a+r,b-r):(a+b)/2;
     return new V3(fit(h.point.x,bb.min.x,bb.max.x,hx),bb.max.y,fit(n.y>0.6?h.point.z:(bb.min.z+bb.max.z)/2,bb.min.z,bb.max.z,hz));}return null;}
-function hitItem(){const list=GPLACE?ITEMS_ON.filter(o=>o.userData.item===GPLACE.it):ITEMS_ON;const hs=ray.intersectObjects(list,true);if(!hs.length)return null;let o=hs[0].object;while(o&&!o.userData.item)o=o.parent;return o;}
+const raised=o=>(o.userData.baseY??o.position.y)>B.floor+0.04;
+// small things sitting on furniture (a ring on a table) win over the furniture under them: picked when the finger is close to them on screen
+function hitItem(){const list=GPLACE?ITEMS_ON.filter(o=>o.userData.item===GPLACE.it):ITEMS_ON;
+  if(!GPLACE){const r=cv.getBoundingClientRect(),bb=new THREE.Box3(),c=new V3();let best=null,bd=34;
+    for(const o of list){if(!raised(o))continue;bb.setFromObject(o);bb.getCenter(c);c.project(camera);const d=Math.hypot((c.x-ndc.x)*r.width/2,(c.y-ndc.y)*r.height/2);if(d<bd){bd=d;best=o;}}
+    if(best)return best;}
+  const hs=ray.intersectObjects(list,true);if(!hs.length)return null;let o=hs[0].object;while(o&&!o.userData.item)o=o.parent;return o;}
 /* ---- capture just the tank as a picture ---- */
 function captureTank(){const w=innerWidth,h=innerHeight,pr=Math.min(2,(devicePixelRatio||1));renderer.setPixelRatio(pr);renderer.setSize(w,h,false);renderer.render(scene,camera);
   const c=document.createElement('canvas');c.width=renderer.domElement.width;c.height=renderer.domElement.height;const x=c.getContext('2d');
