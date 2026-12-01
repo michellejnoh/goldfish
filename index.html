@@ -384,7 +384,7 @@ body.lookdock #viewArrows{display:flex}
   </div>
 </div>
 <div id="viewBar" hidden><p id="viewHint">drag to turn · pinch to zoom</p><span class="zoombtns"><button type="button" class="icon" id="tvOut" aria-label="Zoom out">−</button><button type="button" class="icon" id="tvIn" aria-label="Zoom in">+</button></span><button type="button" class="go" id="viewDone">close</button></div>
-<div id="editBar" hidden><nav aria-label="Edit tools"><button type="button" id="pebTab" data-ko="자갈">gravel</button><button type="button" id="ownBtn" data-ko="내 장식">my things</button><button type="button" data-e="arrange" data-ko="장식 옮기기">move decorations</button><button type="button" id="stkTab" data-e="stk" data-ko="야광 스티커" hidden>glow stickers</button><button type="button" class="done" id="editDone">done</button></nav>
+<div id="editBar" hidden><nav aria-label="Edit tools"><button type="button" id="pebTab" data-ko="자갈">gravel</button><button type="button" id="ownBtn" data-ko="내 장식">things</button><button type="button" data-e="arrange" data-ko="옮기기">move</button><button type="button" id="stkTab" data-e="stk" data-ko="스티커" hidden>stickers</button><button type="button" class="done" id="editDone">done</button></nav>
 <div id="pebRow" hidden><button type="button" data-e="add" data-ko="놓기">add</button><button type="button" data-e="remove" data-ko="치우기">remove</button><button type="button" data-e="pmove" data-ko="옮기기">move</button></div><div id="stkRow" hidden><span class="sk"><button type="button" data-sk="star" aria-label="star">★</button><button type="button" data-sk="moon" aria-label="moon">☾</button><button type="button" data-sk="sparkle" aria-label="sparkle">✦</button><button type="button" data-sk="dot" aria-label="dot">•</button><button type="button" data-sk="erase" aria-label="eraser"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5-9 9H6l-2.5-2.5z"/><path d="M9 10l5 5M11 18.5h8"/></svg></button></span><button type="button" id="stkClear" hidden>clear all</button><span class="sc"><button type="button" data-sc="w" aria-label="white"><i style="background:#eef6ff"></i></button><button type="button" data-sc="y" aria-label="yellow"><i style="background:#ffe97a"></i></button><button type="button" data-sc="g" aria-label="green"><i style="background:#9ff59a"></i></button></span></div><p id="editHint"></p><div id="turnRow" hidden><button type="button" data-turn="1">turn left</button><button type="button" data-turn="-1">turn right</button><button type="button" id="putAway">put away</button></div></div>
 <div id="letter" hidden><div class="env"><i class="eb"></i><div class="paper"><small id="lFrom"></small><p id="lMsg"></p></div><i class="ef"></i><i class="flap"></i></div></div>
 <div class="sheet dock" id="ownSheet" hidden>
@@ -681,7 +681,7 @@ const KO_RX=[[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1�
 [/^@(.+) sent a snack$/,'@$1님이 간식을 보냈어요'],[/^@(.+) sent a little fish$/,'@$1님이 작은 물고기를 보냈어요'],[/^(.+) · 5 xp$/,'$1 · 5 xp'],
 [/^a little fish swam off to @(.+)!$/,'작은 물고기가 @$1에게 헤엄쳐 갔어요!'],[/^(\d+) of (\d+) shown · tap to choose$/,'$2마리 중 $1마리 보임 · 탭해서 고르기'],[/^@(.+) · hidden$/,'@$1 · 숨김'],[/^@(.+) · shown$/,'@$1 · 보임'],[/^@(.+) hidden$/,'@$1 숨김'],[/^@(.+) is back$/,'@$1 다시 보여요'],[/^(.+) put away$/,'$1 치움'],[/^@(\S+) sent a (.+) and placed it in your tank$/,'@$1님이 $2을(를) 보내서 어항에 놓아 줬어요'],[/^(.+) · (\d+) xp$/,'$1 · $2 xp'],[/^(\d+) xp more$/,'$1 xp 더 필요'],[/^hidden · tap to show (\d+)$/,'숨김 · 탭하면 $1마리 보여요'],[/^shown · tap to hide (\d+)$/,'보임 · 탭하면 $1마리 숨겨요'],[/^@(.+) sent a (.+) \(you had one, so \+(\d+) xp\)$/,'@$1님이 $2을(를) 보냈어요 (이미 있어서 +$3 xp)'],[/^@(.+) sent a (.+)$/,'@$1님이 $2을(를) 보냈어요'],
 [/^couldn’t send \(error (\d+)\)$/,'보내지 못했어요 (오류 $1)'],[/^grown! · lv (\d+)$/,'성장! · Lv $1'],[/^(\d+) \/ (\d+) · tap to continue$/,'$1 / $2 · 탭해서 계속'],
-[/^(\d+) days? in a row · new missions at midnight$/,'$1일 연속 · 자정에 새 미션'],
+[/^(\d+) days? in a row · new missions at 5 am$/,'$1일 연속 · 오전 5시에 새 미션'],
 [/^level (\d+) · (\d+) xp to spend · buying uses up xp, so your level can go down$/,'레벨 $1 · 쓸 수 있는 xp $2 · 사면 xp가 줄어 레벨이 내려갈 수 있어요'],
 [/^buy · (\d+) xp \(to lv (\d+)\)$/,'사기 · $1 xp (Lv $2로)'],[/^buy · (\d+) xp$/,'사기 · $1 xp'],
 [/^(.+) added to the tank · now level (\d+)$/,'$1, 수조에 놓았어요 · 이제 레벨 $2'],[/^(.+) added to the tank$/,'$1, 수조에 놓았어요'],
@@ -2214,7 +2214,7 @@ function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;
   const row=(txt,right,done)=>'<span class="'+(done?'done':'')+'">'+txt+'</span><em>'+right+'</em>';
   $('#misList').innerHTML=d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id);return row(fill(m.t),d.done[id]?'done':(d.prog[id]||0)+'/'+m.g+' · '+m.xp+' xp',d.done[id]);}).join('')+row('all three',d.bonus?'done':'+50 xp',d.bonus);
   $('#syncInfo').textContent=!DB?'saved on this device':SYNC.ok===false?SYNC.msg:SYNC.ok?('saved online'+(SYNC.t?' \u00b7 '+new Date(SYNC.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')):'connecting to the online save\u2026';
-  $('#misStreak').textContent=(PROG.streak.n||1)+' day'+(PROG.streak.n>1?'s':'')+' in a row · new missions at midnight';
+  $('#misStreak').textContent=(PROG.streak.n||1)+' day'+(PROG.streak.n>1?'s':'')+' in a row · new missions at 5 am';
   $('#achList').innerHTML=ACH.map(a=>row(a.t,PROG.ach[a.id]?'done':Math.min(a.g,a.ty==='streak'?PROG.streak.n:a.ty==='heapsize'?PEBBLES.filter(p=>p.inPile).length:(PROG.life[a.ty]||0))+'/'+a.g,!!PROG.ach[a.id])).join('');}
 function syncNow(){if(!USER)return;if(!DB){toast('saved on this device only');return;}SYNC={ok:null,msg:'',t:0};renderMissions();cloudDirty=true;cloudPut();
   setTimeout(()=>cloudGet(USER).then(c=>{if(takeMerged(c))toast('synced with your other devices');else toast('already up to date');renderMissions();},()=>{toast('couldn\u2019t reach the online save');renderMissions();}),900);}
@@ -2233,7 +2233,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201075816';
+const BUILD='20261201080514';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2256,7 +2256,7 @@ function takeXP(P,n){P.exp-=n;while(P.exp<0&&P.level>1){P.level--;P.exp+=need(P.
 function spendXP(n){if(!PROG||wallet()<n)return false;PROG.ps[DEV]=(PROG.ps[DEV]||0)+n;updateStats();return true;}// pays in pebbles (the name stays so every caller keeps working)
 function lookPick(list,key,label,onPick){const el=$(list);el.textContent='';const lk=lookOf();
   for(const k of key){const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.alt='';im.src=fishThumb(label(k));
-    const t=document.createElement('span');t.textContent=k;b.append(im,t);b.setAttribute('aria-pressed',k===(list==='#colorList'?lk.c:lk.p));b.onclick=()=>{onPick(k);showFishChange(list==='#colorList'?k:k==='plain'?'plain':k);};el.appendChild(b);}}
+    const t=document.createElement('span');t.textContent=k;b.append(im,t);b.setAttribute('aria-pressed',k===(list==='#colorList'?lk.c:lk.p));b.onclick=()=>{onPick(k);};el.appendChild(b);}}
 function openColors(){$('#tank').hidden=true;$('#colors').hidden=false;
   lookPick('#colorList',Object.keys(LOOK_COLORS),k=>Object.assign({},lookOf(),{c:k}),k=>{lookOf().c=k;applyLook();persist();openColors();});}
 function openPatterns(){$('#tank').hidden=true;$('#patterns').hidden=false;
@@ -2265,7 +2265,7 @@ const LOOK_SKINS=['none','christmas','cracker','porcelain'];
 function openSkins(){$('#tank').hidden=true;$('#skins').hidden=false;const el=$('#skinList');el.textContent='';const lk=lookOf();setTimeout(porcRow,0);
   for(const k of LOOK_SKINS){const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.alt='';im.src=fishThumb(Object.assign({},lk,{skin:k==='none'?'':k}));
     const t=document.createElement('span');t.textContent=k;b.append(im,t);b.setAttribute('aria-pressed',(lk.skin||'none')===k);
-    b.onclick=()=>{const l=lookOf();if(k==='christmas'&&l.skin==='christmas')l.seed=Math.floor(Math.random()*1000);const was=l.skin;l.skin=k==='none'?'':k;applyLook();persist();openSkins();if(k==='cracker'&&was!=='cracker')midMsg(pet().name+' turned into a cracker!');showFishChange(k==='none'?'no skin':k);};el.appendChild(b);}}
+    b.onclick=()=>{const l=lookOf();if(k==='christmas'&&l.skin==='christmas')l.seed=Math.floor(Math.random()*1000);const was=l.skin;l.skin=k==='none'?'':k;applyLook();persist();openSkins();if(k==='cracker'&&was!=='cracker')midMsg(pet().name+' turned into a cracker!');};el.appendChild(b);}}
 $('#skinBtn').onclick=openSkins;
 const FIN_NAME={fan:'fantail',veil:'veil',butterfly:'butterfly',ribbon:'ribbon',halfmoon:'halfmoon'};
 function openFins(){$('#tank').hidden=true;$('#finsSheet').hidden=false;const el=$('#finList');el.textContent='';const lk=lookOf();
@@ -3357,7 +3357,7 @@ function dropTick(dt){for(let i=DROPS.length-1;i>=0;i--){const d=DROPS[i],g=d.g;
       if(u>1.4){g.rotation.x=d.rest.rx;g.rotation.z=d.rest.rz;g.position.x=d.rest.x;DROPS.splice(i,1);}}}}
 function growIn(g){if(!g)return;const s1=g.scale.x,t0=performance.now();g.scale.setScalar(s1*0.01);
   const f=()=>{const u=Math.min(1,(performance.now()-t0)/450),e=1-Math.pow(1-u,3);g.scale.setScalar(s1*Math.max(0.01,e));if(u<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
-function showFishChange(){}
+
 function refreshFriendLooks(list,done){if(!DB||!list||!list.length)return;refreshFriendLooks.t=Date.now();const names=[...new Set(list.map(f=>f.from).filter(n=>NAME_RE.test(n||'')))];let changed=false,left=names.length;
   names.forEach(n=>fetch(docURL(n),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.fields||!j.fields.data)return;let rec;try{rec=JSON.parse(j.fields.data.stringValue);}catch(e){return;}
     const pf=rec&&rec.save&&rec.save.pets&&rec.save.pets.fish,lk=pf&&pf.look;if(!lk)return;const nl=unpackLook(packLook(lk)),st=recStage(rec),rp=nl.skin==='cracker'&&pf.paint||null;
@@ -4070,6 +4070,10 @@ function frameErr(e){if((frameErr.n=(frameErr.n||0)+1)<=3)console.error(e);}
 function frame(){requestAnimationFrame(frame);frame.raf=performance.now();step();}
 // if frames stop arriving while nobody is touching (seen on iPad: the tank froze until a finger was held down), a timer keeps the tank going
 setInterval(()=>{if(document.hidden||!frame.n)return;const n=performance.now();if(n-(frame.last||0)>300){frame.force=1;try{step();}catch(e){frameErr(e);}}},120);
+// a sheet's close/back button sits level with its title, whatever the card's padding or zoom
+new MutationObserver(()=>requestAnimationFrame(alignClose)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+function alignClose(){document.querySelectorAll('.sheet:not([hidden]) .card').forEach(c=>{const h=c.querySelector('h2'),t=c.querySelector('.topclose');if(!h||!t)return;const b=t.querySelector('button')||t;
+  const top=Math.round(h.offsetTop+(h.offsetHeight-b.offsetHeight)/2);if(t.style.top!==top+'px')t.style.top=top+'px';});}
 function step(){
   if(DX){const nw=performance.now();try{duelTick(Math.min(0.05,(nw-(DX.last||nw))/1000));}catch(e){frameErr(e);if(DX)endDuel();}if(DX)DX.last=nw;}
   const nowF=performance.now(),busy=ptr.down||toy||foods.length||T-(S.lastTouch||-9)<4||(TV.t>0&&TV.t<1)||DX,minF=busy?0:(lightsOff&&S.asleep?62:30);
@@ -4080,7 +4084,7 @@ function step(){
   if(!tankViewCam(dt)){const d=camera.position.distanceTo(camLook);scene.fog.far=damp(scene.fog.far,d+lerp(3,40,cleanOf()/100),2,dt);
   camera.position.x=camBase.x+Math.sin(T*0.17)*0.05;camera.position.y=camBase.y+Math.sin(T*0.23)*0.03;camera.lookAt(camLook);}
   if((algT+=dt)>1){algT=0;syncAlgae();}
-  if((uiT+=dt)>0.3){uiT=0;syncTheme();{let up=false,any=false;document.querySelectorAll('.sheet.dock').forEach(sh=>{if(!sh.hidden){any=true;if(!sh.classList.contains('top'))up=true;}});
+  if((uiT+=dt)>0.3){uiT=0;syncTheme();alignClose();{let up=false,any=false;document.querySelectorAll('.sheet.dock').forEach(sh=>{if(!sh.hidden){any=true;if(!sh.classList.contains('top'))up=true;}});
     document.body.classList.toggle('docked',any);S.hold=up?new V3(0,B.surf-(B.surf-B.floor)*0.2,0.8):null;if(!up)S.viewH=undefined;
     const look=['#colors','#patterns','#skins'].some(k=>!$(k).hidden);document.body.classList.toggle('lookdock',look);}updateStats();updateCap();if(PROG){ensureDaily();const n=pet().s,ok=n.food>60&&n.clean>60&&n.energy>60&&n.fun>60;if(ok&&!S.happyNow)track('needs');S.happyNow=ok;}}
   if(S.toastT>0)S.toastT-=dt;
