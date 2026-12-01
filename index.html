@@ -1864,7 +1864,7 @@ function tap(){
     if(treHit()){pickTreasure();return;}
     if(ptr.onSnail){snailPoke(ptr.onSnail);return;}
     if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance(f);else friendPoke(f,dbl);return;}
-    if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet){if(FRIENDS.some(f=>!f.F.cracker&&f.g.visible))startDance(S);else react('trick');}else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
+    if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet)react('trick');else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
     else{ptr.lastTapPet=false;if(lightsOff||!ptr.world)return;
       // tapping the sand asks the fish to start heaping pebbles (a new heap starts where you tapped)
       {const fp=floorPoint();if(fp&&fp.z>-1.3&&fp.z<0.95&&Math.abs(fp.x)<B.x&&!S.asleep&&PEBBLES.some(p=>!p.inPile&&p.state==='floor')){
