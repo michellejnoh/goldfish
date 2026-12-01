@@ -307,7 +307,7 @@ body.lookdock #viewArrows{display:flex}
 .tile small{font-size:10.5px;opacity:.6}.tile:disabled{opacity:.4}
 .gtiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;align-items:end}
 .gtiles .gpic{width:auto;font-size:12px;color:inherit}.gtiles .gpic img{width:100%;height:46px;object-fit:contain}.gtiles .gpic small{font-size:10.5px;opacity:.6}
-.syncrow{margin-top:12px;opacity:.75}</style>
+.syncrow{margin-top:12px;opacity:.75}.sheet .card{overscroll-behavior:contain}</style>
 </head>
 <body>
 
@@ -381,7 +381,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2 id="giftTitle">send a gift</h2>
     <p class="small">snacks &amp; a little fish like yours</p>
-    <div class="giftrow bare gtiles"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span>little fish</span><small id="giftFishTxt">50 pebbles</small></button></div>
+    <div class="giftrow bare gtiles"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span>little fish</span><small id="giftFishTxt">200 pebbles</small></button></div>
     <div hidden><button type="button" class="gbtn" id="sendSnack"><span class="gi"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M5 9l7-4 7 4-2 9H7z" fill="#f4b06a" stroke="#c97e3a" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11.5h6M9.5 14.5h5" stroke="#c97e3a" stroke-width="1.4" stroke-linecap="round"/></svg></span><span id="snackLeft"></span></button></div>
     <p class="small">keepsakes · only sent as gifts · tap one, then place it in their tank</p>
     <div id="giftDeco"></div>
@@ -673,7 +673,7 @@ const KO_RX=[[/^achievement: (\d+) (.+) \+(\d+) xp$/,'업적: $2 $1 +$3 xp'],[/^
  [/^(january|february|march|april|may|june|july|august|september|october|november|december) (gem|starfish)$/,'$1 $2'],
 [/^you won · (.*)\+100 xp · \+(\d+) pebbles$/,'이겼어요 · $1+100 xp · 조약돌 +$2'],[/^@(.+) won · \+(\d+) pebbles$/,'@$1 승리 · 조약돌 +$2'],[/^\+(\d+) pebbles$/,'조약돌 +$1'],
 [/^(\d+)s · you (\d+) · @(.+) (\d+)$/,'$1초 · 나 $2 · @$3 $4'],
-[/^(\d+) pebbles · they pile up over time, faster while you’re away$/,'조약돌 $1개 · 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요'],
+[/^(\d+) pebbles · one more every minute, while you play or while you’re away$/,'조약돌 $1개 · 게임 중이든 접속 안 했든 1분에 하나씩 쌓여요'],
 [/^buy · (\d+) pebbles$/,'사기 · 조약돌 $1'],[/^(\d+) pebbles$/,'조약돌 $1'],[/^(\d+) more$/,'$1개 더 필요'],
 [/^send · (\d+) pebbles$/,'보내기 · 조약돌 $1'],[/^(.+) · (\d+) pebbles$/,'$1 · 조약돌 $2'],
 [/^while you were away, pebbles piled up · \+(\d+)$/,'없는 동안 조약돌이 쌓였어요 · +$1'],
@@ -1311,20 +1311,51 @@ const SHOP=[
  // glow-in-the-dark stickers: bought once, then stick as many as you like on the back glass; they glow when the lights are off
  {id:'glowstk',name:'glow stickers',price:150,stk:true,make:()=>{const g=new THREE.Group();[[0,0.09,'star',0.07],[-0.06,0.03,'moon',0.06],[0.06,0.02,'sparkle',0.05],[0.01,-0.05,'star',0.05],[-0.07,-0.06,'dot',0.02],[0.07,-0.07,'dot',0.02]].forEach(([x,y,k,sz],i)=>{const m=new THREE.Mesh(stkGeo(k),new THREE.MeshBasicMaterial({color:[0xe9f5c8,0xf6eaa0,0xc9f0c0][i%3],side:THREE.DoubleSide}));m.scale.setScalar(sz);m.position.set(x,y+0.1,0);g.add(m);});return g;}},
  // grand pieces: big, slow goals for a pile of pebbles
- {id:'arch',name:'stone arch',price:700,grand:true,sc:1.3,make:()=>{const g=new THREE.Group(),C=[0x8d9296,0x9fa4a7,0x7f8589,0xa9adb0];let k=0;
-   for(const x of [-0.11,0.11])for(let i=0;i<5;i++){const r=0.034+((i*7+(x>0?3:0))%3)*0.004;g.add(part(new THREE.DodecahedronGeometry(1,0),C[k++%4],x+Math.sin(i*2.1)*0.006,0.022+i*0.04,Math.cos(i*1.7)*0.006,r,0.024,r*0.9));}
-   for(let i=0;i<9;i++){const a=Math.PI*i/8,s0=part(new THREE.DodecahedronGeometry(1,0),C[k++%4],Math.cos(a)*0.11,0.2+Math.sin(a)*0.07,0,0.03,0.024,0.03);s0.rotation.z=a;g.add(s0);}return g;}},
- {id:'ruins',name:'old columns',price:900,grand:true,sc:1.3,make:()=>{const g=new THREE.Group(),c=0xd9d6cf,d=0xc4c0b8;g.add(part(BOX,d,0,0.008,0,0.3,0.016,0.14));
-   const col=(x,z,h,top)=>{const o=new THREE.Group();o.position.set(x,0.016,z);o.add(part(BOX,d,0,0.008,0,0.07,0.016,0.07));const f=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.029,h,14),fmT(c));f.position.y=0.016+h/2;o.add(f);
-     for(let i=0;i<7;i++){const a=i/7*Math.PI*2;o.add(part(BOX,d,Math.cos(a)*0.027,0.016+h/2,Math.sin(a)*0.027,0.004,h*0.98,0.004));}if(top)o.add(part(BOX,d,0,0.016+h+0.008,0,0.07,0.016,0.07));g.add(o);};
-   col(-0.1,-0.02,0.22,true);col(0.02,-0.03,0.13,false);const fall=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.026,0.1,14),fmT(c));fall.rotation.z=Math.PI/2;fall.rotation.y=0.5;fall.position.set(0.1,0.042,0.03);g.add(fall);
-   g.add(part(new THREE.DodecahedronGeometry(1,0),d,0.04,0.026,0.05,0.022,0.014,0.02));return g;}},
- {id:'wreck',name:'little shipwreck',price:1500,grand:true,sc:1.35,make:()=>{const g=new THREE.Group(),w=0x7a6450,dk=0x5d4b3c;
-   const hull=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.3,18,1,true,Math.PI*0.5,Math.PI),flatMat({color:w,side:THREE.DoubleSide}));hull.rotation.z=Math.PI/2;hull.rotation.y=0.25;hull.position.y=0.05;hull.scale.set(1,1,0.75);g.add(hull);
-   for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.005,5,18,Math.PI),fmT(dk));r.rotation.set(0,Math.PI/2+0.25,Math.PI);r.position.set(-0.12+i*0.06,0.05,-0.12*Math.sin(0.25)*(i-2)/2);r.scale.set(0.75,1,1);g.add(r);}
-   const deck=part(BOX,dk,0,0.05,0,0.28,0.008,0.1);deck.rotation.y=0.25;g.add(deck);const mast=part(CYL,dk,0.02,0.15,0,0.008,0.2,0.008);mast.rotation.z=-0.35;g.add(mast);
-   const yard=part(CYL,dk,0.05,0.22,0,0.005,0.1,0.005);yard.rotation.x=Math.PI/2;yard.rotation.z=-0.35;g.add(yard);
-   for(let i=0;i<3;i++){const p=part(BOX,w,-0.17+i*0.05,0.008,0.1+i*0.01,0.06,0.006,0.016);p.rotation.y=i*0.7;g.add(p);}return g;}},
+ {id:'arch',name:'stone arch',price:1200,grand:true,sc:1.3,make:()=>{const g=new THREE.Group(),C=[0x8d9296,0x9fa4a7,0x7f8589,0xa9adb0,0x969b98],moss=0x7f9a7a,DG=new THREE.DodecahedronGeometry(1,0);let k=0;
+   // two pillars of stacked, slightly uneven blocks, then a ring of wedge stones with a bigger keystone; moss on top, rubble at the feet
+   for(const x of [-0.11,0.11])for(let i=0;i<7;i++){const w=0.03+((i*5+(x>0?2:0))%3)*0.003,p=part(DG,C[k++%5],x+Math.sin(i*2.3+x*9)*0.005,0.016+i*0.029,Math.cos(i*1.7)*0.004,w,0.017,w*0.85);p.rotation.y=i*0.9;g.add(p);}
+   for(let i=0;i<13;i++){const a=Math.PI*i/12,key=i===6,s0=part(BOX,C[k++%5],Math.cos(a)*0.11,0.2+Math.sin(a)*0.075,0,key?0.034:0.026,key?0.032:0.022,key?0.05:0.044);s0.rotation.z=a-Math.PI/2;g.add(s0);
+     if(i%3===1){const m=part(SPH,moss,Math.cos(a)*0.125,0.205+Math.sin(a)*0.085,0.006,0.016,0.006,0.02);m.rotation.z=a-Math.PI/2;g.add(m);}}
+   for(const [x,z,r] of [[-0.15,0.04,0.018],[0.05,0.05,0.014],[0.15,-0.03,0.02],[-0.04,0.06,0.01],[0.17,0.04,0.011]])g.add(part(DG,C[k++%5],x,r*0.6,z,r,r*0.7,r));
+   for(const x of [-0.13,0.13])for(let i=0;i<3;i++){const b=part(CYL,0x6f8f6e,x+(i-1)*0.006,0.02+i*0.004,0.03,0.0025,0.04+i*0.01,0.0025);b.rotation.z=(i-1)*0.25;g.add(b);}return g;}},
+ {id:'ruins',name:'old columns',price:1500,grand:true,sc:1.3,make:()=>{const g=new THREE.Group(),c=0xdedbd3,d=0xc4c0b8,sh=0xb6b1a8;
+   // fluted shafts: many fine grooves, a moulded base, and on the tall one a scrolled capital; the short one is broken off
+   const col=(x,z,h,top)=>{const o=new THREE.Group();o.position.set(x,0,z);
+     o.add(part(CYL,d,0,0.006,0,0.04,0.012,0.04));o.add(part(new THREE.TorusGeometry(1,0.3,8,24),d,0,0.015,0,0.032,0.032,0.032));
+     const f=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.028,h,24),fmT(c));f.position.y=0.02+h/2;o.add(f);
+     for(let i=0;i<16;i++){const a=i/16*Math.PI*2;o.add(part(BOX,sh,Math.cos(a)*0.0262,0.02+h/2,Math.sin(a)*0.0262,0.0018,h*0.96,0.0018));}
+     if(top){o.add(part(CYL,d,0,0.024+h,0,0.03,0.008,0.03));const cap=part(BOX,d,0,0.034+h,0,0.072,0.012,0.06);o.add(cap);
+       for(const sx of [-1,1]){const v=new THREE.Mesh(new THREE.TorusGeometry(0.009,0.003,6,14),fmT(d));v.position.set(sx*0.034,0.03+h,0.031);o.add(v);const v2=v.clone();v2.position.z=-0.031;o.add(v2);}
+       o.add(part(BOX,c,0,0.046+h,0,0.078,0.012,0.066));}
+     else{for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=part(CONE,c,Math.cos(a)*0.014,0.02+h+0.006,Math.sin(a)*0.014,0.008,0.012+(i%3)*0.006,0.008);g.add(p);p.position.x+=x;p.position.z+=z;}}
+     g.add(o);};
+   col(-0.09,-0.02,0.2,true);col(0.03,-0.03,0.11,false);
+   const fall=new THREE.Group();fall.position.set(0.1,0.026,0.045);fall.rotation.y=0.5;g.add(fall);const fd=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.026,0.09,24),fmT(c));fd.rotation.z=Math.PI/2;fall.add(fd);
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2;fall.add(part(BOX,sh,0,Math.cos(a)*0.0262,Math.sin(a)*0.0262,0.088,0.0018,0.0018));}
+   for(const [x,z,r] of [[0.0,0.06,0.012],[-0.03,0.04,0.008],[0.06,-0.04,0.01]])g.add(part(new THREE.DodecahedronGeometry(1,0),d,x,r*0.6,z,r,r*0.7,r));return g;}},
+ {id:'wreck',name:'little shipwreck',price:2200,grand:true,sc:1.35,make:()=>{const g=new THREE.Group(),w=0x8f7358,dk=0x5c4836,lt=0xa88c70;
+   // a little wooden ship settled into the sand, leaning on its side: a rounded hull with plank seams, a deck and a cabin,
+   // a broken hole in its side, the bowsprit pointing up and the mast snapped and leaning, a torn sail still on its yard
+   const S=new THREE.Group();S.rotation.set(0.08,0.3,0.24);S.position.y=0.06;g.add(S);
+   const hull=new THREE.Mesh(new THREE.SphereGeometry(1,28,12,0,Math.PI*2,Math.PI/2,Math.PI/2),flatMat({color:w,side:THREE.DoubleSide}));hull.scale.set(0.17,0.065,0.06);S.add(hull);
+   for(const k of [0.35,0.65]){const sm=new THREE.Mesh(new THREE.TorusGeometry(1,0.012,4,40),fmT(dk));const r=Math.sin(Math.acos(k));sm.rotation.x=Math.PI/2;sm.scale.set(0.171*r,0.061*r,1);sm.position.y=-0.065*k;S.add(sm);}
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(1,0.03,5,40),fmT(dk));rim.rotation.x=Math.PI/2;rim.scale.set(0.172,0.062,1);S.add(rim);
+   const deck=new THREE.Mesh(new THREE.CircleGeometry(1,32),flatMat({color:lt,side:THREE.DoubleSide}));deck.rotation.x=-Math.PI/2;deck.scale.set(0.165,0.056,1);deck.position.y=-0.006;S.add(deck);
+   for(let i=-3;i<=3;i++)S.add(part(BOX,dk,i*0.04,-0.005,0,0.002,0.002,0.1*Math.sqrt(Math.max(0.05,1-(i*0.04/0.165)**2))));
+   S.add(part(BOX,w,-0.1,0.02,0,0.05,0.04,0.07));S.add(part(BOX,dk,-0.1,0.042,0,0.056,0.006,0.076));{const dr=new THREE.Mesh(new THREE.PlaneGeometry(0.014,0.022),fmT(0x2a2420));dr.position.set(-0.074,0.016,0);dr.rotation.y=Math.PI/2;S.add(dr);}
+   const hole=new THREE.Mesh(new THREE.CircleGeometry(0.018,9),fmT(0x241d18));hole.position.set(0.04,-0.03,0.058);hole.rotation.y=0.1;S.add(hole);
+   for(let i=0;i<3;i++){const ph=new THREE.Mesh(new THREE.CircleGeometry(0.006,12),fmT(0x2c2622));ph.position.set(-0.07+i*0.05,-0.018,0.059);S.add(ph);}
+   const spr=part(CYL,dk,0.19,0.03,0,0.004,0.08,0.004);spr.rotation.z=-1.1;S.add(spr);
+   const mast=new THREE.Group();mast.position.set(0.02,0,0);mast.rotation.set(0.1,0,0.3);S.add(mast);mast.add(part(CYL,dk,0,0.06,0,0.0055,0.12,0.0055));
+   const yard=part(CYL,dk,0,0.1,0,0.0032,0.09,0.0032);yard.rotation.x=Math.PI/2;mast.add(yard);
+   const sail=new THREE.Mesh(new THREE.PlaneGeometry(0.08,0.06,4,3),flatMat({color:0xdcd2c0,side:THREE.DoubleSide,transparent:true,opacity:0.92}));
+   {const p=sail.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sin(x*70)*0.005);if(y<0&&x>0.01)p.setY(i,y+0.02);}}
+   sail.rotation.y=Math.PI/2;sail.position.set(0,0.07,0.002);mast.add(sail);
+   const snap=part(CYL,lt,-0.03,0.012,0.0,0.005,0.03,0.005);snap.rotation.z=0.2;S.add(snap);
+   g.add(part(SPH,0xe2d8c3,0,0.0,0.0,0.19,0.022,0.085));
+   for(let i=0;i<3;i++){const p=part(BOX,lt,-0.2+i*0.06,0.006,0.1+i*0.012,0.06,0.005,0.014);p.rotation.y=i*0.8;g.add(p);}
+   const chest=part(BOX,0x6a5038,0.19,0.012,0.08,0.03,0.022,0.022);chest.rotation.y=0.4;g.add(chest);{const _b=part(BOX,0xc9a85a,0.19,0.012,0.092,0.03,0.003,0.004);_b.rotation.y=0.4;g.add(_b);}return g;}},
+
  // victorian parlour pieces: carved dark wood, buttoned velvet, brass - generic designs in the spirit of the era
  {id:'chaise',sc:1.5,name:'velvet chaise',price:220,furn:'vic',make:()=>{const g=new THREE.Group();
    g.add(part(BOX,VIC.wood,0,0.03,0,0.24,0.012,0.08));g.add(part(BOX,VIC.velvet,0,0.048,0,0.235,0.026,0.076));
@@ -2142,20 +2173,20 @@ const ACHN={eat:'flakes eaten',catch:'lure catches',trick:'tricks',heapsize:'hea
 // little line pictures for each kind of task, so the lists read at a glance
 // little hand-drawn pictures for each kind of task: one or two soft strokes each, so the lists read at a glance
 const ICO={
-  all:'<path d="M12 4.2c4.6-.2 7.9 3.3 7.8 7.7-.1 4.4-3.6 7.9-8 7.9S4.2 16.4 4.2 12C4.3 7.7 7.6 4.4 12 4.2z"/><path d="M8.6 12.3c1 .9 1.8 1.8 2.5 2.6 1.4-2.2 2.9-4 4.6-5.4"/>',
-  eat:'<path d="M7.5 9.6c.3-1.3 2-1.6 2.6-.5.6 1.1-.4 2.4-1.6 2.1-.8-.2-1.2-.9-1-1.6zM14.2 7.4c.6-1 2.2-.8 2.4.4.2 1.1-1 1.9-2 1.4-.6-.3-.8-1.2-.4-1.8zM11.6 15.2c.4-1.2 2.1-1.3 2.6-.2.5 1-.5 2.2-1.6 1.9-.8-.2-1.2-1-1-1.7z"/>',
-  smudge:'<path d="M5.6 16.3c3.5-.4 6.1-2.4 8.1-5.6 1-1.6 2.4-2.9 4.7-3.6"/><path d="M7.2 9.4c.7-.5 1.3-.8 2-.8"/>',
-  catch:'<path d="M12.6 3.9c-.1 2.9 0 5.7 0 8.4 0 2.1-1.5 3.6-3.4 3.5-1.6 0-2.7-1.2-2.8-2.7"/><path d="M6.5 13.2c-.4-.5-.7-1-1-1.6"/>',
-  hello:'<path d="M5.2 11.4c0-3.6 3-6.2 6.9-6.2s6.9 2.6 6.9 6.1-3 6.1-6.9 6.1c-.9 0-1.8-.1-2.6-.4L6 18.3l.9-2.8c-1-1.1-1.7-2.5-1.7-4.1z"/>',
-  lead:'<path d="M4.5 16.5c2.2-3.6 4.2-4.4 6-2.4 1.8 2 3.6 1.1 5.4-2.6 1-2 2.1-3.3 3.6-3.6"/>',
-  trick:'<path d="M12 4.5c.5 3.4 1.7 5.3 5.5 6.3-3.8 1-5 2.9-5.5 6.7-.5-3.8-1.7-5.7-5.5-6.7 3.8-1 5-2.9 5.5-6.3z"/>',
-  bump:'<path d="M9.6 10.1c2.3-.4 4.4 1.3 4.5 3.6.2 2.3-1.6 4.2-4 4.3-2.3.1-4.3-1.4-4.4-3.6-.1-2 1.6-3.9 3.9-4.3z"/><path d="M15.6 7.6c.9.4 1.7 1.2 2.1 2.2"/>',
-  pebble:'<path d="M5.2 17.6c.2-1.6 1.6-2.4 3.3-2.4s3 .8 3.1 2.4zM12.2 17.6c.2-1.9 1.8-3 3.6-3s3.2 1.1 3.3 3zM8.4 13.8c.3-1.6 1.7-2.5 3.4-2.4 1.6.1 2.8 1 2.9 2.4"/>',
-  needs:'<path d="M12 18.6c-3.8-2.5-6.8-5.1-6.8-8.2 0-2.1 1.5-3.6 3.4-3.6 1.4 0 2.6.8 3.4 2 .8-1.2 2-2 3.4-2 1.9 0 3.4 1.5 3.4 3.6 0 3.1-3 5.7-6.8 8.2z"/>',
-  sleep:'<path d="M15.8 15.6c-4.4.6-7.9-2.6-7.6-6.9.1-1.4.6-2.6 1.4-3.6-3 .9-4.9 3.6-4.7 6.7.3 3.6 3.4 6.4 7 6.2 1.6-.1 3-.9 3.9-2.4z"/>',
-  streak:'<path d="M12 19.6c-3.2 0-5.4-2.1-5.4-5 0-3.1 2.7-4.7 3.6-8.1 2.2 1.2 3.2 3 3.2 4.6.8-.6 1.3-1.4 1.4-2.4 1.6 1.3 2.6 3.4 2.6 5.6 0 3.1-2.2 5.3-5.4 5.3z"/>',
-  stamps:'<path d="M12 4.9c3.9-.2 7.1 2.8 7 6.9 0 3.9-3.1 7.1-6.9 7.2-4 .1-7.1-3-7-6.9 0-4 2.9-7 6.9-7.2z"/><path d="M9.3 12c1.2-1.8 2.7-2.6 4.2-2.5 1.5.1 2.7 1.1 2.9 2.5-.2 1.4-1.4 2.4-2.9 2.5-1.5.1-3-.7-4.2-2.5zM9.3 12l-2.1-1.7v3.4z"/><path d="M14.6 11.5h.01"/>',
-  treasure:'<path d="M5 14.6c.4-4.5 3.3-8.1 7-8.1s6.6 3.6 7 8.1c-.8.5-1.7.5-2.4 0-.7.6-1.6.7-2.3.1-.7.6-1.6.6-2.3 0-.7.6-1.6.6-2.3 0-.7.6-1.6.5-2.3-.1-.7.5-1.6.5-2.4 0z"/><path d="M10.3 17.5c1.1.7 2.3.7 3.4 0l-.5-2.4h-2.4z"/><path d="M12 7.1v7.6M9.2 8.1l1.3 6.6M14.8 8.1l-1.3 6.6"/>'};
+  all:'<path d="M12.2 4.8c3.8.1 6.9 3.1 6.8 7.1-.1 3.9-3.2 7-7.1 6.9-3.8-.1-6.8-3.2-6.7-7.1.1-3.8 3.2-7 7-6.9z"/><path d="M9 12.4c.9.7 1.6 1.5 2.2 2.3 1.2-1.9 2.4-3.4 3.8-4.5"/>',
+  eat:'<path d="M8.6 9.2c.9-.1 1.6.6 1.5 1.4-.1.8-.8 1.3-1.6 1.2-.7-.1-1.2-.7-1.1-1.4.1-.6.6-1.1 1.2-1.2zM15 7.8c.9 0 1.5.7 1.4 1.5-.1.7-.8 1.2-1.5 1.1-.8-.1-1.2-.7-1.1-1.4.1-.7.6-1.2 1.2-1.2zM12.4 14c.9 0 1.6.6 1.5 1.5-.1.8-.8 1.3-1.6 1.2-.8-.1-1.3-.7-1.2-1.4.1-.7.6-1.2 1.3-1.3z"/>',
+  smudge:'<path d="M5.8 16.2c3.4-.5 6-2.4 7.9-5.5 1-1.6 2.4-2.8 4.6-3.5"/>',
+  catch:'<path d="M12.6 4.2c-.1 2.8 0 5.5 0 8.1 0 2.1-1.5 3.5-3.3 3.4-1.5 0-2.6-1.1-2.7-2.6"/>',
+  hello:'<path d="M6 11.6c-.1-3.4 2.7-5.9 6.1-5.9 3.5 0 6.2 2.4 6.1 5.7-.1 3.2-2.8 5.6-6.2 5.6-.8 0-1.5-.1-2.2-.3l-3 1.4.7-2.6c-1-1.1-1.5-2.4-1.5-3.9z"/>',
+  lead:'<path d="M4.8 16.2c2.1-3.3 4-4 5.7-2.2 1.7 1.9 3.4 1 5.2-2.4.9-1.8 2-3 3.4-3.3"/>',
+  trick:'<path d="M12.1 5c.5 3.2 1.6 5 5.2 6-3.6 1-4.7 2.8-5.2 6.4-.5-3.6-1.7-5.4-5.3-6.4 3.6-1 4.8-2.8 5.3-6z"/>',
+  bump:'<path d="M11.7 9.4c2.8-.3 5 1.6 5.1 4.2.1 2.6-1.9 4.6-4.6 4.7-2.7.1-4.9-1.7-5-4.2-.1-2.4 1.8-4.4 4.5-4.7z"/>',
+  pebble:'<path d="M6 17.4c.2-1.8 1.8-2.8 3.7-2.8s3.3 1 3.4 2.8zM11.6 17.4c.3-2.2 2-3.4 3.9-3.3 1.8 0 3.2 1.2 3.3 3.3z"/>',
+  needs:'<path d="M12 18.2c-3.6-2.4-6.4-4.9-6.4-7.8 0-2 1.4-3.4 3.2-3.4 1.3 0 2.5.8 3.2 1.9.8-1.1 1.9-1.9 3.2-1.9 1.8 0 3.3 1.4 3.3 3.4 0 2.9-2.9 5.4-6.5 7.8z"/>',
+  sleep:'<path d="M15.6 15.4c-4.2.5-7.5-2.5-7.3-6.6.1-1.3.6-2.5 1.3-3.4-2.9.9-4.7 3.4-4.5 6.4.3 3.4 3.3 6.1 6.7 5.9 1.6-.1 2.9-.9 3.8-2.3z"/>',
+  streak:'<path d="M12 19.2c-3 0-5.1-2-5.1-4.8 0-2.9 2.6-4.4 3.4-7.7 2.1 1.2 3.1 2.9 3.1 4.4.8-.6 1.2-1.3 1.3-2.3 1.5 1.3 2.5 3.3 2.5 5.4 0 2.9-2.1 5-5.2 5z"/>',
+  stamps:'<path d="M12.1 4.9c3.9-.1 7 2.9 6.9 6.9-.1 3.9-3.2 7.1-7 7-3.9-.1-6.9-3.1-6.8-7 .1-3.8 3.1-6.8 6.9-6.9z"/><path d="M10.3 12c.8-1.1 1.8-1.6 2.8-1.6 1 .1 1.8.7 1.9 1.6-.1.9-.9 1.5-1.9 1.6-1 0-2-.5-2.8-1.6zM10.3 12l-1.5-1.1v2.2z"/>',
+  treasure:'<path d="M5.4 15.2c.5-4.6 3.2-8 6.6-8s6.1 3.4 6.6 8c-2.2.8-4.4 1.2-6.6 1.2s-4.4-.4-6.6-1.2z"/><path d="M12 7.4v8.8M9.2 8.6l1.2 7.5M14.8 8.6l-1.2 7.5"/>'};
 ICO.heapsize=ICO.pebble;
 const ico=ty=>'<svg class="mi2" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[ty]||'')+'</svg>';
 const bar=(v,g)=>'<i class="pb"><b style="width:'+Math.round(100*Math.min(1,v/g))+'%"></b></i>';
@@ -2376,7 +2407,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201131531';
+const BUILD='20261201132543';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2385,7 +2416,7 @@ setTimeout(checkBuild,1500);setInterval(checkBuild,10*60000);document.addEventLi
 /* ================= tank sheet ================= */
 /* the shop currency: pebbles. They pile up by themselves - steadily while the app is open, and faster while you're away (up to half a day's
    worth), so coming back always finds a handful waiting. Each device keeps its own tally of what it earned and spent, merged like xp. */
-const PEB_ON=90,PEB_OFF=60,PEB_CAP=720;// one every 90 s while open; one a minute while away; at most 720 for one absence
+const PEB_ON=60,PEB_OFF=60,PEB_CAP=720;// one a minute, the same while you play and while you're away; at most 720 for one absence
 const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 // saving pebbles only touches progress (merged per device), never the save's time of last change: otherwise every open tab or
 // waking phone would claim the newest save and an older copy could replace snails, stickers and the rest from another device
@@ -2421,8 +2452,9 @@ function porcRow(){const lk=lookOf(),row=$('#porcRow');row.hidden=lk.skin!=='por
   for(const [k,ko] of [['blue','파랑'],['green','초록'],['purple','보라']]){const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=PORC[k][0];b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',(lk.pc||'blue')===k);b.title=k;
     b.onclick=()=>{lookOf().pc=k;applyLook();persist();openSkins();};row.appendChild(b);}}
 function friendsFix(){if(save.hideFriends!==undefined)delete save.hideFriends;
-  // one fish per friend: keep each friend's newest and let older ones go
-  const L=save.friends||[],k=L.filter((f,i)=>!f.from||!L.slice(i+1).some(x=>x.from===f.from));if(k.length!==L.length){save.friends=k;if(cloudReady)pebSave();}}
+  // (one fish per friend is shown by only spawning each friend's newest; older ones stay in the save, because removing them made every
+  // sync bring them back from another copy and rebuild the tank - the stutter and shifting decorations)
+}
 function friendsLabel(){friendsFix();const L=save.friends||[],ws=[...new Set(L.map(f=>f.from))],n=ws.length,on=ws.filter(w=>L.some(f=>f.from===w&&!f.hide)).length;$('#friendsTxt').textContent=n?on+' of '+n+' shown · tap to choose':'little fish your friends send you swim here';}
 function openFriends(){friendsFix();const el=$('#friendList');el.textContent='';
   // one row per friend, however many fish they've sent: the newest fish is the picture, and the row shows or hides all of theirs
@@ -2537,23 +2569,25 @@ const CRYSTALS=[
  {id:'fluorite',name:'fluorite',price:380,glow:[0.45,1,0.66],make:()=>{const g=new THREE.Group();xtal(g,0.05,0.14,0.07,0x6fcb9c,0xd8f5e6,0,0,0,0,0.03,4);return g;}}];
 /* ---- gift-only line: little keepsakes you can only send to a friend (never sold in the shop) ---- */
 const GIFTS=[
- {id:'g_bottle',name:'message bottle',price:80,gift:1,make:()=>{const g=new THREE.Group(),o=new THREE.Group(),pr=[[0,0],[0.03,0],[0.032,0.006],[0.032,0.07],[0.016,0.09],[0.012,0.11],[0,0.11]].map(([r,y])=>new THREE.Vector2(r,y));
+ {id:'g_bottle',sc:2.4,name:'message bottle',price:80,gift:1,make:()=>{const g=new THREE.Group(),o=new THREE.Group(),pr=[[0,0],[0.03,0],[0.032,0.006],[0.032,0.07],[0.016,0.09],[0.012,0.11],[0,0.11]].map(([r,y])=>new THREE.Vector2(r,y));
    o.add(new THREE.Mesh(new THREE.LatheGeometry(pr,18),flatMat({color:0xbfe3d6,transparent:true,opacity:0.6})));o.add(part(CYL,0xb08a60,0,0.115,0,0.012,0.016,0.012));
    const sc=part(CYL,0xf6eedc,0,0.04,0,0.012,0.05,0.012);o.add(sc);o.add(part(CYL,0xd06a6a,0,0.04,0,0.0125,0.006,0.0125));o.rotation.z=Math.PI/2-0.12;o.position.set(0.055,0.031,0);g.add(o);return g;}},
- {id:'g_boat',name:'paper boat',price:70,gift:1,make:()=>{const g=new THREE.Group(),c=0xf4f1ea,sh=new THREE.Shape();sh.moveTo(-0.07,0.03);sh.lineTo(0.07,0.03);sh.lineTo(0.045,0);sh.lineTo(-0.045,0);sh.closePath();
+ {id:'g_boat',sc:2.4,name:'paper boat',price:70,gift:1,make:()=>{const g=new THREE.Group(),c=0xf4f1ea,sh=new THREE.Shape();sh.moveTo(-0.07,0.03);sh.lineTo(0.07,0.03);sh.lineTo(0.045,0);sh.lineTo(-0.045,0);sh.closePath();
    const h=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.04,bevelEnabled:false}),fmD(c));h.position.set(0,0.004,-0.02);g.add(h);
    const s2=new THREE.Shape();s2.moveTo(-0.035,0);s2.lineTo(0.035,0);s2.lineTo(0,0.05);s2.closePath();for(const z of [-0.004,0.004]){const m=new THREE.Mesh(new THREE.ShapeGeometry(s2),fmD(z<0?0xe8e3d8:c));m.position.set(0,0.034,z);m.rotation.y=z<0?0.25:-0.25;g.add(m);}return g;}},
- {id:'g_bouquet',name:'coral bouquet',price:120,gift:1,make:()=>{const g=new THREE.Group();g.add(part(CYL,0xeef0f2,0,0.03,0,0.026,0.06,0.026));{const _p=part(new THREE.TorusGeometry(1,0.3,6,16),0xe6a4b4,0,0.05,0,0.027,0.027,0.027);_p.rotation.x=Math.PI/2;g.add(_p);}
+ {id:'g_bouquet',sc:2.4,name:'coral bouquet',price:120,gift:1,make:()=>{const g=new THREE.Group();g.add(part(CYL,0xeef0f2,0,0.03,0,0.026,0.06,0.026));{const _p=part(new THREE.TorusGeometry(1,0.3,6,16),0xe6a4b4,0,0.05,0,0.027,0.027,0.027);_p.rotation.x=Math.PI/2;g.add(_p);}
    const C=[0xf2a0a8,0xf6c48a,0xe88aa0,0xf3d6a0];for(let i=0;i<7;i++){const a=i/7*Math.PI*2,r=0.012+(i%2)*0.008,br=new THREE.Group();br.position.set(Math.cos(a)*r,0.06,Math.sin(a)*r);br.rotation.set(Math.sin(a)*0.35,0,-Math.cos(a)*0.35);
      br.add(part(CYL,C[i%4],0,0.03,0,0.004,0.06,0.004));for(let k=0;k<3;k++)br.add(part(SPH,C[(i+k)%4],(k-1)*0.01,0.055+k*0.008,0,0.008,0.008,0.008));g.add(br);}return g;}},
- {id:'g_bracelet',name:'bead bracelet',price:90,gift:1,make:()=>{const g=new THREE.Group(),C=[0xf2a0a8,0x9cbfe0,0xf6e3a0,0xa8d8c0,0xc8b4e8];
+ {id:'g_bracelet',sc:2.4,name:'bead bracelet',price:90,gift:1,make:()=>{const g=new THREE.Group(),C=[0xf2a0a8,0x9cbfe0,0xf6e3a0,0xa8d8c0,0xc8b4e8];
    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;g.add(part(SPH,C[i%5],Math.cos(a)*0.045,0.01,Math.sin(a)*0.045,0.011,0.011,0.011));}g.add(part(SPH,0xffffff,0.045,0.02,0,0.014,0.014,0.014));return g;}},
- {id:'g_heart',name:'heart stone',price:100,gift:1,make:()=>{const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,-0.04);sh.bezierCurveTo(-0.06,0.0,-0.035,0.045,0,0.02);sh.bezierCurveTo(0.035,0.045,0.06,0.0,0,-0.04);
+ {id:'g_heart',sc:2.4,name:'heart stone',price:100,gift:1,make:()=>{const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,-0.04);sh.bezierCurveTo(-0.06,0.0,-0.035,0.045,0,0.02);sh.bezierCurveTo(0.035,0.045,0.06,0.0,0,-0.04);
    const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.012,bevelEnabled:true,bevelSize:0.008,bevelThickness:0.01,bevelSegments:4,curveSegments:14}),fm(0xe8a3ae));m.rotation.x=-Math.PI/2+0.35;m.position.y=0.025;g.add(m);return g;}},
- {id:'g_mailbox',name:'little mailbox',price:160,gift:1,make:()=>{const g=new THREE.Group();g.add(part(CYL,0x8a6a4a,0,0.05,0,0.006,0.1,0.006));
+ {id:'g_mailbox',sc:2.4,name:'little mailbox',price:160,gift:1,make:()=>{const g=new THREE.Group();g.add(part(CYL,0x8a6a4a,0,0.05,0,0.006,0.1,0.006));
    const bx=new THREE.Group();bx.position.y=0.11;g.add(bx);bx.add(part(BOX,0xd9706a,0,0,0,0.07,0.03,0.04));const top=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.07,14,1,false,0,Math.PI),fm(0xd9706a));top.rotation.z=Math.PI/2;top.position.y=0.015;bx.add(top);
    bx.add(part(BOX,0xc0605a,0.036,0.006,0,0.003,0.032,0.036));const fl=part(BOX,0xf2c84b,-0.01,0.04,0.022,0.004,0.03,0.003);bx.add(fl);bx.add(part(BOX,0xf2c84b,-0.002,0.05,0.022,0.016,0.01,0.003));
    bx.add(part(BOX,0xf6eedc,0.02,0.03,0,0.02,0.014,0.002));return g;}}];
+// prices: the ruins set the scale; everything else costs four times what it used to (the ruins a little more again)
+for(const d of SHOP.concat(CRYSTALS,GIFTS))if(!d.grand&&!d.repriced){d.price=Math.round(d.price*4/10)*10;d.repriced=1;}
 const GIFT_ON=['g_bottle','g_boat','g_mailbox'];// the keepsakes offered for now (the others stay defined so any already sent still show)
 const ALLDECO=()=>SHOP.concat(RINGS,CRYSTALS,TREASURES,SETREW,GIFTS,monthDefs());
 /* ---- snails: giant African land snails in five colourings. Two per fish (your fish plus each fish you've been sent).
@@ -2943,7 +2977,7 @@ function decoToggle(id){const t=save.tank;if(!t.owned[id])return;if(t.items.some
 let SHOPPG=0;
 const FURN_SETS=[['mcm','mid-century'],['vic','victorian'],['goth','gothic revival']];
 function renderShop(){const t=save.tank,th=makeThumbs();document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.pg===SHOPPG));
-  $('#wallet').textContent=PROG?wallet()+' pebbles \u00b7 they pile up over time, faster while you\u2019re away':'sign in to collect decorations';
+  $('#wallet').textContent=PROG?wallet()+' pebbles \u00b7 one more every minute, while you play or while you\u2019re away':'sign in to collect decorations';
   const card=d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
     const after=can?(()=>{let L=PROG.level,e=PROG.exp-d.price;while(e<0&&L>1){L--;e+=need(L);}return L;})():0;
     const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+' pebbles</button>':'<em>'+d.price+' pebbles</em>'+(PROG?'<small class="need">'+(d.price-wallet())+' more</small>':'')):d.stk?'<button data-stk="1">stick some on</button>':on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
@@ -2954,7 +2988,8 @@ function renderShop(){const t=save.tank,th=makeThumbs();document.querySelectorAl
     +(SHOPPG!==2?'':'<p class="small shophead">won in duels · a new ring each win</p>'+RINGS.map((r,i)=>{const own=t.owned[r.id],on=t.items.some(x=>x.id===r.id),k=RINGS.filter(x=>t.owned[x.id]).length;
       return '<div class="item'+(own?'':' locked')+'" data-id="'+r.id+'"><img src="'+th[r.id]+'" alt="'+r.name+'"><b>'+r.name+'</b>'+(!own?'<small class="need">'+(i===k?'win your next duel':'win '+(i-k+1)+' more duels')+'</small>':on?'<button data-off="'+r.id+'">put away</button>':'<button data-on="'+r.id+'">place in tank</button>')+'</div>';}).join(''));}
 document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.onclick=()=>{SHOPPG=+b.dataset.pg;renderShop();});
-{let sx=null;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const ord=[0,3,4,1,2,5],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,5)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
+// a sideways swipe flips tabs; a scroll that drifts a little sideways must not
+{let sx=null,sy=0;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>2.5*Math.abs(dy)){const ord=[0,3,4,1,2,5],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,5)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
 function openShop(){if(VISIT)return;renderShop();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#shop').hidden=false;}
 $('#bagBtn').onclick=openShop;
 $('#dailyBtn').onclick=()=>openDaily();$('#dailyClose').onclick=()=>{$('#daily').hidden=true;};
@@ -3048,8 +3083,8 @@ $('#pebTab').onclick=()=>setEdit(S.pebMode&&tool==='peb'?S.pebMode:'add');
 const CATS=[['gifts','from friends'],['winter','winter'],['furniture','furniture'],['grand','ruins'],['crystals','crystals'],['found','found'],['rings','rings']];
 function catOf(d){return d.gift?'gifts':RINGS.includes(d)?'rings':CRYSTALS.includes(d)?'crystals':d.grand?'grand':d.furn?'furniture':(TREASURES.includes(d)||SETREW.includes(d)||d.month)?'found':'winter';}
 // a tidy grid: a small heading per shelf, then same-sized tiles (picture, one-line name, optional second line)
-function tileGrid(el,list,sub,onTap){const th=makeThumbs();el.textContent='';
-  for(const [k,n] of CATS){const L=list.filter(d=>catOf(d)===k);if(!L.length)continue;const h=document.createElement('p');h.className='small tilehead';h.textContent=n;el.appendChild(h);
+function tileGrid(el,list,sub,onTap,noHead){const th=makeThumbs();el.textContent='';
+  for(const [k,n] of CATS){const L=list.filter(d=>catOf(d)===k);if(!L.length)continue;if(!noHead){const h=document.createElement('p');h.className='small tilehead';h.textContent=n;el.appendChild(h);}
     const g=document.createElement('div');g.className='tiles';el.appendChild(g);
     for(const d of L){const b=document.createElement('button');b.type='button';b.className='tile';const im=document.createElement('img');im.alt='';im.src=th[d.id]||'';const nm=document.createElement('span');nm.textContent=d.name;b.append(im,nm);
       const sb=sub&&sub(d);if(sb){const x=document.createElement('small');x.textContent=sb.t;b.appendChild(x);if(sb.off)b.disabled=true;}b.onclick=()=>onTap(d);g.appendChild(b);}}}
@@ -3562,12 +3597,12 @@ function sendGift(kind,item,done){if(!VISIT||!DB||!USER)return;giftMsg('sending�
     .catch(()=>giftMsg('couldn’t reach the online save'));}
 function openGiftOut(){if(!VISIT)return;$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');
   const w0=wallet(),snr=$('#snackRow');snr.textContent='';
-  for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+'</span><small>5 pebbles</small>';b.disabled=w0<5;
-    b.onclick=()=>{if(wallet()<5)return;const im=b.querySelector('img');sendGift('snack',k,()=>{spendXP(5);persist();$('#giftOut').hidden=true;giftFly('',null,SNACKS[k].name+' sent to @'+VISIT.n+'!');dropSnack(k,true);});};snr.appendChild(b);}
-  {const myLook=pet().look||{c:'orange',p:'plain',seed:1};$('#giftFishImg').src=fthumb(myLook,myStage());const sent=(VISIT.friends||[]).some(f=>f.from===USER);$('#sendFish').disabled=w0<50||sent;$('#giftFishTxt').textContent=sent?'already sent':'50 pebbles';
-    $('#sendFish').onclick=()=>{if(wallet()<50||(VISIT.friends||[]).some(f=>f.from===USER))return;const st=myStage();sendGift('fish',packLook(myLook,st),()=>{spendXP(50);persist();$('#giftOut').hidden=true;giftFly('',null,'a little fish swam off to @'+VISIT.n+'!');
+  for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+'</span><small>20 pebbles</small>';b.disabled=w0<20;
+    b.onclick=()=>{if(wallet()<20)return;const im=b.querySelector('img');sendGift('snack',k,()=>{spendXP(20);persist();$('#giftOut').hidden=true;giftFly('',null,SNACKS[k].name+' sent to @'+VISIT.n+'!');dropSnack(k,true);});};snr.appendChild(b);}
+  {const myLook=pet().look||{c:'orange',p:'plain',seed:1};$('#giftFishImg').src=fthumb(myLook,myStage());const sent=(VISIT.friends||[]).some(f=>f.from===USER);$('#sendFish').disabled=w0<200||sent;$('#giftFishTxt').textContent=sent?'already sent':'200 pebbles';
+    $('#sendFish').onclick=()=>{if(wallet()<200||(VISIT.friends||[]).some(f=>f.from===USER))return;const st=myStage();sendGift('fish',packLook(myLook,st),()=>{spendXP(200);persist();$('#giftOut').hidden=true;giftFly('',null,'a little fish swam off to @'+VISIT.n+'!');
       VISIT.friends=(VISIT.friends||[]).filter(f=>f.from!==USER).concat([{from:USER,look:unpackLook(packLook(myLook)),stage:st}]).slice(-6);spawnFriends();});};}
-  const w=wallet();tileGrid($('#giftDeco'),GIFTS.filter(d=>GIFT_ON.includes(d.id)),d=>({t:d.price+' pebbles',off:w<d.price}),d=>{if(wallet()<d.price)return;startGiftPlace(d);});
+  const w=wallet();tileGrid($('#giftDeco'),GIFTS.filter(d=>GIFT_ON.includes(d.id)),d=>({t:d.price+' pebbles',off:w<d.price}),d=>{if(wallet()<d.price)return;startGiftPlace(d);},true);
   $('#giftOut').hidden=false;}
 $('#giftBtn').onclick=openGiftOut;$('#giftClose').onclick=()=>{$('#giftOut').hidden=true;};
 // notes: when visiting, leave one of ten short messages in the keeper's box; it shows up with their gifts and in their notifications.
@@ -3740,7 +3775,7 @@ function openGifts(list){const el=$('#giftInList');if($('#giftIn').hidden)el.tex
     else if(g.kind==='sticker'&&/^note\.\d+$/.test(g.item)&&NOTES[+g.item.slice(5)]){const m=NOTES[+g.item.slice(5)];(save.inbox=save.inbox||[]).unshift({t:g.at||Date.now(),x:'@'+g.from+' left a note: “'+m+'”',n:1});bellDot();showLetter(g.from,m);continue;}
     else if(g.kind==='sticker'&&STICKERS[g.item]){pic=stk(g.item,40);txt='@'+g.from+' sent a '+g.item;}
     else if(g.kind==='deco'){const pd=parseDecoItem(g.item),d=ALLDECO().find(x=>x.id===pd.id&&!x.prize);if(!d)continue;const th=makeThumbs();pic='<img alt="" src="'+th[d.id]+'">';
-      if(save.tank.owned[d.id]){addXP(Math.round(d.price/2));txt='@'+g.from+' sent a '+d.name+' (you had one, so +'+Math.round(d.price/2)+' xp)';}else{save.tank.owned[d.id]=1;txt='@'+g.from+' sent a '+d.name;
+      if(save.tank.owned[d.id]){addXP(Math.round(d.price/8));txt='@'+g.from+' sent a '+d.name+' (you had one, so +'+Math.round(d.price/8)+' xp)';}else{save.tank.owned[d.id]=1;txt='@'+g.from+' sent a '+d.name;
         if(pd.x!==undefined&&!save.tank.items.some(i=>i.id===d.id)){save.tank.items.push({id:d.id,x:+pd.x.toFixed(3),z:+pd.z.toFixed(2),r:+pd.r.toFixed(2),t:Date.now()});placedGift=true;txt+=' and placed it in your tank';}}}
     else continue;
     row.innerHTML=pic;const t=document.createElement('span');t.textContent=txt;if(g.at)t.dataset.at=g.at;row.appendChild(t);
