@@ -265,7 +265,28 @@ body.lookdock #viewArrows{display:flex}
 .fx-sent{position:fixed;left:50%;top:calc(42% + 64px);font-size:24px;color:#111;pointer-events:none;z-index:21;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 .fx-float{position:fixed;transform:translate(-50%,-50%);font-size:22px;color:var(--ink);pointer-events:none;z-index:8;transition:transform 1.8s ease-out,opacity 1.8s ease-in;opacity:1;white-space:nowrap}.fx-float.go{transform:translate(-50%,-160%);opacity:0}.fx-glow{position:fixed;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,rgba(255,244,214,.85) 0%,rgba(255,236,190,.45) 38%,rgba(255,236,190,0) 70%);mix-blend-mode:screen}
 .fx-note{position:fixed;font-size:22px;color:#111;pointer-events:none;z-index:21;white-space:nowrap;transform:translate(-50%,-100%)}
-#inbox .upd li strong{font-weight:700}</style>
+#inbox .upd li strong{font-weight:700}#daily .dmonth{text-align:center;margin:2px 0 6px;font-size:17px}
+#daily .dcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px}
+#daily .dcal i{font-style:normal;opacity:.45;font-size:12px}
+#daily .dcal span{height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;opacity:.55}
+#daily .dcal span.on{opacity:1}
+#daily .dcal span.today{outline:1.5px solid currentColor;outline-offset:-3px;opacity:1}
+#daily .dmiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
+#daily .dm{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.45;text-align:center}
+#daily .dm.got{opacity:1}
+#daily .dm img{width:48px;height:48px;object-fit:contain}
+#daily .dm .dpeb{height:48px;display:flex;align-items:center;font-size:17px}
+#daily .dm small{font-size:11px}
+#daily .dm button{font:inherit;font-size:11px;background:none;border:1px solid currentColor;border-radius:10px;padding:1px 6px;color:inherit}
+#daily .dset{margin:8px 0 4px;font-size:15px}#daily .dset small{opacity:.55;margin-left:4px}
+#daily .dtre{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#daily .dt{position:relative;background:none;border:0;padding:0;margin:0;min-width:0;width:100%;aspect-ratio:1;color:inherit}
+#daily .dt img{width:100%;height:100%;object-fit:contain;filter:brightness(0) opacity(.12)}
+#daily .dt.got img{filter:none}
+#daily .dt.rw{box-shadow:-3px 0 0 -1.5px rgba(127,127,127,.35)}
+#daily .dt small{position:absolute;right:0;bottom:0;font-size:10px}
+#daily .dt em{position:absolute;left:2px;top:2px;width:6px;height:6px;border-radius:50%;background:currentColor}
+</style>
 </head>
 <body>
 
@@ -313,10 +334,19 @@ body.lookdock #viewArrows{display:flex}
 <div class="sheet" id="more" hidden>
   <div class="card">
     <h2>more</h2>
+    <button type="button" class="mrow" id="mDaily"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9.5 14.5l1.8 1.8 3.4-3.6"/></svg></span><span class="mt"><b>stamps &amp; treasures</b><small>a stamp each day, a treasure on the sand</small></span></button>
     <button type="button" class="mrow" id="mTank"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5h12.5v11.5H3.5z"/><path d="M3.5 8.5L7.5 4.5h12.5v11.5l-4 4"/><path d="M16 8.5l4-4"/></svg></span><span class="mt"><b>tank view</b><small>see your tank in its room</small></span></button>
     <button type="button" class="mrow" id="mPhoto"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20v10H4z"/><circle cx="12" cy="13.2" r="3.3"/></svg></span><span class="mt"><b>photo</b><small>save a picture of your tank</small></span></button>
     <button type="button" class="mrow" id="mSound"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg></span><span class="mt"><b>sound</b><small id="mSoundTxt">on</small></span></button>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="moreClose">close</button></div>
+  </div>
+</div>
+<div class="sheet" id="daily" hidden>
+  <div class="card">
+    <h2>daily</h2>
+    <div class="shoptabs" id="dTabs" role="tablist"><button type="button" role="tab" data-dt="cal">stamps</button><button type="button" role="tab" data-dt="tre">treasures</button></div>
+    <div id="dailyBody"></div>
+    <div class="row2 topclose"><span></span><button type="button" class="go" id="dailyClose">close</button></div>
   </div>
 </div>
 <div class="sheet" id="inbox" hidden>
@@ -518,7 +548,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2>shop</h2>
     <p class="small" id="wallet"></p>
-    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">mid-century</button><button type="button" role="tab" data-pg="4">glow</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button></div>
+    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">mid-century</button><button type="button" role="tab" data-pg="4">glow</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button><button type="button" role="tab" data-pg="5">grand</button></div>
     <div class="shopgrid" id="shopList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="shopClose">back</button></div>
   </div>
@@ -550,7 +580,7 @@ body.lookdock #viewArrows{display:flex}
 <script>
 /* ================= language: English / 한국어 =================
    The UI is written in English; in Korean mode every text node and label is swapped through this table as it appears. */
-const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
+const KO={'january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','grand':'대형','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
 
 'blub':'뻐끔','blub blub':'뻐끔뻐끔','ok':'응','nom':'냠','nom nom':'냠냠','munch':'오물오물','mm':'음',
 'hand':'손','food':'먹이','wash':'청소','toy':'장난감','sleep':'재우기','wake':'깨우기',
@@ -617,7 +647,9 @@ const KO={'your fish is a cracker right now · crackers can\u2019t duel':'내 �
 'edit · your fish’s color and pattern, the water, decorations, and the night lamp':'편집 · 금붕어 색과 무늬, 물 색, 장식, 무드등을 바꿔요','tank view · see your tank on its table in a little room, and turn it around':'어항 보기 · 작은 방 탁자 위의 어항을 보고 돌려 봐요',
 'camera · take a picture of your tank':'카메라 · 어항 사진을 찍어요','your keeper name · tap to switch keepers':'키퍼 이름 · 탭하면 다른 키퍼로 바꿔요','growth':'성장','drag it where you like · twist or use the arrows to turn it':'원하는 곳으로 끌어 놓고, 비틀거나 화살표로 돌려요','send':'보내기','cancel':'취소','turn your fish':'물고기 돌리기','language':'언어','growth · by level':'성장 · 레벨별','Take picture':'사진 찍기','Sound on':'소리 켜짐','Sound off':'소리 꺼짐','Tank view':'어항 보기','drag to turn · pinch to zoom':'끌어서 돌리기 · 두 손가락으로 확대','Zoom in':'확대','Zoom out':'축소','Goldfish tank. Tap, drag and feed to interact.':'금붕어 수조. 탭하고 끌고 먹이를 주며 놀아 주세요.',
 ': check the Firestore rules':': Firestore 규칙을 확인해 주세요',': is the Firestore database created?':': Firestore 데이터베이스가 만들어졌는지 확인해 주세요'};
-const KO_RX=[
+const KO_RX=[[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
+ [/^(\w+) · (\d+) stamps$/,'$1 · 도장 $2개'],[/^(\d+) stamps$/,'도장 $1개'],[/^a stamp each day you visit \(a day starts at 5 am\) · 10 pebbles each · (\w+)’s gem and starfish are only given this month$/,'들어올 때마다 하루 도장 하나 (하루는 오전 5시 시작) · 도장마다 조약돌 10개 · $1 보석과 불가사리는 이번 달에만 받아요'],
+ [/^(january|february|march|april|may|june|july|august|september|october|november|december) (gem|starfish)$/,'$1 $2'],
 [/^you won · (.*)\+100 xp · \+(\d+) pebbles$/,'이겼어요 · $1+100 xp · 조약돌 +$2'],[/^@(.+) won · \+(\d+) pebbles$/,'@$1 승리 · 조약돌 +$2'],[/^\+(\d+) pebbles$/,'조약돌 +$1'],
 [/^(\d+)s · you (\d+) · @(.+) (\d+)$/,'$1초 · 나 $2 · @$3 $4'],
 [/^(\d+) pebbles · they pile up over time, faster while you’re away$/,'조약돌 $1개 · 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요'],
@@ -1250,6 +1282,21 @@ const STKG={};const STKPATH={};function stkGeo(k){if(STKG[k])return STKG[k];cons
 const SHOP=[
  // glow-in-the-dark stickers: bought once, then stick as many as you like on the back glass; they glow when the lights are off
  {id:'glowstk',name:'glow stickers',price:150,stk:true,make:()=>{const g=new THREE.Group();[[0,0.09,'star',0.07],[-0.06,0.03,'moon',0.06],[0.06,0.02,'sparkle',0.05],[0.01,-0.05,'star',0.05],[-0.07,-0.06,'dot',0.02],[0.07,-0.07,'dot',0.02]].forEach(([x,y,k,sz],i)=>{const m=new THREE.Mesh(stkGeo(k),new THREE.MeshBasicMaterial({color:[0xe9f5c8,0xf6eaa0,0xc9f0c0][i%3],side:THREE.DoubleSide}));m.scale.setScalar(sz);m.position.set(x,y+0.1,0);g.add(m);});return g;}},
+ // grand pieces: big, slow goals for a pile of pebbles
+ {id:'arch',name:'stone arch',price:700,grand:true,sc:1.3,make:()=>{const g=new THREE.Group(),C=[0x8d9296,0x9fa4a7,0x7f8589,0xa9adb0];let k=0;
+   for(const x of [-0.11,0.11])for(let i=0;i<5;i++){const r=0.034+((i*7+(x>0?3:0))%3)*0.004;g.add(part(new THREE.DodecahedronGeometry(1,0),C[k++%4],x+Math.sin(i*2.1)*0.006,0.022+i*0.04,Math.cos(i*1.7)*0.006,r,0.024,r*0.9));}
+   for(let i=0;i<9;i++){const a=Math.PI*i/8,s0=part(new THREE.DodecahedronGeometry(1,0),C[k++%4],Math.cos(a)*0.11,0.2+Math.sin(a)*0.07,0,0.03,0.024,0.03);s0.rotation.z=a;g.add(s0);}return g;}},
+ {id:'ruins',name:'old columns',price:900,grand:true,sc:1.3,make:()=>{const g=new THREE.Group(),c=0xd9d6cf,d=0xc4c0b8;g.add(part(BOX,d,0,0.008,0,0.3,0.016,0.14));
+   const col=(x,z,h,top)=>{const o=new THREE.Group();o.position.set(x,0.016,z);o.add(part(BOX,d,0,0.008,0,0.07,0.016,0.07));const f=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.029,h,14),fmT(c));f.position.y=0.016+h/2;o.add(f);
+     for(let i=0;i<7;i++){const a=i/7*Math.PI*2;o.add(part(BOX,d,Math.cos(a)*0.027,0.016+h/2,Math.sin(a)*0.027,0.004,h*0.98,0.004));}if(top)o.add(part(BOX,d,0,0.016+h+0.008,0,0.07,0.016,0.07));g.add(o);};
+   col(-0.1,-0.02,0.22,true);col(0.02,-0.03,0.13,false);const fall=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.026,0.1,14),fmT(c));fall.rotation.z=Math.PI/2;fall.rotation.y=0.5;fall.position.set(0.1,0.042,0.03);g.add(fall);
+   g.add(part(new THREE.DodecahedronGeometry(1,0),d,0.04,0.026,0.05,0.022,0.014,0.02));return g;}},
+ {id:'wreck',name:'little shipwreck',price:1500,grand:true,sc:1.35,make:()=>{const g=new THREE.Group(),w=0x7a6450,dk=0x5d4b3c;
+   const hull=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.3,18,1,true,Math.PI*0.5,Math.PI),flatMat({color:w,side:THREE.DoubleSide}));hull.rotation.z=Math.PI/2;hull.rotation.y=0.25;hull.position.y=0.05;hull.scale.set(1,1,0.75);g.add(hull);
+   for(let i=0;i<5;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.005,5,18,Math.PI),fmT(dk));r.rotation.set(0,Math.PI/2+0.25,Math.PI);r.position.set(-0.12+i*0.06,0.05,-0.12*Math.sin(0.25)*(i-2)/2);r.scale.set(0.75,1,1);g.add(r);}
+   const deck=part(BOX,dk,0,0.05,0,0.28,0.008,0.1);deck.rotation.y=0.25;g.add(deck);const mast=part(CYL,dk,0.02,0.15,0,0.008,0.2,0.008);mast.rotation.z=-0.35;g.add(mast);
+   const yard=part(CYL,dk,0.05,0.22,0,0.005,0.1,0.005);yard.rotation.x=Math.PI/2;yard.rotation.z=-0.35;g.add(yard);
+   for(let i=0;i<3;i++){const p=part(BOX,w,-0.17+i*0.05,0.008,0.1+i*0.01,0.06,0.006,0.016);p.rotation.y=i*0.7;g.add(p);}return g;}},
  // mid-century modern pieces in the spirit of the era - generic designs, no designer names or copied models; sized for a nearly grown goldfish
  {id:'pedestal',sc:1.5,name:'pedestal table',price:140,mcm:true,make:()=>{const g=new THREE.Group(),pr=[[0,0],[0.085,0],[0.086,0.006],[0.05,0.016],[0.022,0.045],[0.013,0.09],[0.016,0.12],[0.04,0.148],[0,0.148]].map(([r,y])=>new THREE.Vector2(r,y));
    g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,28),fm(0xe4e8ec)));g.add(part(CYL,MCM.white,0,0.155,0,0.12,0.012,0.12));g.add(part(CYL,0xcfd5da,0,0.149,0,0.121,0.002,0.121));return g;}},
@@ -1683,6 +1730,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!ptr.down)ptr
 function tap(){
   if(tool==='stk'){stkTap();return;}
   if(tool==='hand'){
+    if(treHit()){pickTreasure();return;}
     if(ptr.onSnail){snailPoke(ptr.onSnail);return;}
     if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance();else friendPoke(f,dbl);return;}
     if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet)react('trick');else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
@@ -1992,8 +2040,8 @@ const ACH=[
   {id:'streak7',t:'7 days in a row',ty:'streak',g:7,xp:200},{id:'streak30',t:'30 days in a row',ty:'streak',g:30,xp:800}];
 const PASSIVE={eat:1,hello:1,trick:2,catch:2,smudge:2,pebble:1};
 let USER=null,PROG=null,cloudT=0,cloudDirty=false,lastChange=0,pushT=0,SYNC={ok:null,msg:'',t:0};
-const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function newProg(){return {level:1,exp:0,total:0,spent:0,ea:{},sp:{},pg:{},ps:{},pt:0,daily:null,life:{},ach:{},streak:{last:null,n:0}};}
+const dayKey=(d=new Date(Date.now()-5*3600e3))=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function newProg(){return {level:1,exp:0,total:0,spent:0,ea:{},sp:{},pg:{},ps:{},pt:0,daily:null,life:{},ach:{},streak:{last:null,n:0},att:{},td:{}};}
 /* xp earned and spent are kept as one running count per device (merged by taking each device's highest count, then adding them up),
    so no purchase or earning made on one device can be undone or double-counted by a copy from another device. Level and xp are then
    worked out from earned minus spent. */
@@ -2011,7 +2059,7 @@ function normProg(p){p=Object.assign(newProg(),p||{});p.level=clamp(Math.floor(p
   return p;}
 function seeded(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%100000)/100000;};}
 function ensureDaily(){if(!PROG)return;const today=dayKey();if(PROG.daily&&PROG.daily.day===today)return;
-  const y=new Date();y.setDate(y.getDate()-1);PROG.streak.n=PROG.streak.last===dayKey(y)?PROG.streak.n+1:1;PROG.streak.last=today;
+  const y=new Date(Date.now()-5*3600e3);y.setDate(y.getDate()-1);PROG.streak.n=PROG.streak.last===dayKey(y)?PROG.streak.n+1:1;PROG.streak.last=today;
   const r=seeded(today+'|'+(USER||'')),pool=MISSIONS.slice(),ids=[];while(ids.length<3){ids.push(pool.splice(Math.floor(r()*pool.length),1)[0].id);}
   PROG.daily={day:today,ids,prog:{},done:{},bonus:false};checkAch('streak',PROG.streak.n);persist();}
 function toast(t,d=3.2){if(S){S.toast=t;S.toastT=d;}updateCap&&updateCap();}
@@ -2046,6 +2094,7 @@ function mergeProg(a,b){if(!a)return b;if(!b)return a;a=normProg(JSON.parse(JSON
   hi.total=sumO(hi.ea);hi.spent=sumO(hi.sp);levelFrom(hi,hi.total);
   for(const k in lo.pg)hi.pg[k]=Math.max(hi.pg[k]||0,lo.pg[k]||0);for(const k in lo.ps)hi.ps[k]=Math.max(hi.ps[k]||0,lo.ps[k]||0);hi.pt=Math.max(hi.pt||0,lo.pt||0);
   for(const k in lo.ach)if(!hi.ach[k])hi.ach[k]=lo.ach[k];
+  hi.att=hi.att||{};for(const k in lo.att||{})hi.att[k]=(hi.att[k]||0)|lo.att[k];hi.td=hi.td||{};for(const k in lo.td||{})if(!hi.td[k])hi.td[k]=lo.td[k];
   for(const k in lo.life)hi.life[k]=Math.max(hi.life[k]||0,lo.life[k]||0);
   hi.grow=Math.max(hi.grow||0,lo.grow||0);
   if((lo.streak&&lo.streak.n||0)>(hi.streak&&hi.streak.n||0))hi.streak=lo.streak;
@@ -2089,7 +2138,7 @@ function saveAdds(m){const a=(m&&m.save)||{},t=a.tank||{},h=homeSave(),ht=h.tank
   for(const k in t.owned||{})if(!(ht.owned||{})[k])return true;for(const it of t.items||[])if(!(ht.items||[]).some(i=>i.id===it.id))return true;
   if(a.idh&&!h.idh)return true;for(const k in a.pals||{})if(!(h.pals||{})[k])return true;for(const k in a.preqIn||{})if(!(h.preqIn||{})[k])return true;
   const fk=new Set(friendKeys(h.friends));return friendKeys(a.friends).some(k=>k&&!fk.has(k));}
-function takeMerged(c){if(!c)return false;if(VISIT){VISIT.cloud=c;return false;}const m=mergeRec(curRec(),c),more=saveAdds(m)||(m.prog&&PROG&&(m.prog.total||0)>(PROG.total||0))||(m.prog&&PROG&&(m.prog.spent||0)>(PROG.spent||0))||(c.updated||0)>lastChange+500||(m.prog&&PROG&&(m.prog.grow||0)>(PROG.grow||0))||(m.prog&&PROG&&(sumO(m.prog.pg)>sumO(PROG.pg)||sumO(m.prog.ps)>sumO(PROG.ps)));
+function takeMerged(c){if(!c)return false;if(VISIT){VISIT.cloud=c;return false;}const m=mergeRec(curRec(),c),more=saveAdds(m)||(m.prog&&PROG&&(m.prog.total||0)>(PROG.total||0))||(m.prog&&PROG&&(m.prog.spent||0)>(PROG.spent||0))||(c.updated||0)>lastChange+500||(m.prog&&PROG&&(m.prog.grow||0)>(PROG.grow||0))||(m.prog&&PROG&&(sumO(m.prog.pg)>sumO(PROG.pg)||sumO(m.prog.ps)>sumO(PROG.ps)||Object.keys(m.prog.td||{}).length>Object.keys(PROG.td||{}).length||sumO(m.prog.att||{})!==sumO(PROG.att||{})));
   if(more){lastChange=m.updated;adopt(m);persistLocal();}return more;}
 let cloudReady=false;
 const BKEY=n=>'goldfish-best-'+n;
@@ -2185,7 +2234,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261130024310';
+const BUILD='20261201073123';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2199,7 +2248,7 @@ const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 // saving pebbles only touches progress (merged per device), never the save's time of last change: otherwise every open tab or
 // waking phone would claim the newest save and an older copy could replace snails, stickers and the rest from another device
 function pebSave(){persistLocal();cloudDirty=true;clearTimeout(pushT);pushT=setTimeout(()=>cloudPut(),4000);}
-function pebTick(){if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
+function pebTick(){dailyTick();if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
   let g;if(el>180){g=Math.min(PEB_CAP,Math.floor(el/PEB_OFF));PROG.pt=now;if(g>0)toast('while you were away, pebbles piled up \u00b7 +'+g,3.6);}
   else{g=Math.floor(el/PEB_ON);PROG.pt+=g*PEB_ON*1000;}
   if(g>0){PROG.pg[DEV]=(PROG.pg[DEV]||0)+g;pebSave();updateStats();if(!$('#shop').hidden)renderShop();}}
@@ -2341,7 +2390,7 @@ const CRYSTALS=[
  {id:'aquamarine',name:'aquamarine',price:320,glow:[0.5,0.85,1],make:()=>{const g=new THREE.Group();
    xtal(g,0.034,0.26,0.06,0x8fcfe2,0xe3f6fb,0,0,0,0,0.07);return g;}},
  {id:'fluorite',name:'fluorite',price:380,glow:[0.45,1,0.66],make:()=>{const g=new THREE.Group();xtal(g,0.05,0.14,0.07,0x6fcb9c,0xd8f5e6,0,0,0,0,0.03,4);return g;}}];
-const ALLDECO=()=>SHOP.concat(RINGS,CRYSTALS);
+const ALLDECO=()=>SHOP.concat(RINGS,CRYSTALS,TREASURES,SETREW,monthDefs());
 /* ---- snails: giant African land snails in five colourings. Two per fish (your fish plus each fish you've been sent).
    They glide on a rippling foot, wave their eye stalks, pull the stalks in when a fish swims close or you touch them,
    stop to look around, tuck into the shell to rest (more by day, they're livelier at night), go for food on the sand, and leave a fading slime trail. ---- */
@@ -2597,25 +2646,141 @@ sn.u=nu;sn.v=nv;
     // slime trail: faint shiny marks left behind, fading over half a minute
     if(sn.mv>0.3&&!sn.free&&g.position.distanceTo(sn.tp)>0.022){sn.tp.copy(g.position);const q=sn.trail[sn.ti++%sn.trail.length];q.t=0;q.m.visible=true;q.m.position.copy(g.position).addScaledVector(fw,-0.15).addScaledVector(n,0.003);layFlat(q.m,fw,n);}
     for(const q of sn.trail)if(q.m.visible){q.t+=dt;if(q.t>30)q.m.visible=false;else q.m.material.opacity=0.28*(1-q.t/30);}}}
-function makeThumbs(){if(THUMBS)return THUMBS;THUMBS=thumbsOf(ALLDECO());return THUMBS;}
+function makeThumbs(){const L=ALLDECO();if(THUMBS){const miss=L.filter(d=>!THUMBS[d.id]);if(miss.length)Object.assign(THUMBS,thumbsOf(miss));return THUMBS;}THUMBS=thumbsOf(L);return THUMBS;}
 function thumbsOf(list){const out={};const tr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});tr.setPixelRatio(1);tr.setSize(240,240,false);tr.setClearColor(0xffffff,0);tr.clippingPlanes=[new THREE.Plane(new V3(0,1,0),0)];
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.01,20);
   for(const d of list){const g=d.make();g.rotation.y=d.ry!==undefined?d.ry:-0.5;sc.add(g);const box=new THREE.Box3().setFromObject(g),c=box.getCenter(new V3()),sz=box.getSize(new V3()),r=Math.max(sz.x,sz.y,sz.z);
-    {const f=d.fit||1;cam.position.set(c.x+r*0.55*f,c.y+r*0.55*f,c.z+r*2.5*f);}cam.lookAt(c);tr.render(sc,cam);out[d.id]=tr.domElement.toDataURL('image/png');sc.remove(g);}
+    {const f=d.fit||1;if(d.flat)cam.position.set(c.x+r*0.4*f,c.y+r*1.7*f,c.z+r*1.9*f);else cam.position.set(c.x+r*0.55*f,c.y+r*0.55*f,c.z+r*2.5*f);}cam.lookAt(c);tr.render(sc,cam);out[d.id]=tr.domElement.toDataURL('image/png');sc.remove(g);}
   tr.dispose();if(tr.forceContextLoss)tr.forceContextLoss();return out;}
+/* ---- daily: a stamp card for each month and a treasure to find in the tank each day (a day starts at 5 am) ----
+   stamps: 10 pebbles each; 7 stamps in a month bring that month's gem, 14 a pouch of 50 pebbles, 21 that month's starfish, 28 a chest of 100.
+   treasures: one small thing lies on the sand each day, waiting to be tapped; three sets of six (shells, sea glass, little lost things), and
+   finishing a set brings a piece you can't buy. Everything here is worked out again from two small records kept with your progress
+   (stamps as one number per month, treasures as day -> what was found), so syncing between devices can't double or lose anything. */
+const MONTHC=[0xa8434f,0x8e6cc9,0x7fc3d3,0xdfe7ec,0x3e9a6a,0xd5cbe4,0xc8394f,0x9cbf4c,0x3d62b3,0xeeb6c6,0xdc9f45,0x5fb3c4];
+const MONTHN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ym=d=>d.slice(0,7),bitc=n=>{let c=0;while(n){c+=n&1;n>>>=1;}return c;};
+const fmT=c=>flatMat({color:c});
+function shellSpiral(c,lite){const pr=[];for(let i=0;i<=14;i++){const t=i/14;pr.push(new THREE.Vector2(Math.sin(t*Math.PI)*0.045*(1-t*0.55)+0.002,t*0.09));}
+  const g=new THREE.Group(),m=new THREE.Mesh(new THREE.LatheGeometry(pr,18),fmT(c));g.add(m);for(let i=0;i<4;i++)g.add(part(new THREE.TorusGeometry(1,0.12,6,18),lite,0,0.016+i*0.017,0,0.04*(1-i*0.17),0.04*(1-i*0.17),0.04*(1-i*0.17)).rotateX(Math.PI/2));return g;}
+function scallop(c,lite){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,0);for(let i=0;i<=24;i++){const a=Math.PI*(0.12+0.76*i/24),r=0.07*(1+0.06*Math.cos(i*Math.PI));sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);}sh.lineTo(0,0);
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.01,bevelEnabled:true,bevelSize:0.004,bevelThickness:0.004,bevelSegments:2}),fmT(c));m.rotation.x=-Math.PI/2+0.25;g.add(m);
+  for(let i=0;i<7;i++){const a=Math.PI*(0.18+0.64*i/6);const r=part(BOX,lite,Math.cos(a)*0.035,0.016+Math.sin(a)*0.008,-Math.sin(a)*0.034,0.004,0.004,0.06);r.rotation.y=-a+Math.PI/2;r.rotation.x=0.25;g.add(r);}
+  g.add(part(BOX,c,0,0.006,0.004,0.03,0.008,0.014));return g;}
+function glassBit(c,s){const g=new THREE.Group(),geo=new THREE.DodecahedronGeometry(0.04,0);const m=new THREE.Mesh(geo,flatMat({color:c,transparent:true,opacity:0.78}));m.scale.set(1,0.42,0.8*s);m.position.y=0.017;m.rotation.y=s*2;g.add(m);
+  g.add(part(SPH,0xffffff,0.012,0.03,0.006,0.008,0.003,0.006));return g;}
+const TREASURES=[
+ {flat:1,set:'shell',id:'tr_scallop',name:'scallop',make:()=>scallop(0xf0c6b4,0xe0a890)},
+ {flat:1,set:'shell',id:'tr_spiral',name:'spiral shell',make:()=>{const g=shellSpiral(0xf3e2c4,0xd9b78a);g.rotation.z=1.2;g.position.y=0.03;const o=new THREE.Group();o.add(g);return o;}},
+ {flat:1,set:'shell',id:'tr_cowrie',name:'cowrie',make:()=>{const g=new THREE.Group();g.add(part(SPH,0xd9a86a,0,0.022,0,0.05,0.026,0.033));g.add(part(SPH,0xf5ead8,0,0.012,0,0.046,0.014,0.03));for(let i=0;i<6;i++)g.add(part(SPH,0xf8efe2,-0.03+i*0.012,0.04,0.012*Math.sin(i),0.006,0.004,0.006));return g;}},
+ {flat:1,set:'shell',id:'tr_cone',name:'cone shell',make:()=>{const g=new THREE.Group(),m=part(CONE,0xe9c98f,0,0.022,0,0.026,0.09,0.026);m.rotation.z=Math.PI/2;g.add(m);for(let i=0;i<4;i++){const b=part(CYL,0x9b6a3c,-0.03+i*0.02,0.022,0,0.026*(0.25+i*0.22),0.004,0.026*(0.25+i*0.22));b.rotation.z=Math.PI/2;g.add(b);}return g;}},
+ {flat:1,set:'shell',id:'tr_clam',name:'little clam',make:()=>{const g=new THREE.Group();const a=scallop(0xcfd8e2,0xa9b6c4);g.add(a);const b=scallop(0xdfe6ec,0xb9c4cf);b.rotation.x=-0.7;b.position.set(0,0.01,-0.012);g.add(b);return g;}},
+ {flat:1,set:'shell',id:'tr_dollar',name:'sand dollar',make:()=>{const g=new THREE.Group();g.add(part(CYL,0xeee4d0,0,0.006,0,0.06,0.012,0.06));for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const p=part(SPH,0xcdbd9e,Math.cos(a)*0.026,0.013,Math.sin(a)*0.026,0.016,0.002,0.006);p.rotation.y=-a;g.add(p);}return g;}},
+ {flat:1,set:'glass',id:'tr_gl_green',name:'green sea glass',make:()=>glassBit(0x7fbf8f,1)},
+ {flat:1,set:'glass',id:'tr_gl_brown',name:'amber sea glass',make:()=>glassBit(0xc08a4a,0.9)},
+ {flat:1,set:'glass',id:'tr_gl_white',name:'frosted sea glass',make:()=>glassBit(0xeef3f2,1.1)},
+ {flat:1,set:'glass',id:'tr_gl_aqua',name:'aqua sea glass',make:()=>glassBit(0x8fd6d0,0.85)},
+ {flat:1,set:'glass',id:'tr_gl_cobalt',name:'cobalt sea glass',make:()=>glassBit(0x4a6fc8,1)},
+ {flat:1,set:'glass',id:'tr_gl_lav',name:'lavender sea glass',make:()=>glassBit(0xbca8e0,0.95)},
+ {flat:1,set:'lost',id:'tr_marble',name:'marble',make:()=>{const g=new THREE.Group();g.add(new THREE.Mesh(SPH,flatMat({color:0xdfeef5,transparent:true,opacity:0.85})).translateY(0.028));g.children[0].scale.setScalar(0.028);const sw=part(SPH,0xe0566a,0,0.028,0,0.006,0.024,0.018);sw.rotation.z=0.6;g.add(sw);return g;}},
+ {flat:1,set:'lost',id:'tr_button',name:'button',make:()=>{const g=new THREE.Group();g.add(part(CYL,0xd88aa0,0,0.006,0,0.045,0.012,0.045));g.add(part(new THREE.TorusGeometry(1,0.1,6,24),0xc77890,0,0.013,0,0.04,0.04,0.04).rotateX(Math.PI/2));for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])g.add(part(CYL,0x9a5068,x*0.01,0.0125,z*0.01,0.0045,0.002,0.0045));return g;}},
+ {flat:1,set:'lost',id:'tr_key',name:'old key',make:()=>{const g=new THREE.Group(),c=0xc9a85a;g.add(part(new THREE.TorusGeometry(1,0.28,8,20),c,-0.04,0.006,0,0.02,0.02,0.02).rotateX(Math.PI/2));g.add(part(BOX,c,0.012,0.006,0,0.07,0.008,0.009));g.add(part(BOX,c,0.04,0.006,0.012,0.008,0.008,0.016));g.add(part(BOX,c,0.026,0.006,0.01,0.007,0.008,0.012));return g;}},
+ {flat:1,set:'lost',id:'tr_coin',name:'old coin',make:()=>{const g=new THREE.Group();const m=part(CYL,0xd9b45a,0,0.012,0,0.04,0.008,0.04);m.rotation.x=0.35;g.add(m);const r=part(new THREE.TorusGeometry(1,0.08,6,24),0xb8933e,0,0.017,0.0015,0.032,0.032,0.032);r.rotation.x=Math.PI/2+0.35;g.add(r);return g;}},
+ {flat:1,set:'lost',id:'tr_bottle',name:'tiny bottle',make:()=>{const g=new THREE.Group(),pr=[[0,0],[0.022,0],[0.024,0.004],[0.024,0.04],[0.012,0.055],[0.009,0.07],[0,0.07]].map(([r,y])=>new THREE.Vector2(r,y));
+   const b=new THREE.Mesh(new THREE.LatheGeometry(pr,16),flatMat({color:0xa8d8c0,transparent:true,opacity:0.7}));const k=part(CYL,0xb08a60,0,0.074,0,0.009,0.012,0.009);const p=part(BOX,0xf3ead8,0,0.022,0,0.012,0.026,0.012);
+   const o=new THREE.Group();o.add(b,k,p);o.rotation.z=Math.PI/2-0.1;o.position.set(0.035,0.024,0);g.add(o);return g;}},
+ {flat:1,set:'lost',id:'tr_anchor',name:'tiny anchor',make:()=>{const g=new THREE.Group(),c=0x7d8790,o=new THREE.Group();o.add(part(BOX,c,0,0.04,0,0.008,0.075,0.008));o.add(part(new THREE.TorusGeometry(1,0.3,6,16),c,0,0.082,0,0.01,0.01,0.01));o.add(part(BOX,c,0,0.065,0,0.034,0.006,0.008));
+   const arc=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.005,6,16,Math.PI),fmT(c));arc.rotation.z=Math.PI;arc.position.y=0.03;o.add(arc);o.rotation.x=-Math.PI/2+0.15;o.position.y=0.008;g.add(o);return g;}}];
+const TSETS=[{id:'shell',name:'shells',reward:'set_clam'},{id:'glass',name:'sea glass',reward:'set_lantern'},{id:'lost',name:'little lost things',reward:'set_chest'}];
+// finishing a set: pieces that can't be bought
+const SETREW=[
+ {id:'set_clam',name:'giant clam',sc:1.4,make:()=>{const g=new THREE.Group();const lo=scallop(0xd6dfe8,0xaab8c6);lo.scale.setScalar(1.6);g.add(lo);const up=scallop(0xe4eaf0,0xb6c3cf);up.scale.setScalar(1.6);up.rotation.x=-0.9;up.position.set(0,0.014,-0.03);g.add(up);
+   g.add(part(SPH,0xf4f1ee,0,0.028,0.03,0.022,0.022,0.022));g.add(part(SPH,0xffffff,-0.006,0.036,0.04,0.006,0.006,0.006));return g;}},
+ {id:'set_lantern',name:'sea glass lantern',sc:1.3,glow:[0.9,0.95,0.8],make:()=>{const g=new THREE.Group(),f=0x6f7a82;g.add(part(BOX,f,0,0.006,0,0.07,0.012,0.07));g.add(part(CONE,f,0,0.13,0,0.05,0.03,0.05));g.add(part(new THREE.TorusGeometry(1,0.25,6,14),f,0,0.155,0,0.012,0.012,0.012));
+   const C=[0x7fbf8f,0xc08a4a,0x8fd6d0,0x4a6fc8,0xbca8e0,0xeef3f2];for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,p=new THREE.Mesh(new THREE.PlaneGeometry(0.046,0.09),flatMat({color:C[i],transparent:true,opacity:0.75,side:THREE.DoubleSide}));p.position.set(Math.sin(a)*0.024,0.06,Math.cos(a)*0.024);p.rotation.y=a;g.add(p);}
+   for(let i=0;i<4;i++){const a=i/4*Math.PI*2;g.add(part(BOX,f,Math.sin(a)*0.034,0.06,Math.cos(a)*0.034,0.004,0.1,0.004));}g.add(part(SPH,0xfff4cc,0,0.06,0,0.012,0.016,0.012));return g;}},
+ {id:'set_chest',name:'treasure chest',sc:1.4,make:()=>{const g=new THREE.Group(),w=0x8a6a4a,m=0xc9a85a;g.add(part(BOX,w,0,0.03,0,0.12,0.06,0.075));const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.0375,0.0375,0.12,16,1,false,0,Math.PI),fmT(w));lid.rotation.z=Math.PI/2;lid.rotation.x=-0.5;lid.position.set(0,0.06,-0.02);g.add(lid);
+   for(const x of [-0.045,0.045])g.add(part(BOX,m,x,0.031,0,0.01,0.062,0.077));g.add(part(BOX,m,0,0.05,0.039,0.016,0.018,0.004));
+   for(let i=0;i<9;i++)g.add(part(CYL,0xe8c35a,-0.04+i*0.01,0.064+Math.sin(i*1.7)*0.006,-0.005+Math.cos(i*2.3)*0.012,0.008,0.003,0.008));g.add(part(SPH,0xd8eef6,0.02,0.07,0.004,0.008,0.008,0.008));return g;}}];
+function monthDefs(){const out=[],own=Object.assign({},save&&save.tank&&save.tank.owned||{}),k=ym(dayKey());own['mgem-'+k]=own['mstar-'+k]=1;// this month's two always exist, so the stamp card can show them
+  for(const id in own){const m=id.match(/^m(gem|star)-(\d{4})-(\d{2})$/);if(!m)continue;const mo=+m[3]-1,c=MONTHC[mo],nm=MONTHN[mo].toLowerCase();
+    out.push(m[1]==='gem'?{id,name:nm+' gem',month:1,glow:[1,1,1],make:()=>{const g=new THREE.Group();xtal(g,0.04,0.15,0.065,c,0xffffff,0,0,0,0,-0.05);xtal(g,0.026,0.09,0.045,c,0xffffff,0.045,0,0.01,0,0.45);return g;}}
+      :{id,name:nm+' starfish',month:1,flat:1,make:()=>{const g=new THREE.Group(),sh=new THREE.Shape();for(let i=0;i<=10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?0.025:0.07;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+        const m2=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.008,bevelEnabled:true,bevelSize:0.008,bevelThickness:0.008,bevelSegments:3}),fmT(c));m2.rotation.x=-Math.PI/2;m2.position.y=0.008;g.add(m2);
+        for(let i=0;i<5;i++){const a=Math.PI/2+i*Math.PI*2/5;for(let k=1;k<4;k++)g.add(part(SPH,0xffffff,Math.cos(a)*0.015*k,0.026,-Math.sin(a)*0.015*k,0.004,0.003,0.004));}return g;}});}
+  return out;}
+const TREDEF=id=>TREASURES.find(t=>t.id===id);
+// the treasure for a day: picked by the day and your name, leaning toward ones you haven't found yet so a set doesn't drag on forever
+function treasureFor(day){const found=new Set(Object.values(PROG.td||{})),r=seeded('tr|'+day+'|'+(USER||'')),miss=TREASURES.filter(t=>!found.has(t.id));
+  const pool=miss.length&&r()<0.6?miss:TREASURES;return pool[Math.floor(r()*pool.length)].id;}
+function dailyCounts(){const c={};for(const d in PROG.td||{}){const id=PROG.td[d];c[id]=(c[id]||0)+1;}return c;}
+// work everything out again from the two records: pebbles (as fixed counts, so taking the bigger of two copies is always right) and what you own
+function econSync(){if(!PROG||!save||!save.tank)return false;let ch=false;const own=save.tank.owned,give=id=>{if(!own[id]){own[id]=1;ch=true;}};
+  for(const k in PROG.att||{}){const n=bitc(PROG.att[k]),p=n*10+(n>=14?50:0)+(n>=28?100:0);if((PROG.pg['att'+k]||0)<p){PROG.pg['att'+k]=p;ch=true;}if(n>=7)give('mgem-'+k);if(n>=21)give('mstar-'+k);}
+  const c=dailyCounts();let dup=0;for(const id in c){give(id);dup+=(c[id]-1)*15;}if((PROG.pg.dup||0)<dup){PROG.pg.dup=dup;ch=true;}
+  for(const s of TSETS)if(TREASURES.filter(t=>t.set===s.id).every(t=>c[t.id]))give(s.reward);
+  if(ch)return ch;}
+let TRE=null;
+// a new day: stamp the card, and leave the day's treasure on the sand
+function dailyTick(){if(!PROG||!USER||VISIT||!cloudReady||!save||!save.tank)return;const day=dayKey(),k=ym(day),bit=1<<(+day.slice(8)-1);
+  PROG.att=PROG.att||{};PROG.td=PROG.td||{};
+  if(!((PROG.att[k]||0)&bit)){PROG.att[k]=(PROG.att[k]||0)|bit;const n=bitc(PROG.att[k]);econSync();persist();updateStats();
+    const ms={7:'7 stamps · this month’s gem is yours',14:'14 stamps · a pouch of 50 pebbles',21:'21 stamps · this month’s starfish is yours',28:'28 stamps · a chest of 100 pebbles'}[n];
+    toast(ms||('stamp '+n+' this month · +10 pebbles'),4);if(ms)setTimeout(()=>openDaily('cal'),900);}
+  if(!PROG.td[day]&&!TRE&&ENV)spawnTreasure(day);}
+function spawnTreasure(day){const id=treasureFor(day),def=TREDEF(id);if(!def)return;const g=def.make();g.scale.setScalar(1.8*1.15);const r=seeded('pos|'+day+'|'+(USER||''));
+  g.position.set((r()*2-1)*B.x*0.7,B.floor+0.004,0.15+r()*0.4);g.rotation.y=r()*6.28;ENV.add(g);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sparkTex(),color:0xffe27a,transparent:true,depthWrite:false,opacity:0.9,fog:false}));sp.scale.setScalar(0.16);sp.position.set(g.position.x,g.position.y+0.12,g.position.z);ENV.add(sp);
+  TRE={g,sp,id,day,t:0};}
+function sparkTex(){if(sparkTex.t)return sparkTex.t;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.25,'rgba(255,255,240,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=gr;x.fillRect(0,0,64,64);x.fillStyle='#fff';x.beginPath();x.moveTo(32,4);x.lineTo(35,29);x.lineTo(60,32);x.lineTo(35,35);x.lineTo(32,60);x.lineTo(29,35);x.lineTo(4,32);x.lineTo(29,29);x.closePath();x.fill();return sparkTex.t=new THREE.CanvasTexture(c);}
+function treTick(dt){if(!TRE)return;TRE.t+=dt;const s=0.5+0.5*Math.sin(TRE.t*3.1);TRE.sp.material.opacity=0.35+0.6*s;TRE.sp.scale.setScalar(0.14+0.12*s);TRE.sp.material.rotation=TRE.t*0.6;
+  if(TRE.pick){TRE.pick+=dt;TRE.g.position.y+=dt*0.6;TRE.g.rotation.y+=dt*6;const k=Math.max(0,1-TRE.pick*1.4);TRE.g.scale.setScalar(1.8*1.15*(1+TRE.pick*0.6)*k+0.0001);TRE.sp.material.opacity*=k;if(k<=0){ENV.remove(TRE.g,TRE.sp);TRE=null;}}}
+function treHit(){if(!TRE||TRE.pick)return false;const hs=ray.intersectObjects([TRE.g],true);if(hs.length)return true;const c=TRE.g.position.clone();ENV.localToWorld(c);c.project(camera);
+  const r=cv.getBoundingClientRect();return Math.hypot((c.x-ndc.x)*r.width/2,(c.y-ndc.y)*r.height/2)<30;}
+function pickTreasure(){const T0=TRE;if(!T0)return;T0.pick=0.001;PROG.td[T0.day]=T0.id;const before=dailyCounts()[T0.id]||0;econSync();persist();updateStats();
+  const d=TREDEF(T0.id),set=TSETS.find(s=>s.id===d.set),c=dailyCounts(),have=TREASURES.filter(t=>t.set===d.set&&c[t.id]).length;
+  bubble(T0.g.position.clone().add(new V3(0,0.1,0)));
+  if(before>1)toast('found another '+d.name+' · +15 pebbles',3.5);
+  else if(have===6)toast('the '+set.name+' set is complete! · '+SETREW.find(x=>x.id===set.reward).name+' is yours',5);
+  else toast('found a '+d.name+' · '+set.name+' '+have+'/6',3.5);
+  if(have===6&&before<=1)setTimeout(()=>openDaily('tre'),1200);}
+/* the daily sheet: this month's stamp card, and the treasure book */
+let DTAB='cal';
+function openDaily(tab){if(tab)DTAB=tab;['more','tank'].forEach(k=>$('#'+k).hidden=true);$('#daily').hidden=false;renderDaily();}
+function renderDaily(){document.querySelectorAll('#dTabs [data-dt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.dt===DTAB));const el=$('#dailyBody'),th=makeThumbs();
+  if(!PROG){el.innerHTML='<p class="small">sign in to collect stamps and treasures</p>';return;}
+  const day=dayKey(),k=ym(day),bits=(PROG.att||{})[k]||0,n=bitc(bits),y=+k.slice(0,4),mo=+k.slice(5)-1,first=new Date(y,mo,1).getDay(),len=new Date(y,mo+1,0).getDate(),own=save.tank.owned,place=id=>save.tank.items.some(i=>i.id===id);
+  const btn=id=>own[id]?(place(id)?'<button data-doff="'+id+'">put away</button>':'<button data-don="'+id+'">place in tank</button>'):'';
+  if(DTAB==='cal'){let h='<p class="dmonth">'+MONTHN[mo]+' · <b>'+n+'</b> stamps</p><div class="dcal">'+['S','M','T','W','T','F','S'].map(d=>'<i>'+d+'</i>').join('')+'<span></span>'.repeat(first);
+    for(let d=1;d<=len;d++){const on=bits&(1<<(d-1)),td=d===+day.slice(8);h+='<span class="'+(on?'on':'')+(td?' today':'')+'">'+(on?'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><ellipse cx="13.2" cy="12" rx="4.6" ry="3.4" fill="var(--bg,#fff)"/><path d="M8.9 12L5.2 8.9v6.2z" fill="var(--bg,#fff)"/><circle cx="15.4" cy="11.2" r="0.85" fill="currentColor"/></svg>':d)+'</span>';}
+    h+='</div><div class="dmiles">';
+    for(const [g,lab,id] of [[7,'gem','mgem-'+k],[14,'+50',''],[21,'starfish','mstar-'+k],[28,'+100','']]){const got=n>=g;
+      h+='<div class="dm'+(got?' got':'')+'">'+(id&&th[id]?'<img src="'+th[id]+'" alt="">':'<b class="dpeb">'+lab+'</b>')+'<small>'+g+' stamps</small>'+(id?btn(id):'')+'</div>';}
+    el.innerHTML=h+'</div><p class="small">a stamp each day you visit (a day starts at 5 am) · 10 pebbles each · '+MONTHN[mo]+'’s gem and starfish are only given this month</p>';}
+  else{const c=dailyCounts();let h='';
+    for(const s of TSETS){const L=TREASURES.filter(t=>t.set===s.id),have=L.filter(t=>c[t.id]).length,rw=SETREW.find(x=>x.id===s.reward);
+      h+='<p class="dset">'+s.name+' <small>'+have+'/6</small></p><div class="dtre">'+L.map(t=>'<button type="button" class="dt'+(c[t.id]?' got':'')+'" '+(c[t.id]?'data-dtog="'+t.id+'"':'disabled')+' aria-label="'+t.name+'"><img src="'+th[t.id]+'" alt="">'+(c[t.id]>1?'<small>×'+c[t.id]+'</small>':'')+(place(t.id)?'<em></em>':'')+'</button>').join('')
+        +'<button type="button" class="dt rw'+(own[rw.id]?' got':'')+'" '+(own[rw.id]?'data-dtog="'+rw.id+'"':'disabled')+' aria-label="'+rw.name+'"><img src="'+th[rw.id]+'" alt="">'+(place(rw.id)?'<em></em>':'')+'</button></div>';}
+    el.innerHTML=h+'<p class="small">one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles</p>';}}
+function decoToggle(id){const t=save.tank;if(!t.owned[id])return;if(t.items.some(i=>i.id===id)){t.items=t.items.filter(i=>i.id!==id);t.gone=Object.assign({},t.gone,{[id]:Date.now()});rebuildTank();persist();}else placeItem(id);renderDaily();}
+
 let SHOPPG=0;
 function renderShop(){const t=save.tank,th=makeThumbs();document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.pg===SHOPPG));
   $('#wallet').textContent=PROG?wallet()+' pebbles \u00b7 they pile up over time, faster while you\u2019re away':'sign in to collect decorations';
-  $('#shopList').innerHTML=(SHOPPG===2?[]:SHOPPG===3?SHOP.filter(d=>d.mcm):SHOPPG===4?SHOP.filter(d=>d.stk):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.mcm&&!d.stk)).map(d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
+  $('#shopList').innerHTML=(SHOPPG===2?[]:SHOPPG===3?SHOP.filter(d=>d.mcm):SHOPPG===4?SHOP.filter(d=>d.stk):SHOPPG===5?SHOP.filter(d=>d.grand):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.mcm&&!d.stk&&!d.grand)).map(d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
     const after=can?(()=>{let L=PROG.level,e=PROG.exp-d.price;while(e<0&&L>1){L--;e+=need(L);}return L;})():0;
     const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+' pebbles</button>':'<em>'+d.price+' pebbles</em>'+(PROG?'<small class="need">'+(d.price-wallet())+' more</small>':'')):d.stk?'<button data-stk="1">stick some on</button>':on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
     return '<div class="item'+(!own&&!can?' locked':'')+'" data-id="'+d.id+'"><img src="'+th[d.id]+'" alt="'+d.name+'"><b>'+d.name+'</b>'+act+'</div>';}).join('')
     +(SHOPPG!==2?'':'<p class="small shophead">won in duels · a new ring each win</p>'+RINGS.map((r,i)=>{const own=t.owned[r.id],on=t.items.some(x=>x.id===r.id),k=RINGS.filter(x=>t.owned[x.id]).length;
       return '<div class="item'+(own?'':' locked')+'" data-id="'+r.id+'"><img src="'+th[r.id]+'" alt="'+r.name+'"><b>'+r.name+'</b>'+(!own?'<small class="need">'+(i===k?'win your next duel':'win '+(i-k+1)+' more duels')+'</small>':on?'<button data-off="'+r.id+'">put away</button>':'<button data-on="'+r.id+'">place in tank</button>')+'</div>';}).join(''));}
 document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.onclick=()=>{SHOPPG=+b.dataset.pg;renderShop();});
-{let sx=null;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const ord=[0,3,4,1,2],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,4)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
+{let sx=null;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){const ord=[0,3,4,1,2,5],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,5)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
 function openShop(){if(VISIT)return;renderShop();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#shop').hidden=false;}
 $('#bagBtn').onclick=openShop;
+$('#mDaily').onclick=()=>openDaily();$('#dailyClose').onclick=()=>{$('#daily').hidden=true;};
+document.querySelectorAll('#dTabs [data-dt]').forEach(b=>b.onclick=()=>{DTAB=b.dataset.dt;renderDaily();});
+$('#dailyBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.dtog)decoToggle(d.dtog);else if(d.don)decoToggle(d.don);else if(d.doff)decoToggle(d.doff);});
 $('#editBtn').onclick=()=>openTank();
 /* tapping anywhere outside a menu's box closes the menu */
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target!==sh)return;
@@ -3893,7 +4058,7 @@ function frame(){requestAnimationFrame(frame);
     const look=['#colors','#patterns','#skins'].some(k=>!$(k).hidden);document.body.classList.toggle('lookdock',look);}updateStats();updateCap();if(PROG){ensureDaily();const n=pet().s,ok=n.food>60&&n.clean>60&&n.energy>60&&n.fun>60;if(ok&&!S.happyNow)track('needs');S.happyNow=ok;}}
   if(S.toastT>0)S.toastT-=dt;
   if((saveT+=dt)>5){saveT=0;persistLocal();}
-  stkTick(dt);if(STK)for(const g of STK.children)if(g.userData.pop!==undefined&&g.userData.pop<1){g.userData.pop=Math.min(1,g.userData.pop+dt/0.25);const u=g.userData.pop;g.scale.setScalar(Math.max(0.01,1+0.25*Math.sin(u*Math.PI)-0.0*u));}
+  stkTick(dt);treTick(dt);if(STK)for(const g of STK.children)if(g.userData.pop!==undefined&&g.userData.pop<1){g.userData.pop=Math.min(1,g.userData.pop+dt/0.25);const u=g.userData.pop;g.scale.setScalar(Math.max(0.01,1+0.25*Math.sin(u*Math.PI)-0.0*u));}
   renderer.render(scene,camera);perfWatch();}
 // if the device can't keep up (frames over ~28 ms for a couple of seconds), render at a lower resolution; never below 60% of normal
 function perfWatch(){const now=performance.now(),P=perfWatch;if(frame.cap){P.t=0;return;}if(P.t){const d=now-P.t;if(d<250){P.sum=(P.sum||0)+d;P.n=(P.n||0)+1;}}P.t=now;
