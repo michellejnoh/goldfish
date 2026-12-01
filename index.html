@@ -286,7 +286,7 @@ body.lookdock #viewArrows{display:flex}
 #daily .dt.rw{box-shadow:-3px 0 0 -1.5px rgba(127,127,127,.35)}
 #daily .dt small{position:absolute;right:0;bottom:0;font-size:10px}
 #daily .dt em{position:absolute;left:2px;top:2px;width:6px;height:6px;border-radius:50%;background:currentColor}
-</style>
+#lvBadge .lvgo{opacity:.45;margin-left:2px;flex:none}</style>
 </head>
 <body>
 
@@ -410,7 +410,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="who">
     <input id="name" maxlength="14" aria-label="Fish name" spellcheck="false" autocomplete="off" readonly>
     <div class="stats" id="stats"></div>
-    <button type="button" id="lvBadge" aria-label="Level and missions"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="2.2"/><circle id="lvRing" cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="56.5" stroke-dashoffset="56.5" transform="rotate(-90 12 12)"/></svg><span id="lvl">lv 1</span></button><span id="pebHud" aria-label="pebbles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 14.2c0-3.6 3.4-6.2 7.6-6.2 3.9 0 6.4 2.3 6.4 5.4 0 3.2-3.1 5.1-7.2 5.1C7.6 18.5 5 16.9 5 14.2z" fill="currentColor"/></svg><b id="pebN">0</b></span>
+    <button type="button" id="lvBadge" aria-label="Level and missions"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="2.2"/><circle id="lvRing" cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="56.5" stroke-dashoffset="56.5" transform="rotate(-90 12 12)"/></svg><span id="lvl">lv 1</span><svg class="lvgo" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button><span id="pebHud" aria-label="pebbles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 14.2c0-3.6 3.4-6.2 7.6-6.2 3.9 0 6.4 2.3 6.4 5.4 0 3.2-3.1 5.1-7.2 5.1C7.6 18.5 5 16.9 5 14.2z" fill="currentColor"/></svg><b id="pebN">0</b></span>
   </div>
   <div class="side"><button class="mini" id="who">keeper</button><button class="icon" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><i id="bellDot" hidden></i></button><button class="icon" id="dailyBtn" aria-label="Stamps and treasures"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9.5 14.5l1.8 1.8 3.4-3.6"/></svg></button><button class="icon" id="bagBtn" aria-label="Shop"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5h14l-1.2 11.5H6.2z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg></button><button class="icon hide" id="misBtn" aria-label="Missions"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.4 4 2.4 4H6"/></svg></button><button class="icon hide" id="snd" aria-label="Sound on"></button><button class="icon" id="visitBtn" aria-label="Friends"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5c1.4-2 3.2-2.8 5-2.8 1.7 0 2.9.8 3.6 1.7l1.3-1.1v4.4l-1.3-1.1c-.7.9-1.9 1.7-3.6 1.7-1.8 0-3.6-.8-5-2.8z"/><path d="M10.5 16c1.4-2 3.2-2.8 5-2.8 1.7 0 2.9.8 3.6 1.7l1.3-1.1v4.4l-1.3-1.1c-.7.9-1.9 1.7-3.6 1.7-1.8 0-3.6-.8-5-2.8z"/></svg></button><button class="icon hide" id="tvBtn" aria-label="Tank view"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5h12.5v11.5H3.5z"/><path d="M3.5 8.5L7.5 4.5h12.5v11.5l-4 4"/><path d="M16 8.5l4-4"/><path d="M3.5 13c2.1 1 4.2 1 6.3 0s4.1-1 6.2 0"/></svg></button><button class="icon" id="editBtn" aria-label="Edit your tank"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10.4-10.4a2 2 0 0 0 0-2.8l-.4-.4a2 2 0 0 0-2.8 0L5 15.8 4 20z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="icon hide" id="captureBtn" aria-label="Capture the tank"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20v10H4z"/><circle cx="12" cy="13.2" r="3.3"/></svg></button><button class="icon" id="moreBtn" aria-label="More"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/><circle cx="18" cy="12" r="1.1" fill="currentColor"/></svg></button></div>
 </div>
@@ -2082,8 +2082,15 @@ function track(ty,n=1){if(!PROG||!USER||VISIT)return;ensureDaily();
   checkAch(ty,PROG.life[ty]);if(!$('#missions').hidden)renderMissions();}
 /* ---- local copy (instant) and online copy (any device) ---- */
 const LKEY=n=>'goldfish-p-'+n;
-function readLocal(n){try{return JSON.parse(localStorage.getItem(LKEY(n)))}catch(e){return null}}
-function persistLocal(){if(!USER)return;if(VISIT){const cur=save.tank;save.tank=VISIT.mine;try{rememberBest();localStorage.setItem(LKEY(USER),JSON.stringify({updated:Date.now(),changed:lastChange,save,prog:PROG}));}catch(e){}save.tank=cur;return;}serializeTank();rememberBest();const rec={updated:Date.now(),changed:lastChange,save,prog:PROG};try{localStorage.setItem(LKEY(USER),JSON.stringify(rec));localStorage.setItem('goldfish-user',USER);}catch(e){}}
+/* gravel and background stones are saved as short strings instead of long lists of decimals (each number in thousandths, base 36):
+   the same positions in well under half the space, for the online save and this device's copy */
+function packList(L){return 'P1|'+L.map(q=>q.map(v=>Math.round((+v||0)*1000).toString(36)).join(',')).join(';');}
+function unpackList(s){if(!s||s.slice(0,3)!=='P1|')return [];return s.slice(3).split(';').filter(Boolean).map(r=>r.split(',').map(x=>parseInt(x,36)/1000));}
+const recPack=(k,v)=>(k==='pebbles'||k==='deco')&&Array.isArray(v)&&v.length&&Array.isArray(v[0])?packList(v):v,recUnpack=(k,v)=>(k==='pebbles'||k==='deco')&&typeof v==='string'?unpackList(v):v;
+const recJSON=r=>JSON.stringify(r,recPack),recParse=s=>JSON.parse(s,recUnpack);
+function readLocal(n){try{return recParse(localStorage.getItem(LKEY(n)))}catch(e){return null}}
+function persistLocal(){if(!USER)return;if(VISIT){const cur=save.tank;save.tank=VISIT.mine;try{rememberBest();localStorage.setItem(LKEY(USER),recJSON({updated:Date.now(),changed:lastChange,save,prog:PROG}));}catch(e){}save.tank=cur;return;}serializeTank();rememberBest();const rec={updated:0,changed:lastChange,save,prog:PROG},js=recJSON(rec);if(js===persistLocal.last)return;persistLocal.last=js;rec.updated=Date.now();// nothing changed since the last write: skip it
+  try{localStorage.setItem(LKEY(USER),recJSON(rec));localStorage.setItem('goldfish-user',USER);}catch(e){}}
 /* Two copies of a keeper (this device, online) are merged rather than one simply replacing the other:
    progress comes from whichever has earned more xp in total (achievements, counters and growth combined from both),
    and the tank/fish settings come from whichever was changed more recently. So opening the game somewhere else never loses progress. */
@@ -2142,8 +2149,8 @@ function takeMerged(c){if(!c)return false;if(VISIT){VISIT.cloud=c;return false;}
 let cloudReady=false;
 const BKEY=n=>'goldfish-best-'+n;
 function rememberBest(){if(!USER||!PROG||(VISIT&&save.tank!==VISIT.mine))return;try{const b=JSON.parse(localStorage.getItem(BKEY(USER))||'null');
-  if(!b||(PROG.total||0)>((b.prog&&b.prog.total)||0)||((PROG.total||0)===((b.prog&&b.prog.total)||0)&&(PROG.spent||0)>=((b.prog&&b.prog.spent)||0)))localStorage.setItem(BKEY(USER),JSON.stringify({updated:lastChange,save,prog:PROG}));}catch(e){}}
-function readBest(n){try{return JSON.parse(localStorage.getItem(BKEY(n))||'null');}catch(e){return null;}}
+  if(!b||(PROG.total||0)>((b.prog&&b.prog.total)||0)||((PROG.total||0)===((b.prog&&b.prog.total)||0)&&(PROG.spent||0)>=((b.prog&&b.prog.spent)||0)))localStorage.setItem(BKEY(USER),recJSON({updated:lastChange,save,prog:PROG}));}catch(e){}}
+function readBest(n){try{return recParse(localStorage.getItem(BKEY(n))||'null');}catch(e){return null;}}
 // the fish's look carries its own time of last change, so a save from another device (or an old open tab) that merely fed or petted
 // the fish can never put back an older colour, pattern or skin
 function stampLook(){const lk=save.pets&&save.pets.fish&&save.pets.fish.look;if(!lk)return;const js=JSON.stringify(Object.assign({},lk,{t:0}));if(stampLook.js!==undefined&&js!==stampLook.js)lk.t=Date.now();stampLook.js=js;}
@@ -2153,13 +2160,13 @@ const UTS={},APP_V=5;
 // an open copy of an older version of the game reloads itself as soon as it sees that a newer version has saved this keeper
 function checkAppVersion(rec){if(rec&&(rec.app||0)>APP_V){try{if(sessionStorage.getItem('gf-reloaded')===String(rec.app))return;sessionStorage.setItem('gf-reloaded',String(rec.app));}catch(e){}location.reload();}}
 function cloudGet(n){if(!DB)return Promise.resolve(null);return fetch(docURL(n),{cache:'no-store'}).then(r=>{if(r.status===404){UTS[n]='none';SYNC.ok=SYNC.ok===false?false:true;return null;}if(!r.ok){SYNC={ok:false,msg:'couldn\u2019t read the online save (error '+r.status+')',t:Date.now()};return Promise.reject(r.status);}return r.json();})
-  .then(j=>{if(!j||!j.fields)return null;UTS[n]=j.updateTime;let rec=null;try{rec=JSON.parse(j.fields.data.stringValue);}catch(e){return null;}if(n===USER)checkAppVersion(rec);return rec;});}
+  .then(j=>{if(!j||!j.fields)return null;UTS[n]=j.updateTime;let rec=null;try{rec=recParse(j.fields.data.stringValue);}catch(e){return null;}if(n===USER)checkAppVersion(rec);return rec;});}
 function cloudPut(keep){if(!DB||!USER||!cloudDirty||!cloudReady||VISIT)return;const who=USER;
   // read the online copy first and merge, so a device with older progress can never overwrite newer progress
   if(!keep){cloudDirty=false;cloudGet(who).then(c=>{if(USER!==who)return;if(VISIT){if(c)VISIT.cloud=c;cloudDirty=true;return;}if(c)takeMerged(c);cloudDirty=true;cloudWrite(false,who);},()=>{if(USER===who)cloudDirty=true;});return;}
   cloudWrite(true,who);}
 function cloudWrite(keep,who){if(!cloudDirty||who!==USER||UTS[who]===undefined)return;cloudDirty=false;rememberBest();const rec={updated:lastChange||Date.now(),save:homeSave(),prog:PROG,app:APP_V};
-  const body={fields:{name:{stringValue:USER},level:{integerValue:String(PROG.level)},data:{stringValue:JSON.stringify(rec)},updated:{timestampValue:new Date().toISOString()}}};
+  const body={fields:{name:{stringValue:USER},level:{integerValue:String(PROG.level)},data:{stringValue:recJSON(rec)},updated:{timestampValue:new Date().toISOString()}}};
   // total xp ever earned and a format version go alongside, so the database rules can refuse any save that would go backwards (or comes from an old copy of the game)
   body.fields.total={integerValue:String(Math.floor(PROG.total||0))};body.fields.v={integerValue:String(APP_V)};body.fields.spent={integerValue:String(Math.floor(PROG.spent||0))};
   // only write if the online copy is still the one we last read; if another device saved meanwhile, merge again first
@@ -2233,7 +2240,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201080514';
+const BUILD='20261201081701';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -3359,7 +3366,7 @@ function growIn(g){if(!g)return;const s1=g.scale.x,t0=performance.now();g.scale.
   const f=()=>{const u=Math.min(1,(performance.now()-t0)/450),e=1-Math.pow(1-u,3);g.scale.setScalar(s1*Math.max(0.01,e));if(u<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
 
 function refreshFriendLooks(list,done){if(!DB||!list||!list.length)return;refreshFriendLooks.t=Date.now();const names=[...new Set(list.map(f=>f.from).filter(n=>NAME_RE.test(n||'')))];let changed=false,left=names.length;
-  names.forEach(n=>fetch(docURL(n),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.fields||!j.fields.data)return;let rec;try{rec=JSON.parse(j.fields.data.stringValue);}catch(e){return;}
+  names.forEach(n=>fetch(docURL(n),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.fields||!j.fields.data)return;let rec;try{rec=recParse(j.fields.data.stringValue);}catch(e){return;}
     const pf=rec&&rec.save&&rec.save.pets&&rec.save.pets.fish,lk=pf&&pf.look;if(!lk)return;const nl=unpackLook(packLook(lk)),st=recStage(rec),rp=nl.skin==='cracker'&&pf.paint||null;
     // a friend fish is always the sender's fish as it is now - look, size, and the drawing on it if it's a decorated cracker
     // (once it isn't a cracker any more, a drawing made for it here goes too)
