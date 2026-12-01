@@ -225,8 +225,19 @@ body.visiting .ui,body.visiting #say{display:none}
 .go{font-size:24px;color:#111;padding:6px 0}
 .link{font-size:16px;color:#6b6b6b;text-decoration:underline;text-underline-offset:4px;padding:6px 0}
 .mis{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;font-size:16px;line-height:1.2}
-#achList{grid-template-columns:1fr auto 1fr auto;gap:3px 8px;font-size:14px}#achList em{font-size:13px}
-@media (max-height:700px){#missions .growlbl{display:none}#missions .mis{line-height:1.12;gap:1px 10px}#achList{gap:1px 8px}#missions .card{padding-top:14px;padding-bottom:12px}}
+#misList,#achList{display:flex;flex-direction:column;gap:5px;font-size:15px}
+#missions .mrw{display:grid;grid-template-columns:20px minmax(0,1fr) 64px 52px;align-items:center;gap:8px}
+#missions .mrw span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#missions .mrw em{font-style:normal;font-size:13px;text-align:right;opacity:.7;display:flex;justify-content:flex-end}
+#missions .mrw.done span,#missions .mrw.done .mi2{opacity:.45}
+#missions .mrw.all{grid-template-columns:1fr auto;padding-left:28px;opacity:.8}
+#missions .pb{display:block;height:4px;border-radius:2px;background:rgba(127,127,127,.2);overflow:hidden}#missions .pb b{display:block;height:100%;background:currentColor;border-radius:2px}
+#missions .tier{font-size:8px;letter-spacing:1px;opacity:.55;vertical-align:middle;margin-left:3px}
+#achList{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:13px}
+#achList .acell{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:6px}
+#achList .acell span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+#achList .acell em{font-style:normal;font-size:11px;opacity:.6}#achList .acell.done{opacity:.5}
+@media (max-height:700px){#missions .growlbl{display:none}#missions .mis{line-height:1.12;gap:1px 10px}#achList{gap:2px}#missions .card{padding-top:14px;padding-bottom:12px}}
 #missions .card{padding-top:18px;padding-bottom:16px}#missions p.small{margin:4px 0 2px;line-height:1.25}#missions #misXp{margin:0 0 2px}#missions .row2{margin:0;gap:10px;align-items:baseline}#missions .row2 p.small{flex:1;margin:0}#missions h2{margin-bottom:2px}#missions .growrow{margin:0 0 2px}
 .mis span{color:#111}.mis em{font-style:normal;color:#6b6b6b;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
 .mis button{font:inherit;font-size:15px;color:#111;text-decoration:underline;text-underline-offset:3px;padding:0;text-align:right}
@@ -269,7 +280,7 @@ body.lookdock #viewArrows{display:flex}
 #daily .dcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:13px}
 #daily .dcal i{font-style:normal;opacity:.45;font-size:12px}
 #daily .dcal span{height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;opacity:.55}
-#daily .dcal span.on{opacity:1;color:#8f8486}#daily .dcal .stamp{opacity:.78;filter:blur(.25px)}
+#daily .dcal span.on{opacity:1;color:#8f8486}#daily .dcal .stamp{opacity:.8}
 #daily .dcal span{position:relative}#daily .dcal span.today{opacity:1}#daily .dcal .ring{position:absolute;left:50%;top:50%;width:31px;height:31px;transform:translate(-50%,-50%);opacity:.7;color:var(--ink,#333)}#daily .dcal span b{font-weight:inherit;position:relative}
 #daily .dmiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
 #daily .dm{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.45;text-align:center}
@@ -579,7 +590,7 @@ body.lookdock #viewArrows{display:flex}
 <script>
 /* ================= language: English / 한국어 =================
    The UI is written in English; in Korean mode every text node and label is swapped through this table as it appears. */
-const KO={'Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','grand':'대형','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
+const KO={'feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','grand':'대형','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
 
 'blub':'뻐끔','blub blub':'뻐끔뻐끔','ok':'응','nom':'냠','nom nom':'냠냠','munch':'오물오물','mm':'음',
 'hand':'손','food':'먹이','wash':'청소','toy':'장난감','sleep':'재우기','wake':'깨우기',
@@ -646,7 +657,7 @@ const KO={'Stamps and treasures':'출석과 보물','sweep a finger over sticker
 'edit · your fish’s color and pattern, the water, decorations, and the night lamp':'편집 · 금붕어 색과 무늬, 물 색, 장식, 무드등을 바꿔요','tank view · see your tank on its table in a little room, and turn it around':'어항 보기 · 작은 방 탁자 위의 어항을 보고 돌려 봐요',
 'camera · take a picture of your tank':'카메라 · 어항 사진을 찍어요','your keeper name · tap to switch keepers':'키퍼 이름 · 탭하면 다른 키퍼로 바꿔요','growth':'성장','drag it where you like · twist or use the arrows to turn it':'원하는 곳으로 끌어 놓고, 비틀거나 화살표로 돌려요','send':'보내기','cancel':'취소','turn your fish':'물고기 돌리기','language':'언어','growth · by level':'성장 · 레벨별','Take picture':'사진 찍기','Sound on':'소리 켜짐','Sound off':'소리 꺼짐','Tank view':'어항 보기','drag to turn · pinch to zoom':'끌어서 돌리기 · 두 손가락으로 확대','Zoom in':'확대','Zoom out':'축소','Goldfish tank. Tap, drag and feed to interact.':'금붕어 수조. 탭하고 끌고 먹이를 주며 놀아 주세요.',
 ': check the Firestore rules':': Firestore 규칙을 확인해 주세요',': is the Firestore database created?':': Firestore 데이터베이스가 만들어졌는지 확인해 주세요'};
-const KO_RX=[[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
+const KO_RX=[[/^achievement: (\d+) (.+) \+(\d+) xp$/,'업적: $2 $1 +$3 xp'],[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
  [/^(\w+) · (\d+) stamps$/,'$1 · 도장 $2개'],[/^(\d+) stamps$/,'도장 $1개'],[/^a stamp each day you visit \(a day starts at 5 am\) · 10 pebbles each · (\w+)’s gem and starfish are only given this month$/,'들어올 때마다 하루 도장 하나 (하루는 오전 5시 시작) · 도장마다 조약돌 10개 · $1 보석과 불가사리는 이번 달에만 받아요'],
  [/^(january|february|march|april|may|june|july|august|september|october|november|december) (gem|starfish)$/,'$1 $2'],
 [/^you won · (.*)\+100 xp · \+(\d+) pebbles$/,'이겼어요 · $1+100 xp · 조약돌 +$2'],[/^@(.+) won · \+(\d+) pebbles$/,'@$1 승리 · 조약돌 +$2'],[/^\+(\d+) pebbles$/,'조약돌 +$1'],
@@ -2022,21 +2033,37 @@ const DB=(window.GOLDFISH_DB&&window.GOLDFISH_DB.projectId&&String(window.GOLDFI
 const NAME_RE=/^[a-z0-9_]{2,16}$/,MAXL=200;
 const need=L=>Math.round(12+3*L+0.025*L*L);
 const MISSIONS=[
-  {id:'feed',t:'feed {n} 6 flakes',ty:'eat',g:6,xp:40},
-  {id:'wipe',t:'wipe 3 smudges off the glass',ty:'smudge',g:3,xp:40},
-  {id:'lure',t:'let {n} catch the lure 5 times',ty:'catch',g:5,xp:60},
-  {id:'hi',t:'tap {n} to say hi 3 times',ty:'hello',g:3,xp:30},
-  {id:'lead',t:'lead {n} around for 20 seconds',ty:'lead',g:20,xp:40},
-  {id:'trick',t:'double-tap {n} for a trick, twice',ty:'trick',g:2,xp:50},
-  {id:'ball',t:'leave {n} alone and watch 6 stone bumps',ty:'bump',g:6,xp:50},
-  {id:'heap',t:'let {n} add 3 pebbles to its heap',ty:'pebble',g:3,xp:60},
-  {id:'happy',t:'get every need above 60 at once',ty:'needs',g:1,xp:50},
-  {id:'nap',t:'let {n} sleep for at least a minute',ty:'sleep',g:1,xp:40}];
+  {id:'feed',t:'feed {n} 6 flakes',s:'feed',ty:'eat',g:6,xp:40},
+  {id:'wipe',t:'wipe 3 smudges off the glass',s:'wipe glass',ty:'smudge',g:3,xp:40},
+  {id:'lure',t:'let {n} catch the lure 5 times',s:'catch lure',ty:'catch',g:5,xp:60},
+  {id:'hi',t:'tap {n} to say hi 3 times',s:'say hi',ty:'hello',g:3,xp:30},
+  {id:'lead',t:'lead {n} around for 20 seconds',s:'lead (s)',ty:'lead',g:20,xp:40},
+  {id:'trick',t:'double-tap {n} for a trick, twice',s:'tricks',ty:'trick',g:2,xp:50},
+  {id:'ball',t:'leave {n} alone and watch 6 stone bumps',s:'stone bumps',ty:'bump',g:6,xp:50},
+  {id:'heap',t:'let {n} add 3 pebbles to its heap',s:'heap pebbles',ty:'pebble',g:3,xp:60},
+  {id:'happy',t:'get every need above 60 at once',s:'all needs 60+',ty:'needs',g:1,xp:50},
+  {id:'nap',t:'let {n} sleep for at least a minute',s:'nap 1 min',ty:'sleep',g:1,xp:40}];
+// achievements come in tiers along a few tracks: when one is reached the next, harder one takes its place
 const ACH=[
-  {id:'first',t:'first meal',ty:'eat',g:1,xp:20},{id:'eat100',t:'100 flakes eaten',ty:'eat',g:100,xp:150},
-  {id:'catch100',t:'caught the lure 100 times',ty:'catch',g:100,xp:300},{id:'trick50',t:'50 tricks',ty:'trick',g:50,xp:200},
-  {id:'heap20',t:'a heap of 20 pebbles',ty:'heapsize',g:20,xp:200},{id:'wipe100',t:'100 smudges wiped',ty:'smudge',g:100,xp:250},
-  {id:'streak7',t:'7 days in a row',ty:'streak',g:7,xp:200},{id:'streak30',t:'30 days in a row',ty:'streak',g:30,xp:800}];
+  {id:'first',ty:'eat',g:1,xp:20},{id:'eat100',ty:'eat',g:100,xp:150},{id:'eat500',ty:'eat',g:500,xp:400},{id:'eat2000',ty:'eat',g:2000,xp:1000},
+  {id:'catch100',ty:'catch',g:100,xp:300},{id:'catch500',ty:'catch',g:500,xp:700},{id:'catch1500',ty:'catch',g:1500,xp:1500},
+  {id:'trick50',ty:'trick',g:50,xp:200},{id:'trick200',ty:'trick',g:200,xp:500},{id:'trick600',ty:'trick',g:600,xp:1200},
+  {id:'heap20',ty:'heapsize',g:20,xp:200},{id:'heap35',ty:'heapsize',g:35,xp:400},{id:'heap50',ty:'heapsize',g:50,xp:800},
+  {id:'wipe100',ty:'smudge',g:100,xp:250},{id:'wipe400',ty:'smudge',g:400,xp:600},{id:'wipe1000',ty:'smudge',g:1000,xp:1200},
+  {id:'streak7',ty:'streak',g:7,xp:200},{id:'streak30',ty:'streak',g:30,xp:800},{id:'streak100',ty:'streak',g:100,xp:2000},{id:'streak365',ty:'streak',g:365,xp:5000},
+  {id:'stamp10',ty:'stamps',g:10,xp:150},{id:'stamp50',ty:'stamps',g:50,xp:500},{id:'stamp150',ty:'stamps',g:150,xp:1500},
+  {id:'tre6',ty:'treasure',g:6,xp:200},{id:'tre12',ty:'treasure',g:12,xp:500},{id:'tre18',ty:'treasure',g:18,xp:1200}];
+const ACHN={eat:'flakes eaten',catch:'lure catches',trick:'tricks',heapsize:'heap size',smudge:'smudges wiped',streak:'days in a row',stamps:'stamps',treasure:'treasures found'};
+// little line pictures for each kind of task, so the lists read at a glance
+const ICO={eat:'<path d="M7 9l3-2 1 3-3 1zM13 6l3 1-1 3-2-1zM10 14l3-1 1 3-3 1zM16 12l2 2-2 2-1-2z"/>',smudge:'<path d="M5 18c4-1 6-5 9-9l3 3c-4 3-8 5-9 9z"/><path d="M16 5l3 3"/>',
+  catch:'<path d="M12 3v9a3 3 0 1 1-3-3"/><circle cx="12" cy="3" r="1"/>',hello:'<path d="M8 13V7a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V7a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7-3 0-4-2-6-5l-1-2a1.4 1.4 0 0 1 2.4-1.4L8 13"/>',
+  lead:'<path d="M4 16c3-6 6 2 9-4s5-4 7-6"/><circle cx="20" cy="6" r="1.2"/>',trick:'<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18 16l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>',
+  bump:'<circle cx="9" cy="14" r="4.5"/><path d="M16 7c1.5 1 2.5 2.5 2.8 4M18 4.5c2 1.4 3.2 3.4 3.5 5.8"/>',pebble:'<path d="M5 18c0-2 2-3 4-3s3 1 3 3zM12 18c0-2.5 2-4 4-4s3.5 1.5 3.5 4zM8 14c0-2 1.7-3 3.5-3S15 12 15 13.5"/>',
+  heapsize:'<path d="M5 18c0-2 2-3 4-3s3 1 3 3zM12 18c0-2.5 2-4 4-4s3.5 1.5 3.5 4zM8 14c0-2 1.7-3 3.5-3S15 12 15 13.5"/>',needs:'<path d="M12 19s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 7a3.8 3.8 0 0 1 7 2.5C19 14.6 12 19 12 19z"/>',
+  sleep:'<path d="M17 15A7 7 0 0 1 9 5a7 7 0 1 0 8 10z"/>',streak:'<path d="M12 21c-4 0-6-2.6-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4.5 2.5 7 0 3.4-2 6-6 6z"/>',
+  stamps:'<circle cx="12" cy="12" r="8"/><path d="M8 12c1.2-2 2.8-2.9 4.6-2.7 1.5.2 2.6 1.3 2.7 2.7-.1 1.4-1.2 2.5-2.7 2.7-1.8.2-3.4-.7-4.6-2.7zM8 12l-2.5-2v4z"/>',treasure:'<path d="M12 5l-7 8h14zM5 13c0 3 3 6 7 6s7-3 7-6"/><path d="M12 5v14M8.5 9l3.5 10M15.5 9L12 19"/>'};
+const ico=ty=>'<svg class="mi2" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[ty]||'')+'</svg>';
+const bar=(v,g)=>'<i class="pb"><b style="width:'+Math.round(100*Math.min(1,v/g))+'%"></b></i>';
 const PASSIVE={eat:1,hello:1,trick:2,catch:2,smudge:2,pebble:1};
 let USER=null,PROG=null,cloudT=0,cloudDirty=false,lastChange=0,pushT=0,SYNC={ok:null,msg:'',t:0};
 const dayKey=(d=new Date(Date.now()-5*3600e3))=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -2072,7 +2099,7 @@ function showPolaroid(st){const box=$('#polaroid');$('#polImg').src=fishThumb(lo
 function myStage(){if(!PROG)return 0;return Math.min(10,Math.max(PROG.grow||0,Math.floor(PROG.level/5)));}
 function growStage(){if(VISIT)return VISIT.stage;if(!PROG)return 0;const st=Math.min(10,Math.floor(PROG.level/5));if(st>(PROG.grow||0))PROG.grow=st;return PROG.grow||0;}
 function levelUp(){const g0=PROG.grow||0,g1=growStage();if(g1>g0){showPolaroid(g1);if(S&&R)for(let i=0;i<14;i++)bubble(mouthWorld().add(new V3(rnd(-0.25,0.25),rnd(-0.1,0.15),0)),rnd(0.02,0.05));}else toast(fill('{n} reached level ')+PROG.level+'!',3.6);if(S&&R){squish(4);for(let i=0;i<8;i++)bubble(mouthWorld().add(new V3(rnd(-0.15,0.15),rnd(0,0.1),0)),rnd(0.02,0.04));if(S.sayCD<=0)say('!',1.2);snd.blub();}}
-function checkAch(ty,val){for(const a of ACH){if(a.ty!==ty||PROG.ach[a.id])continue;if(val>=a.g){PROG.ach[a.id]=dayKey();addXP(a.xp);toast('achievement: '+a.t+' +'+a.xp+' xp');}}}
+function checkAch(ty,val){for(const a of ACH){if(a.ty!==ty||PROG.ach[a.id])continue;if(val>=a.g){PROG.ach[a.id]=dayKey();addXP(a.xp);toast('achievement: '+a.g+' '+ACHN[a.ty]+' +'+a.xp+' xp');}}}
 function track(ty,n=1){if(!PROG||!USER||VISIT)return;ensureDaily();
   PROG.life[ty]=(PROG.life[ty]||0)+n;
   if(ty==='lead'){S.leadAcc=(S.leadAcc||0)+n;if(S.leadAcc>=10){S.leadAcc-=10;addXP(1);}}else if(PASSIVE[ty])addXP(PASSIVE[ty]);
@@ -2220,11 +2247,19 @@ function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;
       im.style.width='100%';const t=document.createElement('i');t.style.fontStyle='normal';t.textContent=String(k*5);sp.append(im,t);el.appendChild(sp);}}
   $('#misTitle').textContent='level '+PROG.level+(PROG.level>=MAXL?' · max':'');
   $('#misXp').textContent=PROG.level>=MAXL?'Every level reached.':(PROG.exp+' / '+need(PROG.level)+' xp to level '+(PROG.level+1));
-  const row=(txt,right,done)=>'<span class="'+(done?'done':'')+'">'+txt+'</span><em>'+right+'</em>';
-  $('#misList').innerHTML=d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id);return row(fill(m.t),d.done[id]?'done':(d.prog[id]||0)+'/'+m.g+' · '+m.xp+' xp',d.done[id]);}).join('')+row('all three',d.bonus?'done':'+50 xp',d.bonus);
+  const ok='<svg class="ok" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  // a row: picture, a couple of words, a progress bar, and the reward (or a tick)
+  const row=(ty,txt,v,g,right,done)=>'<div class="mrw'+(done?' done':'')+'">'+ico(ty)+'<span>'+txt+'</span>'+bar(done?g:v,g)+'<em>'+(done?ok:right)+'</em></div>';
+  $('#misList').innerHTML=d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id);return row(m.ty,m.s,d.prog[id]||0,m.g,m.xp+' xp',d.done[id]);}).join('')
+    +'<div class="mrw all'+(d.bonus?' done':'')+'"><span>all three</span><em>'+(d.bonus?ok:'+50 xp')+'</em></div>';
   $('#syncInfo').textContent=!DB?'saved on this device':SYNC.ok===false?SYNC.msg:SYNC.ok?('saved online'+(SYNC.t?' \u00b7 '+new Date(SYNC.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')):'connecting to the online save\u2026';
   $('#misStreak').textContent=(PROG.streak.n||1)+' day'+(PROG.streak.n>1?'s':'')+' in a row · new missions at 5 am';
-  $('#achList').innerHTML=ACH.map(a=>row(a.t,PROG.ach[a.id]?'done':Math.min(a.g,a.ty==='streak'?PROG.streak.n:a.ty==='heapsize'?PEBBLES.filter(p=>p.inPile).length:(PROG.life[a.ty]||0))+'/'+a.g,!!PROG.ach[a.id])).join('');}
+  const val=ty=>ty==='streak'?PROG.streak.n:ty==='heapsize'?PEBBLES.filter(p=>p.inPile).length:ty==='stamps'?sumBits():ty==='treasure'?Object.keys(dailyCounts()).length:(PROG.life[ty]||0);
+  $('#achList').innerHTML=Object.keys(ACHN).map(ty=>{const L=ACH.filter(a=>a.ty===ty),nx=L.find(a=>!PROG.ach[a.id]),v=val(ty),
+      dots='<small class="tier">'+L.map(a=>PROG.ach[a.id]?'\u25cf':'\u25cb').join('')+'</small>';
+    // two to a line: picture, then the name with its tier dots over a bar, and the count
+    return '<div class="acell'+(nx?'':' done')+'">'+ico(ty)+'<div><span>'+ACHN[ty]+dots+'</span>'+bar(nx?v:1,nx?nx.g:1)+'</div><em>'+(nx?Math.min(v,nx.g)+'/'+nx.g:'')+'</em></div>';}).join('');}
+function sumBits(){let n=0;for(const k in PROG.att||{})n+=bitc(PROG.att[k]);return n;}
 function syncNow(){if(!USER)return;if(!DB){toast('saved on this device only');return;}SYNC={ok:null,msg:'',t:0};renderMissions();cloudDirty=true;cloudPut();
   setTimeout(()=>cloudGet(USER).then(c=>{if(takeMerged(c))toast('synced with your other devices');else toast('already up to date');renderMissions();},()=>{toast('couldn\u2019t reach the online save');renderMissions();}),900);}
 $('#syncNow').onclick=syncNow;
@@ -2242,7 +2277,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201082958';
+const BUILD='20261201115038';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2727,7 +2762,7 @@ function econSync(){if(!PROG||!save||!save.tank)return false;let ch=false;const 
   for(const k in PROG.att||{}){const n=bitc(PROG.att[k]),p=n*10+(n>=14?50:0)+(n>=28?100:0);if((PROG.pg['att'+k]||0)<p){PROG.pg['att'+k]=p;ch=true;}if(n>=7)give('mgem-'+k);if(n>=21)give('mstar-'+k);}
   const c=dailyCounts();let dup=0;for(const id in c){give(id);dup+=(c[id]-1)*15;}if((PROG.pg.dup||0)<dup){PROG.pg.dup=dup;ch=true;}
   for(const s of TSETS)if(TREASURES.filter(t=>t.set===s.id).every(t=>c[t.id]))give(s.reward);
-  if(ch)return ch;}
+  checkAch('stamps',sumBits());checkAch('treasure',Object.keys(c).length);return ch;}
 let TRE=null;
 // a new day: stamp the card, and leave the day's treasure on the sand
 function dailyTick(){if(!PROG||!USER||VISIT||!cloudReady||!save||!save.tank)return;const day=dayKey(),k=ym(day),bit=1<<(+day.slice(8)-1);
@@ -2758,8 +2793,8 @@ function pickTreasure(){const T0=TRE;if(!T0)return;T0.pick=0.001;PROG.td[T0.day]
 function stampSvg(seed){const r=seeded('st|'+seed),P=[],n=26,ph=r()*6;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=10.2+Math.sin(a*3+ph)*0.45+(r()-0.5)*0.7;P.push((12+Math.cos(a)*rr).toFixed(2)+' '+(12+Math.sin(a)*rr).toFixed(2));}
   let d='M'+P[0];for(let i=1;i<=n;i++){const p=P[i%n].split(' '),q=P[(i-1)%n].split(' ');d+=' Q'+q[0]+' '+q[1]+' '+((+q[0]+ +p[0])/2).toFixed(2)+' '+((+q[1]+ +p[1])/2).toFixed(2);}
   let sp='';for(let i=0;i<5;i++){const a=r()*6.28,rr=4+r()*5.5;sp+='<circle cx="'+(12+Math.cos(a)*rr).toFixed(1)+'" cy="'+(12+Math.sin(a)*rr).toFixed(1)+'" r="'+(0.25+r()*0.45).toFixed(2)+'" fill="var(--bg,#f1f2f3)" opacity=".7"/>';}
-  return '<svg class="stamp" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true" style="transform:rotate('+((r()-0.5)*40).toFixed(0)+'deg)"><path d="'+d+' Z" fill="currentColor"/>'+sp
-    +'<path d="M8.6 12c1.3-2.4 3.3-3.5 5.6-3.3 1.9.2 3.2 1.6 3.4 3.3-.2 1.7-1.5 3.1-3.4 3.3-2.3.2-4.3-.9-5.6-3.3zM8.9 12l-3.1-2.6c.4 1.7.4 3.5 0 5.2z" fill="var(--bg,#f1f2f3)"/><circle cx="15.3" cy="11.4" r=".8" fill="currentColor"/></svg>';}
+  return '<svg class="stamp" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><g transform="rotate('+((r()-0.5)*40).toFixed(0)+' 12 12)"><path d="'+d+' Z" fill="currentColor"/>'+sp
+    +'<path d="M8.6 12c1.3-2.4 3.3-3.5 5.6-3.3 1.9.2 3.2 1.6 3.4 3.3-.2 1.7-1.5 3.1-3.4 3.3-2.3.2-4.3-.9-5.6-3.3zM8.9 12l-3.1-2.6c.4 1.7.4 3.5 0 5.2z" fill="var(--bg,#f1f2f3)"/><circle cx="15.3" cy="11.4" r=".8" fill="currentColor"/></g></svg>';}
 function stampPath(seed,R0){const r=seeded('st|'+seed),P=[],n=26,ph=r()*6;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=R0+Math.sin(a*3+ph)*0.45+(r()-0.5)*0.7;P.push([12+Math.cos(a)*rr,12+Math.sin(a)*rr]);}
   let d='M'+((P[n-1][0]+P[0][0])/2).toFixed(2)+' '+((P[n-1][1]+P[0][1])/2).toFixed(2);for(let i=0;i<n;i++){const q=P[i],p=P[(i+1)%n];d+=' Q'+q[0].toFixed(2)+' '+q[1].toFixed(2)+' '+((q[0]+p[0])/2).toFixed(2)+' '+((q[1]+p[1])/2).toFixed(2);}return d+' Z';}
 // today: a hand-drawn ring in the same wobbly shape as the stamps
