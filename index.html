@@ -2240,7 +2240,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201081701';
+const BUILD='20261201082836';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2841,7 +2841,7 @@ function stkTick(dt){if(!STK)return;STKGLOW=damp(STKGLOW,lightsOff&&!TV.on?1:0,2
     const vis=g.userData.vis??1;if(vis<0.02)continue;
     const x=(v.x+1)/2*W,y=(1-v.y)/2*H,r=Math.max(2,Math.hypot((v2.x-v.x)/2*W,(v2.y-v.y)/2*H)),k=STKGLOW*pulse*vis,im=stkGlowImg(q[2],q[3]),sz=r*8;
     // each glow (haze, soft edge and shape) is drawn once into a small picture and just stamped here: blurs and gradients every frame were heavy on tablets
-    SGX.globalAlpha=Math.min(1,k);SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.drawImage(im,-sz/2,-sz/2,sz,sz);SGX.restore();}
+    SGX.globalAlpha=Math.min(1,k*0.6);SGX.save();SGX.translate(x,y);SGX.rotate(-(q[4]||0));SGX.drawImage(im,-sz/2,-sz/2,sz,sz);SGX.restore();}
   SGX.globalAlpha=1;}
 function stkGlowImg(shape,c){const key=shape+c,C=stkGlowImg.c||(stkGlowImg.c={});if(C[key])return C[key];const N=128,r=N/8,cv2=document.createElement('canvas');cv2.width=cv2.height=N;const x=cv2.getContext('2d'),col=SGCOL[c]||SGCOL.y;
   const hz=x.createRadialGradient(N/2,N/2,0,N/2,N/2,r*4);hz.addColorStop(0,'rgba('+col+',0.42)');hz.addColorStop(0.45,'rgba('+col+',0.16)');hz.addColorStop(1,'rgba('+col+',0)');x.fillStyle=hz;x.fillRect(0,0,N,N);
@@ -3580,8 +3580,8 @@ $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
 const UPDATES=[
  {v:'2.1',d:'2026-12-01',
-  en:['**Daily stamps**: a stamp each day you visit, with pebbles, and this month\u2019s **gem** and **starfish** at 7 and 21 stamps','A **treasure** waits on the sand each day: collect **three sets** of six for pieces you can\u2019t buy','**Grand** pieces in the shop: a stone arch, old columns and a little shipwreck','Put things **on top of furniture**, and sweep stickers off with the **eraser**','A day now starts at **5 am**'],
-  ko:['**출석 도장**: 들어올 때마다 도장과 조약돌을 받고, 도장 7개와 21개에 이번 달 **보석**과 **불가사리**를 받아요','매일 모래 위에 **보물**이 기다려요: 6종씩 **세 세트**를 모으면 살 수 없는 장식을 받아요','상점에 **대형** 장식: 돌 아치, 오래된 기둥, 작은 난파선','**가구 위에** 물건을 올릴 수 있고, **지우개**로 스티커를 쓸어 뗄 수 있어요','이제 하루는 **오전 5시**에 시작해요']},
+  en:['**Daily stamps**: a stamp each day you visit, with pebbles, and this month\u2019s **gem** and **starfish** at 7 and 21 stamps','A **treasure** waits on the sand each day: collect **three sets** of six for pieces you can\u2019t buy','**Grand** pieces in the shop: a stone arch, old columns and a little shipwreck','Put things **on top of furniture**','A day now starts at **5 am**'],
+  ko:['**출석 도장**: 들어올 때마다 도장과 조약돌을 받고, 도장 7개와 21개에 이번 달 **보석**과 **불가사리**를 받아요','매일 모래 위에 **보물**이 기다려요: 6종씩 **세 세트**를 모으면 살 수 없는 장식을 받아요','상점에 **대형** 장식: 돌 아치, 오래된 기둥, 작은 난파선','**가구 위에** 물건을 올릴 수 있어요','이제 하루는 **오전 5시**에 시작해요']},
  {v:'2.0',d:'2026-11-30',
   en:['The shop now takes **pebbles** instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: **mid-century furniture**, and **glow stickers** for the back glass that shine at night','8 new **muted fish colours**','Swap your fish\u2019s **play stone** in edit','New **fin shapes** in edit: veil, butterfly, ribbon and halfmoon, with tails that flutter as your fish swims'],
   ko:['이제 상점은 경험치 대신 **조약돌**로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: **미드센추리 가구**, 그리고 밤에 빛나는 뒷유리 **야광 스티커**','**톤다운된 물고기 색** 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 **장난감**을 바꿀 수 있어요','편집에서 **지느러미 모양**을 바꿀 수 있어요: 베일, 나비, 리본, 반달. 헤엄칠 때 꼬리가 나풀거려요']}];
