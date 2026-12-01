@@ -165,7 +165,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #editBar nav button.done{color:var(--ink)}
 #pebRow{display:flex;gap:6px}#pebRow button{font-size:16px;color:var(--dim);background:rgba(0,0,0,.05);border-radius:6px;padding:4px 12px}#pebRow button[aria-pressed="true"]{color:#fff;background:#111}
 #porcRow .sw{width:30px;height:30px}
-#ownGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}#ownGrid button{background:rgba(0,0,0,.04);border:0;border-radius:10px;padding:4px;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:13px;color:inherit}#ownGrid img{width:100%;aspect-ratio:1;object-fit:contain}
+#ownGrid{margin-top:8px}
 #turnRow{display:flex;gap:28px;justify-content:center}#turnRow button{font-size:18px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:6px 2px}
 #editHint{margin:0;font-size:15px;color:var(--soft);text-align:center}
 #touch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
@@ -225,19 +225,20 @@ body.visiting .ui,body.visiting #say{display:none}
 .go{font-size:24px;color:#111;padding:6px 0}
 .link{font-size:16px;color:#6b6b6b;text-decoration:underline;text-underline-offset:4px;padding:6px 0}
 .mis{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;font-size:16px;line-height:1.2}
-#misList,#achList{display:flex;flex-direction:column;gap:5px;font-size:15px}
-#missions .mrw{display:grid;grid-template-columns:20px minmax(0,1fr) 64px 52px;align-items:center;gap:8px}
-#missions .mrw span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#missions .mrw em{font-style:normal;font-size:13px;text-align:right;opacity:.7;display:flex;justify-content:flex-end}
-#missions .mrw.done span,#missions .mrw.done .mi2{opacity:.45}
-#missions .mrw.all{grid-template-columns:1fr auto;padding-left:28px;opacity:.8}
-#missions .pb{display:block;height:4px;border-radius:2px;background:rgba(127,127,127,.2);overflow:hidden}#missions .pb b{display:block;height:100%;background:currentColor;border-radius:2px}
-#missions .tier{font-size:8px;letter-spacing:1px;opacity:.55;vertical-align:middle;margin-left:3px}
-#achList{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;font-size:13px}
-#achList .acell{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:6px}
-#achList .acell span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
-#achList .acell em{font-style:normal;font-size:11px;opacity:.6}#achList .acell.done{opacity:.5}
-@media (max-height:700px){#missions .growlbl{display:none}#missions .mis{line-height:1.12;gap:1px 10px}#achList{gap:2px}#missions .card{padding-top:14px;padding-bottom:12px}}
+#missions #misList,#missions #achList{display:flex;flex-direction:column;align-items:stretch;gap:9px;font-size:15px;line-height:1.15}
+#missions .mrw{display:grid;grid-template-columns:22px minmax(0,1fr) 46px;align-items:center;gap:10px}
+#missions .mt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 6px;min-width:0}
+#missions .mt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .25em 2px 0;margin-right:-.25em}
+#missions .mt .ct{font-size:12px;opacity:.55;font-variant-numeric:tabular-nums}
+#missions .mt .pb{grid-column:1/-1}
+#missions .mrw em{font-style:normal;font-size:13px;opacity:.65;text-align:right;display:flex;justify-content:flex-end}
+#missions .mrw.done .nm,#missions .mrw.done .mi2,#missions .acell.done{opacity:.45}
+#missions .pb{display:block;height:3px;border-radius:2px;background:rgba(127,127,127,.18);overflow:hidden}#missions .pb b{display:block;height:100%;background:currentColor;border-radius:2px}
+#missions .tier{font-size:7px;letter-spacing:1.5px;opacity:.5;margin-left:4px;vertical-align:2px}
+#missions #achList{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px 18px;font-size:13.5px}
+@media (max-height:700px){#missions #misList,#missions #achList{gap:5px}#missions #achList{gap:6px 18px}}
+#missions .acell{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px}
+@media (max-height:700px){#missions .growlbl{display:none}#missions .mis{line-height:1.12;gap:1px 10px}#missions .card{padding-top:14px;padding-bottom:12px}}
 #missions .card{padding-top:18px;padding-bottom:16px}#missions p.small{margin:4px 0 2px;line-height:1.25}#missions #misXp{margin:0 0 2px}#missions .row2{margin:0;gap:10px;align-items:baseline}#missions .row2 p.small{flex:1;margin:0}#missions h2{margin-bottom:2px}#missions .growrow{margin:0 0 2px}
 .mis span{color:#111}.mis em{font-style:normal;color:#6b6b6b;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
 .mis button{font:inherit;font-size:15px;color:#111;text-decoration:underline;text-underline-offset:3px;padding:0;text-align:right}
@@ -285,8 +286,8 @@ body.lookdock #viewArrows{display:flex}
 #daily .dmiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}
 #daily .dm{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.45;text-align:center}
 #daily .dm.got{opacity:1}
-#daily .dm img{width:48px;height:48px;object-fit:contain}
-#daily .dm .dpeb{height:48px;display:flex;align-items:center;font-size:17px}
+#daily .dm img{width:66px;height:66px;object-fit:contain}
+#daily .dm .dpeb{height:66px;display:flex;align-items:center;font-size:17px}
 #daily .dm small{font-size:11px}
 #daily .dm button{font:inherit;font-size:11px;background:none;border:1px solid currentColor;border-radius:10px;padding:1px 6px;color:inherit}
 #daily .dset{margin:8px 0 4px;font-size:15px}#daily .dset small{opacity:.55;margin-left:4px}
@@ -297,7 +298,16 @@ body.lookdock #viewArrows{display:flex}
 #daily .dt.rw{box-shadow:-3px 0 0 -1.5px rgba(127,127,127,.35)}
 #daily .dt small{position:absolute;right:0;bottom:0;font-size:10px}
 #daily .dt em{position:absolute;left:2px;top:2px;width:6px;height:6px;border-radius:50%;background:currentColor}
-#lvBadge .lvgo{opacity:.45;margin-left:2px;flex:none}</style>
+#lvBadge .lvgo{opacity:.45;margin-left:2px;flex:none}#ownGrid,#giftDeco{max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tilehead{margin:8px 0 4px}.tilehead:first-child{margin-top:0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:4px 2px;color:inherit;font:inherit;min-width:0;border-radius:12px}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;background:rgba(127,127,127,.08)}
+.tile span{font-size:12px;line-height:1.2;width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .2em 1px}
+.tile small{font-size:10.5px;opacity:.6}.tile:disabled{opacity:.4}
+.gtiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;align-items:end}
+.gtiles .gpic{width:auto;font-size:12px;color:inherit}.gtiles .gpic img{width:100%;height:46px;object-fit:contain}.gtiles .gpic small{font-size:10.5px;opacity:.6}
+</style>
 </head>
 <body>
 
@@ -370,11 +380,11 @@ body.lookdock #viewArrows{display:flex}
 <div class="sheet" id="giftOut" hidden>
   <div class="card">
     <h2 id="giftTitle">send a gift</h2>
-    <p class="small"><span>snack</span> · <span>a little fish like yours · 50 pebbles</span></p>
-    <div class="giftrow bare"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span id="giftFishTxt">send · 50 pebbles</span></button></div>
+    <p class="small">snacks &amp; a little fish like yours</p>
+    <div class="giftrow bare gtiles"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span>little fish</span><small id="giftFishTxt">50 pebbles</small></button></div>
     <div hidden><button type="button" class="gbtn" id="sendSnack"><span class="gi"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M5 9l7-4 7 4-2 9H7z" fill="#f4b06a" stroke="#c97e3a" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11.5h6M9.5 14.5h5" stroke="#c97e3a" stroke-width="1.4" stroke-linecap="round"/></svg></span><span id="snackLeft"></span></button></div>
-    <p class="small">decoration · paid with your xp</p>
-    <div class="shopgrid" id="giftDeco"></div>
+    <p class="small">decoration · tap one, then place it in their tank</p>
+    <div id="giftDeco"></div>
     <p class="small" id="giftMsg"></p>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="giftClose">close</button></div>
   </div>
@@ -558,7 +568,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2>shop</h2>
     <p class="small" id="wallet"></p>
-    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">mid-century</button><button type="button" role="tab" data-pg="4">glow</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button><button type="button" role="tab" data-pg="5">grand</button></div>
+    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">furniture</button><button type="button" role="tab" data-pg="4">glow</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button><button type="button" role="tab" data-pg="5">grand</button></div>
     <div class="shopgrid" id="shopList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="shopClose">back</button></div>
   </div>
@@ -590,7 +600,7 @@ body.lookdock #viewArrows{display:flex}
 <script>
 /* ================= language: English / 한국어 =================
    The UI is written in English; in Korean mode every text node and label is swapped through this table as it appears. */
-const KO={'feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','grand':'대형','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
+const KO={'little fish':'작은 물고기','snacks & a little fish like yours':'간식 · 나를 닮은 작은 물고기','found':'찾은 것','grand':'대형','decoration · tap one, then place it in their tank':'장식 · 고른 뒤 친구 어항에 놓아요','furniture':'가구','victorian':'빅토리안','gothic revival':'고딕 리바이벌','velvet chaise':'벨벳 긴의자','parlour table':'응접 탁자','balloon-back chair':'풍선 등받이 의자','oil lamp':'오일 램프','curio cabinet':'진열장','arched high-back chair':'아치 등받이 의자','lancet bookcase':'뾰족창 책장','iron candelabra':'철 촛대','rose window screen':'장미창 가리개','trefoil side table':'세잎 사이드 테이블','feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','grand':'대형','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
 
 'blub':'뻐끔','blub blub':'뻐끔뻐끔','ok':'응','nom':'냠','nom nom':'냠냠','munch':'오물오물','mm':'음',
 'hand':'손','food':'먹이','wash':'청소','toy':'장난감','sleep':'재우기','wake':'깨우기',
@@ -734,7 +744,7 @@ const DEF='Kumquat',WORDS=['blub','blub blub','o','o  o','· °'];
 const HINT={stkErase:'sweep a finger over stickers to peel them off',stk:'tap the back glass to stick one \u00b7 tap a sticker to peel it off \u00b7 they glow in the dark',pmove:'drag a pebble to move it',hand:'drag to lead · tap to call · tap the fish to say hi · tap the sand to make a pebble heap',food:'tap to sprinkle flakes',wash:'rub the dirty spots on the glass to wipe them off',toy:'drag the lure',add:'1 pebble each \u00b7 tap or drag on the floor to add pebbles \u00b7 they pile up where they touch',remove:'rub over pebbles to pick them up',arrange:'drag to move \u00b7 twist with two fingers or tap turn to rotate the last one you touched'};
 const MOOD={food:'{n} is nosing at the surface.',clean:'The glass is getting dirty. Tap clean and rub it off.',energy:'{n} is drifting low.',fun:'{n} is pacing the glass.',ok:'{n} is gliding around.'};
 const STATS=[['food','full'],['clean','clean'],['energy','energy'],['fun','fun']];
-const RATE={food:1.3,clean:0.6,energy:0.7,fun:1.0}; // per minute
+const RATE={food:1.3,clean:0.25,energy:0.7,fun:1.0}; // per minute
 
 /* ================= save ================= */
 /* time away from the game: needs drop as usual, but if the lights were off the fish sleeps and its energy fills up */
@@ -1066,6 +1076,8 @@ function setFins(F,fs){if(!F||!F.mkFins)return;if(!FIN_STYLES.includes(fs))fs='f
   F.mkFins(fs);for(let i=n0;i<F.wave.length;i++)finKind(F.wave[i]);
   if(F.cracker)for(let i=c0;i<F.inner.children.length;i++){const o=F.inner.children[i];o.userData.wasVis=true;o.visible=false;}
   F.tails=null;if(F.ys!==undefined)poseYouth(F,F.ys,false);}
+// every fish in the tank is drawn at 90% of its old size
+const FSZ=0.9;
 function buildFish(lo){
   const Or=C('#F2801C'),Dp=C('#D9501A'),Gd=C('#F7BE62'),Cr=C('#FCE4BE'),Rd=C('#E2461A');
   const O=[0.95,0.5,0.12],P=[0.99,0.72,0.47],Wh=[1,0.96,0.9];
@@ -1164,7 +1176,7 @@ function buildFish(lo){
   R.mkFins('fan');
   const px=new THREE.Mesh(new THREE.SphereGeometry(0.9,10,8),PROXY);px.position.set(-0.4,0,0);px.scale.set(1.7,1.1,0.9);px.userData.part='body';px.userData.proxy=true;R.inner.add(px);
   R.g.scale.setScalar(0.434);
-  R.mouth=new V3(L+0.02,shift(1)+0.006,0);R.reach=(L+0.02)*0.434;
+  R.mouth=new V3(L+0.02,shift(1)+0.006,0);R.reach=(L+0.02)*0.434*FSZ;
   bg.userData.base0=bg.attributes.position.array.slice();
   R.wave.forEach(finKind);
   return R;
@@ -1279,6 +1291,11 @@ function blobLathe(parts,k,phiS,phiL){const lo=Math.min(...parts.map(p=>p[0]-p[1
 function grp(...a){const g=new THREE.Group();a.forEach(x=>g.add(x));return g;}
 const MCM={teak:0x8f8c88,walnut:0x5a6069,white:0xeef0f2,mustard:0x6f8fae,teal:0x3f7f86,orange:0x4f8f8a,brass:0xb9c2c8,black:0x2c3035};// cool tones: ash wood, slate, dusty blue, teal, chrome
 const fmD=c=>flatMat({color:c,side:THREE.DoubleSide});
+const VIC={wood:0x5a3a2e,woodL:0x7a5440,velvet:0x7a3442,velvetD:0x5a2430,brass:0xb89a5a,marble:0xe8e2da};
+const GOT={oak:0x4a3c30,oakL:0x6a5644,dark:0x241e1a,cloth:0x5e2a32,stone:0x9a968e,iron:0x2e2c2c,green:0x34503f};
+// a pointed (gothic) arch outline: straight sides up to spring height sh, then two arcs meeting at the top
+function gArch(w,h,sh){const s=new THREE.Shape(),hw=w/2,top=h-sh;s.moveTo(-hw,0);s.lineTo(hw,0);s.lineTo(hw,sh);s.quadraticCurveTo(hw,sh+top*0.75,0,h);s.quadraticCurveTo(-hw,sh+top*0.75,-hw,sh);s.closePath();return s;}
+function gArchRing(w,h,sh,t){const s=gArch(w,h,sh),hl=gArch(w-2*t,h-2*t,sh-t);s.holes.push(new THREE.Path(hl.getPoints().map(p=>new THREE.Vector2(p.x,p.y+t))));return s;}
 // a tapered round leg from (x,0,z) splayed outward by (ax, az)
 function mcmLeg(x,z,h,ax,az,col,r0,r1){const m=new THREE.Mesh(new THREE.CylinderGeometry(r0||0.007,r1||0.0035,h,10),fm(col||MCM.teak));m.position.set(x+ax*h/2,h/2,z+az*h/2);m.rotation.set(az*1.0,0,-ax*1.0);return m;}
 // glow sticker shapes, unit size, flat in the x-y plane
@@ -1307,23 +1324,90 @@ const SHOP=[
    const deck=part(BOX,dk,0,0.05,0,0.28,0.008,0.1);deck.rotation.y=0.25;g.add(deck);const mast=part(CYL,dk,0.02,0.15,0,0.008,0.2,0.008);mast.rotation.z=-0.35;g.add(mast);
    const yard=part(CYL,dk,0.05,0.22,0,0.005,0.1,0.005);yard.rotation.x=Math.PI/2;yard.rotation.z=-0.35;g.add(yard);
    for(let i=0;i<3;i++){const p=part(BOX,w,-0.17+i*0.05,0.008,0.1+i*0.01,0.06,0.006,0.016);p.rotation.y=i*0.7;g.add(p);}return g;}},
+ // victorian parlour pieces: carved dark wood, buttoned velvet, brass - generic designs in the spirit of the era
+ {id:'chaise',sc:1.5,name:'velvet chaise',price:220,furn:'vic',make:()=>{const g=new THREE.Group();
+   g.add(part(BOX,VIC.wood,0,0.03,0,0.24,0.012,0.08));g.add(part(BOX,VIC.velvet,0,0.048,0,0.235,0.026,0.076));
+   for(let i=0;i<5;i++)g.add(part(SPH,VIC.velvetD,-0.08+i*0.04,0.062,0.005*(i%2),0.004,0.002,0.004));
+   // the curved head end and the low back rail
+   const hs=new THREE.Shape();hs.moveTo(0,0);hs.lineTo(0,0.06);hs.bezierCurveTo(0.005,0.11,0.06,0.11,0.06,0.075);hs.bezierCurveTo(0.06,0.06,0.045,0.05,0.04,0.035);hs.lineTo(0.04,0);hs.lineTo(0,0);
+   const hd=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:0.074,bevelEnabled:true,bevelSize:0.004,bevelThickness:0.004,bevelSegments:2}),fm(VIC.velvet));hd.position.set(-0.125,0.035,-0.037);g.add(hd);
+   const bk=part(BOX,VIC.velvet,-0.03,0.075,-0.034,0.17,0.04,0.012);bk.rotation.z=0.12;g.add(bk);{const _p=part(BOX,VIC.wood,-0.03,0.097,-0.034,0.17,0.006,0.016);_p.rotation.z=0.12;g.add(_p);}
+   for(const [x,z] of [[-0.11,-0.03],[0.11,-0.03],[-0.11,0.03],[0.11,0.03]]){const l=part(CONE,VIC.wood,x,0.012,z,0.009,0.026,0.009);l.rotation.x=Math.PI;g.add(l);g.add(part(SPH,VIC.brass,x,0.002,z,0.006,0.004,0.006));}{const _p=part(CYL,VIC.velvetD,0.1,0.07,0,0.016,0.07,0.016);_p.rotation.x=Math.PI/2;g.add(_p);}for(let i=0;i<9;i++)g.add(part(SPH,VIC.woodL,-0.11+i*0.0275,0.03,0.042,0.005,0.005,0.004));{const _p=part(BOX,VIC.brass,-0.03,0.1,-0.034,0.02,0.006,0.018);_p.rotation.z=0.12;g.add(_p);}return g;}},
+ {id:'parlortable',sc:1.5,name:'parlour table',price:180,furn:'vic',make:()=>{const g=new THREE.Group();
+   g.add(part(CYL,VIC.marble,0,0.15,0,0.085,0.01,0.085));g.add(part(CYL,VIC.wood,0,0.142,0,0.088,0.008,0.088));
+   const pr=[[0,0.03],[0.012,0.03],[0.02,0.045],[0.012,0.06],[0.016,0.09],[0.01,0.11],[0.018,0.13],[0.012,0.14],[0,0.14]].map(([r,y])=>new THREE.Vector2(r,y));g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,14),fm(VIC.wood)));
+   // three splayed legs curving down from the column to brass feet
+   for(let i=0;i<3;i++){const a=i/3*Math.PI*2,o=new THREE.Group();o.rotation.y=a;const cv=new THREE.QuadraticBezierCurve3(new V3(0.008,0.045,0),new V3(0.05,0.045,0),new V3(0.068,0.008,0));
+     o.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,0.006,6,false),fm(VIC.wood)));o.add(part(SPH,VIC.brass,0.068,0.006,0,0.008,0.006,0.008));g.add(o);}{const _p=part(new THREE.TorusGeometry(1,0.12,6,32),VIC.woodL,0,0.137,0,0.084,0.084,0.084);_p.rotation.x=Math.PI/2;g.add(_p);}for(let i=0;i<12;i++){const a=i/12*Math.PI*2;g.add(part(SPH,VIC.woodL,Math.cos(a)*0.08,0.13,Math.sin(a)*0.08,0.005,0.007,0.005));}g.add(part(SPH,VIC.brass,0,0.098,0,0.016,0.008,0.016));return g;}},
+ {id:'balloonchair',sc:1.5,name:'balloon-back chair',price:160,furn:'vic',make:()=>{const g=new THREE.Group();
+   g.add(part(BOX,VIC.velvet,0,0.075,0.005,0.075,0.016,0.07));g.add(part(BOX,VIC.wood,0,0.064,0.005,0.08,0.008,0.075));
+   for(const [x,z] of [[-0.032,-0.028],[0.032,-0.028]])g.add(part(CYL,VIC.wood,x,0.032,z,0.006,0.064,0.006));
+   for(const x of [-0.032,0.032]){const l=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.004,0.064,8),fm(VIC.wood));l.position.set(x,0.032,0.036);l.rotation.x=-0.12;g.add(l);}
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.036,0.006,8,24),fm(VIC.wood));ring.scale.set(1,1.15,1);ring.position.set(0,0.135,-0.032);g.add(ring);
+   const pad=new THREE.Mesh(new THREE.CircleGeometry(0.031,20),flatMat({color:VIC.velvet,side:THREE.DoubleSide}));pad.scale.set(1,1.15,1);pad.position.set(0,0.135,-0.033);g.add(pad);
+   g.add(part(BOX,VIC.wood,0,0.09,-0.032,0.03,0.022,0.006));g.add(part(SPH,VIC.woodL,0,0.18,-0.032,0.012,0.008,0.006));g.add(part(SPH,VIC.woodL,-0.014,0.176,-0.032,0.006,0.005,0.005));g.add(part(SPH,VIC.woodL,0.014,0.176,-0.032,0.006,0.005,0.005));for(const x of [-0.032,0.032])g.add(part(SPH,VIC.woodL,x,0.03,0.034,0.009,0.012,0.009));for(let i=0;i<5;i++)g.add(part(SPH,VIC.brass,-0.03+i*0.015,0.064,0.042,0.003,0.003,0.003));return g;}},
+ {id:'oillamp',sc:1.5,name:'oil lamp',price:150,furn:'vic',glow:[1,0.93,0.8],make:()=>{const g=new THREE.Group();
+   const pr=[[0,0],[0.045,0],[0.048,0.006],[0.02,0.016],[0.012,0.04],[0.036,0.07],[0.036,0.085],[0.016,0.1],[0.012,0.11],[0,0.11]].map(([r,y])=>new THREE.Vector2(r,y));g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,20),fm(VIC.brass)));
+   const gl=new THREE.Mesh(new THREE.SphereGeometry(0.042,20,14),flatMat({color:0xf6e8d4,transparent:true,opacity:0.86}));gl.position.y=0.16;g.add(gl);
+   g.add(part(CYL,0xf3eee6,0,0.205,0,0.014,0.04,0.014));g.add(part(SPH,0xfff2c8,0,0.15,0,0.012,0.018,0.012));{const _p=part(new THREE.TorusGeometry(1,0.25,6,20),VIC.velvet,0,0.077,0,0.037,0.037,0.037);_p.rotation.x=Math.PI/2;g.add(_p);}{const _p=part(new THREE.TorusGeometry(1,0.3,6,20),VIC.brass,0,0.122,0,0.03,0.03,0.03);_p.rotation.x=Math.PI/2;g.add(_p);}g.add(part(BOX,VIC.brass,0.03,0.105,0,0.012,0.006,0.006));return g;}},
+ {id:'curio',sc:1.5,name:'curio cabinet',price:260,furn:'vic',make:()=>{const g=new THREE.Group();
+   g.add(part(BOX,VIC.wood,0,0.012,0,0.13,0.024,0.07));g.add(part(BOX,VIC.wood,0,0.24,0,0.136,0.016,0.074));
+   const ar=new THREE.Shape();ar.moveTo(-0.068,0);ar.lineTo(0.068,0);ar.lineTo(0.068,0.008);ar.quadraticCurveTo(0,0.05,-0.068,0.008);ar.closePath();const crest=new THREE.Mesh(new THREE.ExtrudeGeometry(ar,{depth:0.01,bevelEnabled:false}),fm(VIC.wood));crest.position.set(0,0.248,0.026);g.add(crest);
+   for(const x of [-0.06,0.06])g.add(part(BOX,VIC.wood,x,0.126,0,0.01,0.21,0.066));g.add(part(BOX,VIC.woodL,0,0.126,-0.03,0.11,0.21,0.004));
+   const gp=new THREE.Mesh(new THREE.PlaneGeometry(0.11,0.2),flatMat({color:0xdfe8ec,transparent:true,opacity:0.35,side:THREE.DoubleSide}));gp.position.set(0,0.126,0.034);g.add(gp);
+   for(const y of [0.08,0.15])g.add(part(BOX,VIC.woodL,0,y,0,0.11,0.004,0.06));
+   g.add(part(SPH,0xe7e2da,-0.025,0.094,0,0.012,0.012,0.012));g.add(part(CYL,0x8fb0c4,0.025,0.098,0,0.01,0.03,0.01));g.add(part(CONE,0xc9a85a,0,0.168,0,0.012,0.032,0.012));
+   g.add(part(SPH,VIC.brass,0.045,0.13,0.036,0.004,0.004,0.004));for(const [x,z] of [[-0.055,-0.025],[0.055,-0.025],[-0.055,0.025],[0.055,0.025]])g.add(part(SPH,VIC.wood,x,0.0,z,0.012,0.01,0.012));g.add(part(BOX,VIC.woodL,0,0.126,0.035,0.004,0.2,0.004));g.add(part(SPH,VIC.brass,0,0.258,0.03,0.006,0.006,0.006));for(const x of [-0.05,0.05])g.add(part(SPH,VIC.brass,x,0.262,0.02,0.005,0.005,0.005));return g;}},
+ // gothic revival: pointed arches, tracery and dark oak - generic designs in the spirit of the style
+ {id:'gothchair',sc:1.5,name:'arched high-back chair',price:200,furn:'goth',make:()=>{const g=new THREE.Group();
+   g.add(part(BOX,GOT.oak,0,0.07,0.005,0.08,0.012,0.074));g.add(part(BOX,GOT.cloth,0,0.08,0.005,0.07,0.008,0.064));
+   for(const [x,z] of [[-0.034,0.034],[0.034,0.034]])g.add(part(BOX,GOT.oak,x,0.035,z,0.008,0.07,0.008));
+   const bk=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.08,0.2,0.13),{depth:0.008,bevelEnabled:false}),fm(GOT.oak));bk.position.set(0,0,-0.038);g.add(bk);
+   const in1=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.05,0.155,0.11),{depth:0.002,bevelEnabled:false}),fm(GOT.cloth));in1.position.set(0,0.08,-0.029);g.add(in1);
+   for(const x of [-0.044,0.044]){g.add(part(BOX,GOT.oak,x,0.105,-0.034,0.008,0.21,0.008));g.add(part(CONE,GOT.oak,x,0.222,-0.034,0.006,0.026,0.006));}for(const x of [-0.04,0.04]){g.add(part(BOX,GOT.oak,x,0.105,-0.004,0.008,0.006,0.07));g.add(part(BOX,GOT.oak,x,0.09,0.028,0.006,0.03,0.006));}{const q=new THREE.Group();q.position.set(0,0.17,-0.027);for(let i=0;i<4;i++){const a=i/4*Math.PI*2;q.add(part(new THREE.TorusGeometry(1,0.22,5,14),GOT.oakL,Math.cos(a)*0.009,Math.sin(a)*0.009,0,0.008,0.008,0.008));}g.add(q);}g.add(part(BOX,GOT.oakL,0,0.02,0.034,0.07,0.006,0.006));for(const x of [-0.034,0.034])g.add(part(BOX,GOT.oakL,x,0.02,0,0.006,0.006,0.07));return g;}},
+ {id:'lancetcase',sc:1.5,name:'lancet bookcase',price:280,furn:'goth',make:()=>{const g=new THREE.Group();
+   g.add(part(BOX,GOT.oak,0,0.11,-0.004,0.15,0.22,0.06));
+   for(const x of [-0.037,0.037]){const op=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.058,0.17,0.12),{depth:0.004,bevelEnabled:false}),fm(GOT.dark));op.position.set(x,0.03,0.024);g.add(op);
+     const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(gArchRing(0.064,0.178,0.124,0.006),{depth:0.006,bevelEnabled:false}),fm(GOT.oakL));fr.position.set(x,0.026,0.026);g.add(fr);
+     for(let i=0;i<3;i++){const y=0.04+i*0.042;g.add(part(BOX,GOT.oakL,x,y,0.026,0.054,0.004,0.004));
+       for(let k=0;k<5;k++)g.add(part(BOX,[GOT.cloth,GOT.stone,0x7a6a52,GOT.green,0x5c4a3a][(k+i)%5],x-0.02+k*0.01,y+0.016,0.02,0.007,0.028+(k%2)*0.004,0.02));}}
+   const cap=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.16,0.05,0.0),{depth:0.064,bevelEnabled:false}),fm(GOT.oak));cap.position.set(0,0.22,-0.034);g.add(cap);
+   for(const x of [-0.075,0,0.075])g.add(part(CONE,GOT.oak,x,0.235+(x?0:0.03),0.0,0.008,0.03,0.008));g.add(part(BOX,GOT.oakL,0,0.006,0,0.162,0.012,0.068));for(const x of [-0.075,0.075])for(let k=0;k<3;k++)g.add(part(SPH,GOT.oakL,x+(x>0?0.005:-0.005),0.244+k*0.008,0,0.004,0.003,0.004));g.add(part(BOX,GOT.oakL,0,0.215,0.026,0.15,0.006,0.006));for(const x of [-0.037,0.037]){const q=new THREE.Group();q.position.set(x,0.2,0.028);for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/2;q.add(part(new THREE.TorusGeometry(1,0.22,5,12),GOT.oakL,Math.cos(a)*0.006,Math.sin(a)*0.006,0,0.005,0.005,0.005));}g.add(q);}return g;}},
+ {id:'candelabra',sc:1.5,name:'iron candelabra',price:170,furn:'goth',glow:[1,0.9,0.7],make:()=>{const g=new THREE.Group(),ir=GOT.iron;
+   g.add(part(CYL,ir,0,0.006,0,0.045,0.012,0.045));g.add(part(CYL,ir,0,0.1,0,0.006,0.18,0.006));
+   for(const sx of [-1,1]){const arm=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.004,6,14,Math.PI*0.5),fm(ir));arm.position.set(sx*0.035,0.15,0);arm.rotation.z=sx>0?Math.PI:-Math.PI/2;arm.rotation.z=sx>0?Math.PI*1.5:Math.PI;g.add(arm);
+     g.add(part(CYL,ir,sx*0.07,0.152,0,0.012,0.006,0.012));g.add(part(CYL,0xf1ebe0,sx*0.07,0.178,0,0.007,0.046,0.007));g.add(part(SPH,0xffd98a,sx*0.07,0.207,0,0.004,0.009,0.004));}
+   g.add(part(CYL,ir,0,0.19,0,0.012,0.006,0.012));g.add(part(CYL,0xf1ebe0,0,0.216,0,0.007,0.046,0.007));g.add(part(SPH,0xffd98a,0,0.245,0,0.004,0.009,0.004));
+   for(let i=0;i<4;i++){const a=i/4*Math.PI*2;g.add(part(SPH,ir,Math.cos(a)*0.012,0.06,Math.sin(a)*0.012,0.004,0.01,0.004));}for(const x of [-0.07,0,0.07]){const y=x?0.155:0.193;g.add(part(CYL,GOT.iron,x,y,0,0.016,0.003,0.016));g.add(part(SPH,0xf1ebe0,x+0.006,y+0.014,0.004,0.003,0.008,0.003));}for(let i=0;i<3;i++){const a=i/3*Math.PI*2;g.add(part(SPH,GOT.iron,Math.cos(a)*0.04,0.004,Math.sin(a)*0.04,0.01,0.006,0.01));}g.add(part(SPH,GOT.iron,0,0.11,0,0.012,0.016,0.012));return g;}},
+ {id:'rosewindow',sc:1.5,name:'rose window screen',price:240,furn:'goth',make:()=>{const g=new THREE.Group();
+   g.add(part(BOX,GOT.oak,0,0.006,0,0.15,0.012,0.04));for(const x of [-0.068,0.068])g.add(part(BOX,GOT.oak,x,0.1,0,0.012,0.19,0.012));
+   const C=[0x6f2a35,0x2f4f6f,0x3f6a52,0xb08a3e,0x55407a,0x6f2a35,0x2f4f6f,0x3f6a52],o=new THREE.Group();o.position.y=0.12;g.add(o);
+   o.add(part(new THREE.TorusGeometry(1,0.08,6,28),GOT.stone,0,0,0,0.062,0.062,0.062));
+   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,p=new THREE.Mesh(new THREE.CircleGeometry(0.018,14),flatMat({color:C[i],transparent:true,opacity:0.85,side:THREE.DoubleSide}));p.position.set(Math.cos(a)*0.036,Math.sin(a)*0.036,0);o.add(p);
+     const sp=part(BOX,GOT.stone,Math.cos(a)*0.03,Math.sin(a)*0.03,0.001,0.004,0.06,0.004);sp.rotation.z=a+Math.PI/2;o.add(sp);}
+   const ct=new THREE.Mesh(new THREE.CircleGeometry(0.014,14),flatMat({color:0xc9a85a,side:THREE.DoubleSide}));ct.position.z=0.002;o.add(ct);for(const x of [-0.068,0.068]){g.add(part(CONE,GOT.oak,x,0.21,0,0.01,0.03,0.01));g.add(part(SPH,GOT.oakL,x,0.193,0,0.009,0.006,0.009));}g.add(part(BOX,GOT.oak,0,0.05,0,0.136,0.008,0.008));{const ar=new THREE.Mesh(new THREE.ExtrudeGeometry(gArchRing(0.136,0.2,0.12,0.008),{depth:0.006,bevelEnabled:false}),fm(GOT.oakL));ar.position.set(0,0.0,-0.004);g.add(ar);}return g;}},
+ {id:'trefoiltable',sc:1.5,name:'trefoil side table',price:150,furn:'goth',make:()=>{const g=new THREE.Group();
+   const sh=new THREE.Shape();for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/2;sh.absarc(Math.cos(a)*0.03,Math.sin(a)*0.03,0.04,a-Math.PI*0.75,a+Math.PI*0.75,false);}
+   const top=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.012,bevelEnabled:true,bevelSize:0.003,bevelThickness:0.003,bevelSegments:2}),fm(GOT.oak));top.rotation.x=-Math.PI/2;top.position.y=0.135;g.add(top);
+   g.add(part(BOX,GOT.oak,0,0.07,0,0.016,0.13,0.016));for(let i=0;i<3;i++){const a=i/3*Math.PI*2,f=part(BOX,GOT.oak,Math.cos(a)*0.03,0.01,Math.sin(a)*0.03,0.07,0.012,0.012);f.rotation.y=-a;g.add(f);}
+   const ap=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.012,0.05,0.032),{depth:0.002,bevelEnabled:false}),fm(GOT.dark));ap.position.set(0,0.045,0.008);g.add(ap);for(let i=0;i<3;i++){const a=i/3*Math.PI*2;g.add(part(CONE,GOT.oakL,Math.cos(a)*0.065,0.005,Math.sin(a)*0.065,0.008,0.012,0.008));}g.add(part(CYL,GOT.oakL,0,0.123,0,0.03,0.008,0.03));for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/3,b=part(BOX,GOT.oakL,Math.cos(a)*0.004,0.1,Math.sin(a)*0.004,0.004,0.03,0.004);g.add(b);}return g;}},
  // mid-century modern pieces in the spirit of the era - generic designs, no designer names or copied models; sized for a nearly grown goldfish
- {id:'pedestal',sc:1.5,name:'pedestal table',price:140,mcm:true,make:()=>{const g=new THREE.Group(),pr=[[0,0],[0.085,0],[0.086,0.006],[0.05,0.016],[0.022,0.045],[0.013,0.09],[0.016,0.12],[0.04,0.148],[0,0.148]].map(([r,y])=>new THREE.Vector2(r,y));
+ {id:'pedestal',sc:1.5,name:'pedestal table',price:140,mcm:true,furn:'mcm',make:()=>{const g=new THREE.Group(),pr=[[0,0],[0.085,0],[0.086,0.006],[0.05,0.016],[0.022,0.045],[0.013,0.09],[0.016,0.12],[0.04,0.148],[0,0.148]].map(([r,y])=>new THREE.Vector2(r,y));
    g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,28),fm(0xe4e8ec)));g.add(part(CYL,MCM.white,0,0.155,0,0.12,0.012,0.12));g.add(part(CYL,0xcfd5da,0,0.149,0,0.121,0.002,0.121));return g;}},
- {id:'boomerang',sc:1.5,name:'boomerang table',price:150,mcm:true,make:()=>{const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(-0.15,0.02);sh.bezierCurveTo(-0.16,0.09,-0.06,0.1,0,0.05);sh.bezierCurveTo(0.05,0.01,0.12,0.08,0.16,0.03);sh.bezierCurveTo(0.2,-0.02,0.13,-0.09,0.04,-0.07);sh.bezierCurveTo(-0.04,-0.05,-0.14,-0.08,-0.15,0.02);
+ {id:'boomerang',sc:1.5,name:'boomerang table',price:150,mcm:true,furn:'mcm',make:()=>{const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(-0.15,0.02);sh.bezierCurveTo(-0.16,0.09,-0.06,0.1,0,0.05);sh.bezierCurveTo(0.05,0.01,0.12,0.08,0.16,0.03);sh.bezierCurveTo(0.2,-0.02,0.13,-0.09,0.04,-0.07);sh.bezierCurveTo(-0.04,-0.05,-0.14,-0.08,-0.15,0.02);
    const top=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.012,bevelEnabled:true,bevelThickness:0.003,bevelSize:0.003,bevelSegments:2,curveSegments:16}),fm(MCM.walnut));top.rotation.x=-Math.PI/2;top.position.y=0.105;g.add(top);
    [[-0.12,0.02,-0.3,-0.12],[0.12,0.03,0.3,-0.1],[0.03,-0.055,0.05,0.3]].forEach(([x,z,ax,az])=>{g.add(mcmLeg(x+ax*0.08,-z+az*0.08,0.105,-ax*0.25,az*0.25,MCM.black,0.006,0.004));});return g;}},
- {id:'shellchair',sc:1.5,name:'shell chair',price:160,mcm:true,make:()=>{const g=new THREE.Group();
+ {id:'shellchair',sc:1.5,name:'shell chair',price:160,mcm:true,furn:'mcm',make:()=>{const g=new THREE.Group();
    // a scooped seat that curves up into the back and arms, on four splayed wooden legs
    const seat=new THREE.Mesh(new THREE.SphereGeometry(1,28,10,0,Math.PI*2,Math.PI*0.55,Math.PI*0.3),fmD(MCM.mustard));seat.scale.set(0.09,0.07,0.085);seat.position.set(0,0.19,0);g.add(seat);
    const back=new THREE.Mesh(new THREE.SphereGeometry(1,28,12,Math.PI*1.02,Math.PI*0.96,Math.PI*0.12,Math.PI*0.43),fmD(MCM.mustard));back.scale.set(0.09,0.1,0.085);back.position.set(0,0.19,0);g.add(back);
    g.add(part(CYL,0x5a6069,0,0.128,0,0.014,0.008,0.014));g.add(part(SPH,0xdde3e8,0,0.153,0.008,0.07,0.012,0.062));
    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>g.add(mcmLeg(sx*0.06,sz*0.055,0.13,-sx*0.3,-sz*0.28,MCM.teak)));return g;}},
- {id:'credenza',sc:1.5,name:'credenza',price:200,mcm:true,make:()=>{const g=new THREE.Group(),W=0.3,H=0.085,D=0.09,y0=0.05;
+ {id:'credenza',sc:1.5,name:'credenza',price:200,mcm:true,furn:'mcm',make:()=>{const g=new THREE.Group(),W=0.3,H=0.085,D=0.09,y0=0.05;
    g.add(part(BOX,MCM.walnut,0,y0+H/2,0,W,H,D));
    const cols=[MCM.teak,MCM.orange,MCM.teak,MCM.white];for(let i=0;i<4;i++){const x=-W/2+W/8+i*W/4;g.add(part(BOX,cols[i],x,y0+H/2,D/2+0.002,W/4-0.006,H-0.012,0.004));g.add(part(CYL,MCM.brass,x+(i%2?-1:1)*0.025,y0+H/2,D/2+0.006,0.004,0.003,0.004));}
    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>g.add(mcmLeg(sx*(W/2-0.015),sz*(D/2-0.01),y0,-sx*0.2,-sz*0.2,MCM.walnut,0.006,0.0035)));return g;}},
- {id:'sunburst',sc:1.5,name:'sunburst clock',price:120,mcm:true,make:()=>{const g=new THREE.Group(),c=new THREE.Group();c.position.y=0.15;g.add(c);
+ {id:'sunburst',sc:1.5,name:'sunburst clock',price:120,mcm:true,furn:'mcm',make:()=>{const g=new THREE.Group(),c=new THREE.Group();c.position.y=0.15;g.add(c);
    c.add(part(CYL,MCM.brass,0,0,0,0.03,0.008,0.03));c.children[0].rotation.x=Math.PI/2;c.add(part(CYL,MCM.white,0,0,0.005,0.022,0.004,0.022));c.children[1].rotation.x=Math.PI/2;
    const hd=part(BOX,MCM.black,0,0.007,0.008,0.002,0.016,0.002);c.add(hd);const hd2=part(BOX,MCM.black,0.005,0.002,0.008,0.012,0.002,0.002);hd2.rotation.z=0.4;c.add(hd2);
    for(let i=0;i<12;i++){const a=i/12*Math.PI*2,L=i%2?0.06:0.075,rd=new THREE.Mesh(new THREE.CylinderGeometry(0.0022,0.0022,L,6),fm(MCM.brass));rd.position.set(Math.cos(a)*(0.03+L/2),Math.sin(a)*(0.03+L/2),0);rd.rotation.z=a-Math.PI/2;c.add(rd);
@@ -1924,7 +2008,7 @@ function animate(dt){CUR.mouth=damp(CUR.mouth,0,8,dt);CUR.burst=damp(CUR.burst,0
   // eyes: tiny darting movements and a glance toward what the fish is watching
   S.eyeT=(S.eyeT||0)-dt;if(S.eyeT<=0){S.eyeT=rnd(1.4,4);S.eyeDX=rnd(-0.8,0.8);S.eyeDY=rnd(-0.4,0.4);}
   {const st=growStage()/10;S.grow=S.grow===undefined?st:damp(S.grow,st,1.2,dt);const y=1-S.grow;
-    const Y=poseYouth(R,S.grow*10,false);R.g.scale.setScalar(0.434*Y.size);S.yShape=Y;
+    const Y=poseYouth(R,S.grow*10,false);R.g.scale.setScalar(0.434*FSZ*Y.size);S.yShape=Y;
     // a young fish plays with a smaller pebble that grows along with it
     if(BALL){const br=0.1*(0.45+0.55*S.grow);if(Math.abs(br-BALL.r)>1e-4){BALL.m.scale.setScalar(br/0.1);BALL.floor+=br-BALL.r;if(!BALL.held&&BALL.pos.y<BALL.floor)BALL.pos.y=BALL.floor;BALL.r=br;}}
     if(R.lookStage!==growStage()){R.lookStage=growStage();applyLook();}}
@@ -2055,14 +2139,24 @@ const ACH=[
   {id:'tre6',ty:'treasure',g:6,xp:200},{id:'tre12',ty:'treasure',g:12,xp:500},{id:'tre18',ty:'treasure',g:18,xp:1200}];
 const ACHN={eat:'flakes eaten',catch:'lure catches',trick:'tricks',heapsize:'heap size',smudge:'smudges wiped',streak:'days in a row',stamps:'stamps',treasure:'treasures found'};
 // little line pictures for each kind of task, so the lists read at a glance
-const ICO={eat:'<path d="M7 9l3-2 1 3-3 1zM13 6l3 1-1 3-2-1zM10 14l3-1 1 3-3 1zM16 12l2 2-2 2-1-2z"/>',smudge:'<path d="M5 18c4-1 6-5 9-9l3 3c-4 3-8 5-9 9z"/><path d="M16 5l3 3"/>',
-  catch:'<path d="M12 3v9a3 3 0 1 1-3-3"/><circle cx="12" cy="3" r="1"/>',hello:'<path d="M8 13V7a1.5 1.5 0 0 1 3 0v5M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V7a1.5 1.5 0 0 1 3 0v6c0 4-2 7-6 7-3 0-4-2-6-5l-1-2a1.4 1.4 0 0 1 2.4-1.4L8 13"/>',
-  lead:'<path d="M4 16c3-6 6 2 9-4s5-4 7-6"/><circle cx="20" cy="6" r="1.2"/>',trick:'<path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6z"/><path d="M18 16l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>',
-  bump:'<circle cx="9" cy="14" r="4.5"/><path d="M16 7c1.5 1 2.5 2.5 2.8 4M18 4.5c2 1.4 3.2 3.4 3.5 5.8"/>',pebble:'<path d="M5 18c0-2 2-3 4-3s3 1 3 3zM12 18c0-2.5 2-4 4-4s3.5 1.5 3.5 4zM8 14c0-2 1.7-3 3.5-3S15 12 15 13.5"/>',
-  heapsize:'<path d="M5 18c0-2 2-3 4-3s3 1 3 3zM12 18c0-2.5 2-4 4-4s3.5 1.5 3.5 4zM8 14c0-2 1.7-3 3.5-3S15 12 15 13.5"/>',needs:'<path d="M12 19s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 7a3.8 3.8 0 0 1 7 2.5C19 14.6 12 19 12 19z"/>',
-  sleep:'<path d="M17 15A7 7 0 0 1 9 5a7 7 0 1 0 8 10z"/>',streak:'<path d="M12 21c-4 0-6-2.6-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4.5 2.5 7 0 3.4-2 6-6 6z"/>',
-  stamps:'<circle cx="12" cy="12" r="8"/><path d="M8 12c1.2-2 2.8-2.9 4.6-2.7 1.5.2 2.6 1.3 2.7 2.7-.1 1.4-1.2 2.5-2.7 2.7-1.8.2-3.4-.7-4.6-2.7zM8 12l-2.5-2v4z"/>',treasure:'<path d="M12 5l-7 8h14zM5 13c0 3 3 6 7 6s7-3 7-6"/><path d="M12 5v14M8.5 9l3.5 10M15.5 9L12 19"/>'};
-const ico=ty=>'<svg class="mi2" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[ty]||'')+'</svg>';
+// little hand-drawn pictures for each kind of task: one or two soft strokes each, so the lists read at a glance
+const ICO={
+  all:'<path d="M12 4.2c4.6-.2 7.9 3.3 7.8 7.7-.1 4.4-3.6 7.9-8 7.9S4.2 16.4 4.2 12C4.3 7.7 7.6 4.4 12 4.2z"/><path d="M8.6 12.3c1 .9 1.8 1.8 2.5 2.6 1.4-2.2 2.9-4 4.6-5.4"/>',
+  eat:'<path d="M7.5 9.6c.3-1.3 2-1.6 2.6-.5.6 1.1-.4 2.4-1.6 2.1-.8-.2-1.2-.9-1-1.6zM14.2 7.4c.6-1 2.2-.8 2.4.4.2 1.1-1 1.9-2 1.4-.6-.3-.8-1.2-.4-1.8zM11.6 15.2c.4-1.2 2.1-1.3 2.6-.2.5 1-.5 2.2-1.6 1.9-.8-.2-1.2-1-1-1.7z"/>',
+  smudge:'<path d="M5 15.5c2.4-1.8 4.3-1.6 6.1-.2 1.8 1.3 3.8 1.5 7.4-.8"/><path d="M15.5 6.5c.9 1.4 1.4 2.4 1.4 3.2 0 .9-.7 1.5-1.5 1.5s-1.5-.6-1.5-1.5c0-.8.6-1.8 1.6-3.2z"/>',
+  catch:'<path d="M12.5 3.8v8.4c0 2.1-1.4 3.6-3.3 3.6-1.6 0-2.8-1.2-2.8-2.7"/><path d="M6.4 13.1l-1-1.6"/>',
+  hello:'<path d="M5.2 11.4c0-3.6 3-6.2 6.9-6.2s6.9 2.6 6.9 6.1-3 6.1-6.9 6.1c-.9 0-1.8-.1-2.6-.4L6 18.3l.9-2.8c-1-1.1-1.7-2.5-1.7-4.1z"/>',
+  lead:'<path d="M4.5 16.5c2.2-3.6 4.2-4.4 6-2.4 1.8 2 3.6 1.1 5.4-2.6 1-2 2.1-3.3 3.6-3.6"/>',
+  trick:'<path d="M12 4.5c.5 3.4 1.7 5.3 5.5 6.3-3.8 1-5 2.9-5.5 6.7-.5-3.8-1.7-5.7-5.5-6.7 3.8-1 5-2.9 5.5-6.3z"/>',
+  bump:'<path d="M9.3 9.6c2.6-.1 4.5 1.9 4.4 4.3-.1 2.4-2.1 4.2-4.5 4.1-2.4 0-4.2-1.9-4.1-4.3.1-2.3 1.9-4 4.2-4.1z"/><path d="M15.8 7.2c1 .5 1.8 1.4 2.2 2.6"/>',
+  pebble:'<path d="M5.2 17.6c.2-1.6 1.6-2.4 3.3-2.4s3 .8 3.1 2.4zM12.2 17.6c.2-1.9 1.8-3 3.6-3s3.2 1.1 3.3 3zM8.4 13.8c.3-1.6 1.7-2.5 3.4-2.4 1.6.1 2.8 1 2.9 2.4"/>',
+  needs:'<path d="M12 18.6c-3.8-2.5-6.8-5.1-6.8-8.2 0-2.1 1.5-3.6 3.4-3.6 1.4 0 2.6.8 3.4 2 .8-1.2 2-2 3.4-2 1.9 0 3.4 1.5 3.4 3.6 0 3.1-3 5.7-6.8 8.2z"/>',
+  sleep:'<path d="M15.8 15.6c-4.4.6-7.9-2.6-7.6-6.9.1-1.4.6-2.6 1.4-3.6-3 .9-4.9 3.6-4.7 6.7.3 3.6 3.4 6.4 7 6.2 1.6-.1 3-.9 3.9-2.4z"/>',
+  streak:'<path d="M12 19.6c-3.2 0-5.4-2.1-5.4-5 0-3.1 2.7-4.7 3.6-8.1 2.2 1.2 3.2 3 3.2 4.6.8-.6 1.3-1.4 1.4-2.4 1.6 1.3 2.6 3.4 2.6 5.6 0 3.1-2.2 5.3-5.4 5.3z"/>',
+  stamps:'<path d="M12 4.4c4.4-.1 7.6 3.2 7.6 7.5 0 4.2-3.3 7.6-7.6 7.6-4.2 0-7.5-3.3-7.5-7.6 0-4.2 3.3-7.4 7.5-7.5z"/><path d="M9.4 12c.9-1.3 2.1-1.9 3.3-1.8 1.1.1 2 .8 2.2 1.8-.2 1-1.1 1.7-2.2 1.8-1.2.1-2.4-.5-3.3-1.8z"/>',
+  treasure:'<path d="M4.8 15.8c.6-5 3.4-8.6 7.2-8.6s6.6 3.6 7.2 8.6c-2.4.9-4.8 1.3-7.2 1.3s-4.8-.4-7.2-1.3z"/><path d="M12 7.3v9.7M8.4 8.9l1.6 8M15.6 8.9l-1.6 8"/>'};
+ICO.heapsize=ICO.pebble;
+const ico=ty=>'<svg class="mi2" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[ty]||'')+'</svg>';
 const bar=(v,g)=>'<i class="pb"><b style="width:'+Math.round(100*Math.min(1,v/g))+'%"></b></i>';
 const PASSIVE={eat:1,hello:1,trick:2,catch:2,smudge:2,pebble:1};
 let USER=null,PROG=null,cloudT=0,cloudDirty=false,lastChange=0,pushT=0,SYNC={ok:null,msg:'',t:0};
@@ -2247,18 +2341,22 @@ function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;
       im.style.width='100%';const t=document.createElement('i');t.style.fontStyle='normal';t.textContent=String(k*5);sp.append(im,t);el.appendChild(sp);}}
   $('#misTitle').textContent='level '+PROG.level+(PROG.level>=MAXL?' · max':'');
   $('#misXp').textContent=PROG.level>=MAXL?'Every level reached.':(PROG.exp+' / '+need(PROG.level)+' xp to level '+(PROG.level+1));
-  const ok='<svg class="ok" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+  const ok='<svg class="ok" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.4 12.6c1.4 1.1 2.6 2.4 3.6 3.8 2.6-4 5.6-7.2 9.6-9.6"/></svg>';
   // a row: picture, a couple of words, a progress bar, and the reward (or a tick)
-  const row=(ty,txt,v,g,right,done)=>'<div class="mrw'+(done?' done':'')+'">'+ico(ty)+'<span>'+txt+'</span>'+bar(done?g:v,g)+'<em>'+(done?ok:right)+'</em></div>';
+  // every row has the same shape: picture | name and count on one line, the bar under them | reward (or a tick)
+  const mid=(txt,v,g,done)=>'<div class="mt"><span class="nm">'+txt+'</span><span class="ct">'+(done?'':Math.min(v,g)+'/'+g)+'</span>'+bar(done?g:v,g)+'</div>';
+  const row=(ty,txt,v,g,right,done)=>'<div class="mrw'+(done?' done':'')+'">'+ico(ty)+mid(txt,v,g,done)+'<em>'+(done?ok:right)+'</em></div>';
+  const nd=d.ids.filter(id=>d.done[id]).length;
   $('#misList').innerHTML=d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id);return row(m.ty,m.s,d.prog[id]||0,m.g,m.xp+' xp',d.done[id]);}).join('')
-    +'<div class="mrw all'+(d.bonus?' done':'')+'"><span>all three</span><em>'+(d.bonus?ok:'+50 xp')+'</em></div>';
+    +row('all','all three',nd,3,'+50 xp',d.bonus);
   $('#syncInfo').textContent=!DB?'saved on this device':SYNC.ok===false?SYNC.msg:SYNC.ok?('saved online'+(SYNC.t?' \u00b7 '+new Date(SYNC.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')):'connecting to the online save\u2026';
   $('#misStreak').textContent=(PROG.streak.n||1)+' day'+(PROG.streak.n>1?'s':'')+' in a row · new missions at 5 am';
   const val=ty=>ty==='streak'?PROG.streak.n:ty==='heapsize'?PEBBLES.filter(p=>p.inPile).length:ty==='stamps'?sumBits():ty==='treasure'?Object.keys(dailyCounts()).length:(PROG.life[ty]||0);
+  for(const ty in ACHN)checkAch(ty,val(ty));// tiers added later are granted for what's already been done
   $('#achList').innerHTML=Object.keys(ACHN).map(ty=>{const L=ACH.filter(a=>a.ty===ty),nx=L.find(a=>!PROG.ach[a.id]),v=val(ty),
       dots='<small class="tier">'+L.map(a=>PROG.ach[a.id]?'\u25cf':'\u25cb').join('')+'</small>';
     // two to a line: picture, then the name with its tier dots over a bar, and the count
-    return '<div class="acell'+(nx?'':' done')+'">'+ico(ty)+'<div><span>'+ACHN[ty]+dots+'</span>'+bar(nx?v:1,nx?nx.g:1)+'</div><em>'+(nx?Math.min(v,nx.g)+'/'+nx.g:'')+'</em></div>';}).join('');}
+    return '<div class="acell'+(nx?'':' done')+'">'+ico(ty)+mid(ACHN[ty],nx?v:1,nx?nx.g:1,!nx)+'</div>';}).join('');}
 function sumBits(){let n=0;for(const k in PROG.att||{})n+=bitc(PROG.att[k]);return n;}
 function syncNow(){if(!USER)return;if(!DB){toast('saved on this device only');return;}SYNC={ok:null,msg:'',t:0};renderMissions();cloudDirty=true;cloudPut();
   setTimeout(()=>cloudGet(USER).then(c=>{if(takeMerged(c))toast('synced with your other devices');else toast('already up to date');renderMissions();},()=>{toast('couldn\u2019t reach the online save');renderMissions();}),900);}
@@ -2277,7 +2375,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201115038';
+const BUILD='20261201125701';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -2286,7 +2384,7 @@ setTimeout(checkBuild,1500);setInterval(checkBuild,10*60000);document.addEventLi
 /* ================= tank sheet ================= */
 /* the shop currency: pebbles. They pile up by themselves - steadily while the app is open, and faster while you're away (up to half a day's
    worth), so coming back always finds a handful waiting. Each device keeps its own tally of what it earned and spent, merged like xp. */
-const PEB_ON=45,PEB_OFF=30,PEB_CAP=1440;// one every 45 s while open; one every 30 s while away; at most 1440 for one absence
+const PEB_ON=90,PEB_OFF=60,PEB_CAP=720;// one every 90 s while open; one a minute while away; at most 720 for one absence
 const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 // saving pebbles only touches progress (merged per device), never the save's time of last change: otherwise every open tab or
 // waking phone would claim the newest save and an older copy could replace snails, stickers and the rest from another device
@@ -2322,12 +2420,13 @@ function porcRow(){const lk=lookOf(),row=$('#porcRow');row.hidden=lk.skin!=='por
   for(const [k,ko] of [['blue','파랑'],['green','초록'],['purple','보라']]){const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=PORC[k][0];b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',(lk.pc||'blue')===k);b.title=k;
     b.onclick=()=>{lookOf().pc=k;applyLook();persist();openSkins();};row.appendChild(b);}}
 function friendsFix(){if(save.hideFriends!==undefined)delete save.hideFriends;}
-function friendsLabel(){friendsFix();const L=save.friends||[],n=L.length,on=L.filter(f=>!f.hide).length;$('#friendsTxt').textContent=n?on+' of '+n+' shown · tap to choose':'little fish your friends send you swim here';}
+function friendsLabel(){friendsFix();const L=save.friends||[],ws=[...new Set(L.map(f=>f.from))],n=ws.length,on=ws.filter(w=>L.some(f=>f.from===w&&!f.hide)).length;$('#friendsTxt').textContent=n?on+' of '+n+' shown · tap to choose':'little fish your friends send you swim here';}
 function openFriends(){friendsFix();const el=$('#friendList');el.textContent='';
-  (save.friends||[]).forEach((f,i)=>{const b=document.createElement('button');b.type='button';if(f.hide)b.classList.add('off');const im=document.createElement('img');im.alt='';im.src=fthumb(f.look,fstage(f));
-    const t=document.createElement('span');t.textContent='@'+f.from+(f.hide?' · hidden':' · shown');b.append(im,t);
-    b.onclick=()=>{f.hide=!f.hide;persist();spawnFriends();openFriends();friendsLabel();
-};el.appendChild(b);});}
+  // one row per friend, however many fish they've sent: the newest fish is the picture, and the row shows or hides all of theirs
+  const by={};(save.friends||[]).forEach(f=>{(by[f.from]=by[f.from]||[]).push(f);});
+  for(const from in by){const L=by[from],f=L[L.length-1],hid=L.every(x=>x.hide),b=document.createElement('button');b.type='button';if(hid)b.classList.add('off');
+    const im=document.createElement('img');im.alt='';im.src=fthumb(f.look,fstage(f));const t=document.createElement('span');t.textContent='@'+from+(L.length>1?' \u00d7'+L.length:'')+(hid?' · hidden':' · shown');b.append(im,t);
+    b.onclick=()=>{const h=!hid;L.forEach(x=>x.hide=h);persist();spawnFriends();openFriends();friendsLabel();};el.appendChild(b);}}
 $('#viewL').onclick=()=>{S.viewH=(S.viewH===undefined?S.heading:S.viewH)+Math.PI/2;};
 $('#viewR').onclick=()=>{S.viewH=(S.viewH===undefined?S.heading:S.viewH)-Math.PI/2;};
 document.querySelectorAll('[data-gpturn]').forEach(b=>b.onclick=()=>{const o=GPLACE&&ITEMS_ON.find(x=>x.userData.item===GPLACE.it);if(!o)return;turnItem(o,+b.dataset.gpturn*Math.PI/8);o.userData.item.r=+o.rotation.y.toFixed(2);settleRings(ENV);computeObst();});
@@ -2819,12 +2918,16 @@ function renderDaily(){document.querySelectorAll('#dTabs [data-dt]').forEach(b=>
 function decoToggle(id){const t=save.tank;if(!t.owned[id])return;if(t.items.some(i=>i.id===id)){t.items=t.items.filter(i=>i.id!==id);t.gone=Object.assign({},t.gone,{[id]:Date.now()});rebuildTank();persist();}else placeItem(id);renderDaily();}
 
 let SHOPPG=0;
+const FURN_SETS=[['mcm','mid-century'],['vic','victorian'],['goth','gothic revival']];
 function renderShop(){const t=save.tank,th=makeThumbs();document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.pg===SHOPPG));
   $('#wallet').textContent=PROG?wallet()+' pebbles \u00b7 they pile up over time, faster while you\u2019re away':'sign in to collect decorations';
-  $('#shopList').innerHTML=(SHOPPG===2?[]:SHOPPG===3?SHOP.filter(d=>d.mcm):SHOPPG===4?SHOP.filter(d=>d.stk):SHOPPG===5?SHOP.filter(d=>d.grand):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.mcm&&!d.stk&&!d.grand)).map(d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
+  const card=d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
     const after=can?(()=>{let L=PROG.level,e=PROG.exp-d.price;while(e<0&&L>1){L--;e+=need(L);}return L;})():0;
     const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+' pebbles</button>':'<em>'+d.price+' pebbles</em>'+(PROG?'<small class="need">'+(d.price-wallet())+' more</small>':'')):d.stk?'<button data-stk="1">stick some on</button>':on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
-    return '<div class="item'+(!own&&!can?' locked':'')+'" data-id="'+d.id+'"><img src="'+th[d.id]+'" alt="'+d.name+'"><b>'+d.name+'</b>'+act+'</div>';}).join('')
+    return '<div class="item'+(!own&&!can?' locked':'')+'" data-id="'+d.id+'"><img src="'+th[d.id]+'" alt="'+d.name+'"><b>'+d.name+'</b>'+act+'</div>';};
+  // the furniture tab holds every set, each under its own little heading
+  $('#shopList').innerHTML=(SHOPPG===3?FURN_SETS.map(([k,n])=>'<p class="small shophead">'+n+'</p>'+SHOP.filter(d=>d.furn===k).map(card).join('')).join('')
+    :(SHOPPG===2?[]:SHOPPG===4?SHOP.filter(d=>d.stk):SHOPPG===5?SHOP.filter(d=>d.grand):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.furn&&!d.stk&&!d.grand)).map(card).join(''))
     +(SHOPPG!==2?'':'<p class="small shophead">won in duels · a new ring each win</p>'+RINGS.map((r,i)=>{const own=t.owned[r.id],on=t.items.some(x=>x.id===r.id),k=RINGS.filter(x=>t.owned[x.id]).length;
       return '<div class="item'+(own?'':' locked')+'" data-id="'+r.id+'"><img src="'+th[r.id]+'" alt="'+r.name+'"><b>'+r.name+'</b>'+(!own?'<small class="need">'+(i===k?'win your next duel':'win '+(i-k+1)+' more duels')+'</small>':on?'<button data-off="'+r.id+'">put away</button>':'<button data-on="'+r.id+'">place in tank</button>')+'</div>';}).join(''));}
 document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.onclick=()=>{SHOPPG=+b.dataset.pg;renderShop();});
@@ -2918,9 +3021,18 @@ $('#arrangeBtn').onclick=()=>setEdit('arrange');
 document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setEdit(b.dataset.e));
 $('#pebTab').onclick=()=>setEdit(S.pebMode&&tool==='peb'?S.pebMode:'add');
 // decorations you own that aren't in the tank: pick one and it appears in the tank, selected, ready to move
-function openOwned(){const t=save.tank,list=ALLDECO().filter(d=>!d.stk&&t.owned[d.id]&&!t.items.some(i=>i.id===d.id)),th=makeThumbs(),g=$('#ownGrid');g.textContent='';
+// which shelf a decoration sits on, for grouping lists
+const CATS=[['winter','winter'],['furniture','furniture'],['grand','grand'],['crystals','crystals'],['found','found'],['rings','rings']];
+function catOf(d){return RINGS.includes(d)?'rings':CRYSTALS.includes(d)?'crystals':d.grand?'grand':d.furn?'furniture':(TREASURES.includes(d)||SETREW.includes(d)||d.month)?'found':'winter';}
+// a tidy grid: a small heading per shelf, then same-sized tiles (picture, one-line name, optional second line)
+function tileGrid(el,list,sub,onTap){const th=makeThumbs();el.textContent='';
+  for(const [k,n] of CATS){const L=list.filter(d=>catOf(d)===k);if(!L.length)continue;const h=document.createElement('p');h.className='small tilehead';h.textContent=n;el.appendChild(h);
+    const g=document.createElement('div');g.className='tiles';el.appendChild(g);
+    for(const d of L){const b=document.createElement('button');b.type='button';b.className='tile';const im=document.createElement('img');im.alt='';im.src=th[d.id]||'';const nm=document.createElement('span');nm.textContent=d.name;b.append(im,nm);
+      const sb=sub&&sub(d);if(sb){const x=document.createElement('small');x.textContent=sb.t;b.appendChild(x);if(sb.off)b.disabled=true;}b.onclick=()=>onTap(d);g.appendChild(b);}}}
+function openOwned(){const t=save.tank,list=ALLDECO().filter(d=>!d.stk&&t.owned[d.id]&&!t.items.some(i=>i.id===d.id));
   $('#ownNote').textContent=list.length?'tap one to put it in the tank':'everything you own is already in the tank';
-  for(const d of list){const b=document.createElement('button');b.type='button';b.innerHTML='<img alt="" src="'+(th[d.id]||'')+'">';const sp=document.createElement('span');sp.textContent=d.name;b.appendChild(sp);b.onclick=()=>{$('#ownSheet').hidden=true;placeItem(d.id);};g.appendChild(b);}
+  tileGrid($('#ownGrid'),list,null,d=>{$('#ownSheet').hidden=true;placeItem(d.id);});
   $('#ownSheet').hidden=false;}
 $('#ownBtn').onclick=openOwned;$('#ownClose').onclick=()=>{$('#ownSheet').hidden=true;};
 $('#editDone').onclick=endEdit;
@@ -3224,7 +3336,7 @@ function spawnFriends(){// a respawn (new looks, cloud update) keeps each fish w
   const was={},fk=(it,i)=>(VISIT?VISIT.n:'')+'|'+(it.from||'')+'|'+i;FRIENDS.forEach(f=>{was[f.key]=f;});
   for(const f of FRIENDS){world.remove(f.g);freeTree(f.g);}FRIENDS=[];const list=(VISIT?VISIT.friends:save.friends)||[];let li=-1;
   if(!VISIT)friendsFix();
-  for(const it of list){li++;if(it.hide)continue;const st=fstage(it),F=buildFish(FRIENDS.length>=4),Yf=poseYouth(F,st,true);applyLook(F,it.look,st);F.g.scale.setScalar(0.434*youth(st).size*0.8);
+  for(const it of list){li++;if(it.hide)continue;const st=fstage(it),F=buildFish(FRIENDS.length>=4),Yf=poseYouth(F,st,true);applyLook(F,it.look,st);F.g.scale.setScalar(0.434*FSZ*youth(st).size*0.8);
     F.g.traverse(o=>{if(o.userData&&o.userData.proxy)o.visible=false;});
     const pos=new V3(rnd(-B.x*0.8,B.x*0.8),rnd(B.ymin,B.ymax-0.3),rnd(-1.2,0.5));F.g.position.copy(pos);world.add(F.g);
     {const key=fk(it,li),o=was[key],f={key,src:it,g:F.g,F,Y:Yf,pos,vel:new V3(),tgt:pos.clone(),head:rnd(0,6),ph:rnd(0,6),t:0};
@@ -3425,15 +3537,12 @@ function sendGift(kind,item,done){if(!VISIT||!DB||!USER)return;giftMsg('sending�
     .catch(()=>giftMsg('couldn’t reach the online save'));}
 function openGiftOut(){if(!VISIT)return;$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');
   const w0=wallet(),snr=$('#snackRow');snr.textContent='';
-  for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+' · 5 pebbles</span>';b.disabled=w0<5;
+  for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+'</span><small>5 pebbles</small>';b.disabled=w0<5;
     b.onclick=()=>{if(wallet()<5)return;const im=b.querySelector('img');sendGift('snack',k,()=>{spendXP(5);persist();$('#giftOut').hidden=true;giftFly('',null,SNACKS[k].name+' sent to @'+VISIT.n+'!');dropSnack(k,true);});};snr.appendChild(b);}
   {const myLook=pet().look||{c:'orange',p:'plain',seed:1};$('#giftFishImg').src=fthumb(myLook,myStage());$('#sendFish').disabled=w0<50;
     $('#sendFish').onclick=()=>{if(wallet()<50)return;const st=myStage();sendGift('fish',packLook(myLook,st),()=>{spendXP(50);persist();$('#giftOut').hidden=true;giftFly('',null,'a little fish swam off to @'+VISIT.n+'!');
       VISIT.friends=(VISIT.friends||[]).concat([{from:USER,look:unpackLook(packLook(myLook)),stage:st}]).slice(-6);spawnFriends();});};}
-  const th=makeThumbs(),gd=$('#giftDeco');gd.textContent='';const w=wallet();
-  for(const d of SHOP.concat(CRYSTALS)){const it=document.createElement('div');it.className='item';const im=document.createElement('img');im.src=th[d.id];im.alt='';const nb=document.createElement('b');nb.textContent=d.name;
-    const bt=document.createElement('button');bt.type='button';bt.textContent='send · '+d.price+' pebbles';bt.disabled=w<d.price;
-    bt.onclick=()=>{if(wallet()<d.price)return;startGiftPlace(d);};it.append(im,nb,bt);gd.appendChild(it);}
+  const w=wallet();tileGrid($('#giftDeco'),SHOP.concat(CRYSTALS).filter(d=>!d.stk),d=>({t:d.price+' pebbles',off:w<d.price}),d=>{if(wallet()<d.price)return;startGiftPlace(d);});
   $('#giftOut').hidden=false;}
 $('#giftBtn').onclick=openGiftOut;$('#giftClose').onclick=()=>{$('#giftOut').hidden=true;};
 // notes: when visiting, leave one of ten short messages in the keeper's box; it shows up with their gifts and in their notifications.
@@ -3462,7 +3571,7 @@ function duelCap(t){const c=$('#duelCap');c.textContent=t;c.hidden=!t;}
 function startDuel(kind){if(!VISIT||DX)return;const n=VISIT.n;save.duels=Object.assign({},save.duels);for(const k in save.duels)if(save.duels[k]!==dayKey())delete save.duels[k];save.duels[n]=dayKey();persist();
   if(toy)endToy(true);let win=Math.random()<0.5;const F=B.floor,z=0.4,sx=B.x*0.38;
   // your fish, full size, swimming in from the left
-  const st=myStage(),G=buildFish(),Yg=poseYouth(G,st,true);applyLook(G,pet().look||{c:'orange',p:'plain',seed:1},st);G.g.scale.setScalar(0.434*youth(st).size);
+  const st=myStage(),G=buildFish(),Yg=poseYouth(G,st,true);applyLook(G,pet().look||{c:'orange',p:'plain',seed:1},st);G.g.scale.setScalar(0.434*FSZ*youth(st).size);
   G.g.traverse(o=>{if(o.userData&&o.userData.proxy)o.visible=false;});
   world.add(G.g);FRIENDS.forEach(f=>f.g.visible=false);
   const hid=[];for(const pb of PEBBLES){const p=pb.m.position;if(pb.m.visible&&p.z>-0.25&&Math.abs(Math.abs(p.x)-sx)<B.x*0.55){pb.m.visible=false;hid.push(pb.m);}}for(const d of DECOS){const p=d.m.position;if(d.m.visible&&p.z>-0.25){d.m.visible=false;hid.push(d.m);}}
@@ -4106,7 +4215,7 @@ function lampShadows(N,on){if(LSH&&LSH.env!==ENV){world.remove(LSH.g);LSH=null;}
     m.visible=k>0.003;m.position.set(x+off,F+0.014,z+0.04);m.scale.set(len*1.3,w*0.75,1);m.material.opacity=N*k;};
   for(const q of LSH.list)place(q.m,q.o.position.x+q.dx,q.o.position.z+q.dz,q.w,q.h,0.28);
   // things that move: your fish, friend fish (fainter the higher they swim) and snails on the sand
-  const mv=[];if(R.g.visible){const hf=Math.max(0,S.pos.y-F);mv.push([S.pos.x,S.pos.z,0.434*youth(growStage()).size*1.1,hf*0.5,0.16*clamp(1-hf/2.2)]);}
+  const mv=[];if(R.g.visible){const hf=Math.max(0,S.pos.y-F);mv.push([S.pos.x,S.pos.z,0.434*FSZ*youth(growStage()).size*1.1,hf*0.5,0.16*clamp(1-hf/2.2)]);}
   for(const f of FRIENDS)if(f.g.visible){const hf=Math.max(0,f.pos.y-F);mv.push([f.pos.x,f.pos.z,f.g.scale.x*1.4,hf*0.5,0.14*clamp(1-hf/2.2)]);}
   for(const sn of SNAILS)if(!sn.free&&sn.sf==='floor')mv.push([sn.g.position.x,sn.g.position.z,0.3,0.14,0.2*sn.out+0.08]);
   while(LSH.dyn.length<mv.length)LSH.dyn.push(LSH.mk());LSH.dyn.forEach((m,i)=>{const q=mv[i];if(q)place(m,...q);else m.visible=false;});}
