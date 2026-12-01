@@ -576,7 +576,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2>shop</h2>
     <p class="small" id="wallet"></p>
-    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">winter</button><button type="button" role="tab" data-pg="3">furniture</button><button type="button" role="tab" data-pg="4">glow</button><button type="button" role="tab" data-pg="1">crystals</button><button type="button" role="tab" data-pg="2">rings</button><button type="button" role="tab" data-pg="5">ruins</button></div>
+    <div class="shoptabs" role="tablist"><button type="button" role="tab" data-pg="0">furniture</button><button type="button" role="tab" data-pg="1">seasonal</button><button type="button" role="tab" data-pg="2">event</button></div>
     <div class="shopgrid" id="shopList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="shopClose">back</button></div>
   </div>
@@ -3009,19 +3009,21 @@ function decoToggle(id){const t=save.tank;if(!t.owned[id])return;if(t.items.some
 let SHOPPG=0;
 const FURN_SETS=[['mcm','mid-century'],['vic','victorian'],['goth','gothic revival']];
 function renderShop(){const t=save.tank,th=makeThumbs();document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.setAttribute('aria-selected',+b.dataset.pg===SHOPPG));
-  $('#wallet').textContent=PROG?wallet()+' pebbles \u00b7 one more every minute, while you play or while you\u2019re away':'sign in to collect decorations';
+  $('#wallet').textContent=PROG?wallet()+' pebbles':'sign in to collect decorations';
   const card=d=>{const own=t.owned[d.id],on=t.items.some(i=>i.id===d.id),can=PROG&&wallet()>=d.price;
     const after=can?(()=>{let L=PROG.level,e=PROG.exp-d.price;while(e<0&&L>1){L--;e+=need(L);}return L;})():0;
-    const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+' pebbles</button>':'<em>'+d.price+' pebbles</em>'+(PROG?'<small class="need">'+(d.price-wallet())+' more</small>':'')):d.stk?'<button data-stk="1">stick some on</button>':on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
+    const act=!own?(can?'<button data-buy="'+d.id+'">buy \u00b7 '+d.price+'</button>':'<em>'+d.price+'</em>'):d.stk?'<button data-stk="1">stick some on</button>':on?'<button data-off="'+d.id+'">put away</button>':'<button data-on="'+d.id+'">place in tank</button>';
     return '<div class="item'+(!own&&!can?' locked':'')+'" data-id="'+d.id+'"><img src="'+th[d.id]+'" alt="'+d.name+'"><b>'+d.name+'</b>'+act+'</div>';};
-  // the furniture tab holds every set, each under its own little heading
-  $('#shopList').innerHTML=(SHOPPG===3?FURN_SETS.map(([k,n])=>'<p class="small shophead">'+n+'</p>'+SHOP.filter(d=>d.furn===k).map(card).join('')).join('')
-    :(SHOPPG===2?[]:SHOPPG===4?SHOP.filter(d=>d.stk):SHOPPG===5?SHOP.filter(d=>d.grand):SHOPPG?CRYSTALS:SHOP.filter(d=>!d.furn&&!d.stk&&!d.grand)).map(card).join(''))
-    +(SHOPPG!==2?'':'<p class="small shophead">won in duels · a new ring each win</p>'+RINGS.map((r,i)=>{const own=t.owned[r.id],on=t.items.some(x=>x.id===r.id),k=RINGS.filter(x=>t.owned[x.id]).length;
-      return '<div class="item'+(own?'':' locked')+'" data-id="'+r.id+'"><img src="'+th[r.id]+'" alt="'+r.name+'"><b>'+r.name+'</b>'+(!own?'<small class="need">'+(i===k?'win your next duel':'win '+(i-k+1)+' more duels')+'</small>':on?'<button data-off="'+r.id+'">put away</button>':'<button data-on="'+r.id+'">place in tank</button>')+'</div>';}).join(''));}
+  // three tabs: furniture (each set under its own heading), seasonal (the winter line) and event (glow, crystals, ruins, duel rings)
+  const sec=(n,L)=>L.length?'<p class="small shophead">'+n+'</p>'+L.map(card).join(''):'';
+  const rings=()=>'<p class="small shophead">rings \u00b7 won in duels</p>'+RINGS.map((r,i)=>{const own=t.owned[r.id],on=t.items.some(x=>x.id===r.id),k=RINGS.filter(x=>t.owned[x.id]).length;
+      return '<div class="item'+(own?'':' locked')+'" data-id="'+r.id+'"><img src="'+th[r.id]+'" alt="'+r.name+'"><b>'+r.name+'</b>'+(!own?'<small class="need">'+(i===k?'next win':(i-k+1)+' more wins')+'</small>':on?'<button data-off="'+r.id+'">put away</button>':'<button data-on="'+r.id+'">place in tank</button>')+'</div>';}).join('');
+  $('#shopList').innerHTML=SHOPPG===0?FURN_SETS.map(([k,n])=>sec(n,SHOP.filter(d=>d.furn===k))).join('')
+    :SHOPPG===1?sec('winter',SHOP.filter(d=>!d.furn&&!d.stk&&!d.grand))
+    :sec('glow',SHOP.filter(d=>d.stk))+sec('crystals',CRYSTALS)+sec('ruins',SHOP.filter(d=>d.grand))+rings();}
 document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.onclick=()=>{SHOPPG=+b.dataset.pg;renderShop();});
 // a sideways swipe flips tabs; a scroll that drifts a little sideways must not
-{let sx=null,sy=0;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>2.5*Math.abs(dy)){const ord=[0,3,4,1,2,5],i=ord.indexOf(SHOPPG),p=ord[clamp(i+(dx<0?1:-1),0,5)];if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
+{let sx=null,sy=0;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>2.5*Math.abs(dy)){const p=clamp(SHOPPG+(dx<0?1:-1),0,2);if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
 function openShop(){if(VISIT)return;renderShop();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#shop').hidden=false;}
 $('#bagBtn').onclick=openShop;
 $('#mFish').onclick=()=>{$('#more').hidden=true;openTank('fish');};$('#mTankSet').onclick=()=>{$('#more').hidden=true;openTank('tank');};
