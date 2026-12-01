@@ -472,7 +472,7 @@ body.lookdock #viewArrows{display:flex}
     <p class="sec">tank</p>
     <button type="button" class="mrow" id="waterMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.9 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 3-7 6-10.9z"/></svg></span><span class="mt"><b>water</b><small>clear, blue or green</small></span></button>
     <button type="button" class="mrow" id="lampMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l2.2 8H5.8z"/><path d="M12 12v6"/><path d="M8.5 20h7"/></svg></span><span class="mt"><b>night lamp</b><small>the color of the light at night</small></span></button>
-    <button type="button" class="mrow" id="toyMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.5c0-3.6 3-6.5 7-6.5s7 2.9 7 6.5c0 2.2-3 3.5-7 3.5s-7-1.3-7-3.5z"/><path d="M9 11.5c1-.8 2.2-1.2 3.5-1.1"/></svg></span><span class="mt"><b>play stone</b><small>what your fish bumps around</small></span></button>
+    <button type="button" class="mrow" id="toyMenuBtn" hidden><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.5c0-3.6 3-6.5 7-6.5s7 2.9 7 6.5c0 2.2-3 3.5-7 3.5s-7-1.3-7-3.5z"/><path d="M9 11.5c1-.8 2.2-1.2 3.5-1.1"/></svg></span><span class="mt"><b>play stone</b><small>what your fish bumps around</small></span></button>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="tankClose">close</button></div>
   </div>
 </div>
@@ -1254,7 +1254,7 @@ function toyMesh(kind){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
     const m=new THREE.Mesh(shadeGeo(g,'#e8778f',true,6),toyMesh.gem||(toyMesh.gem=flatMat({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:0.62,depthWrite:false})));m.scale.setScalar(1.25);const w=new THREE.Group();w.add(m);return w;}
   const g=stoneGeo(0.1,7,false,1),cc=new THREE.Color();tint(g,()=>cc.setRGB(0.5,0.5,0.5));const w=new THREE.Group();w.add(new THREE.Mesh(g,MAT));return w;}
-const toyKind=()=>{const k=save.tank&&save.tank.toy;return k==='heart'?k:'stone';};
+const toyKind=()=>'stone';// the play stone is always the plain stone now (choosing another was taken out)
 // menu icons are little renders of the real things
 let TT=null;const TTC={};function toyThumb(k){if(TTC[k])return TTC[k];if(!TT){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(132,132,false);r.setClearColor(0xffffff,0);TT={r,cam:new THREE.PerspectiveCamera(30,1,0.01,10)};TT.cam.position.set(0,0.07,0.6);TT.cam.lookAt(0,0,0);}
   const sc=new THREE.Scene(),m=toyMesh(k);m.rotation.set(-0.3,0.45,0.1);sc.add(m);TT.r.render(sc,TT.cam);const u=TT.r.domElement.toDataURL();m.traverse(q=>q.geometry&&q.geometry.dispose());return TTC[k]=u;}
@@ -2375,7 +2375,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201130732';
+const BUILD='20261201130800';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
@@ -3756,8 +3756,8 @@ const UPDATES=[
   en:['**Daily stamps**: a stamp each day you visit, with pebbles, and this month\u2019s **gem** and **starfish** at 7 and 21 stamps','A **treasure** waits on the sand each day: collect **three sets** of six for pieces you can\u2019t buy','**Grand** pieces in the shop: a stone arch, old columns and a little shipwreck','Put things **on top of furniture**','A day now starts at **5 am**'],
   ko:['**출석 도장**: 들어올 때마다 도장과 조약돌을 받고, 도장 7개와 21개에 이번 달 **보석**과 **불가사리**를 받아요','매일 모래 위에 **보물**이 기다려요: 6종씩 **세 세트**를 모으면 살 수 없는 장식을 받아요','상점에 **대형** 장식: 돌 아치, 오래된 기둥, 작은 난파선','**가구 위에** 물건을 올릴 수 있어요','이제 하루는 **오전 5시**에 시작해요']},
  {v:'2.0',d:'2026-11-30',
-  en:['The shop now takes **pebbles** instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: **mid-century furniture**, and **glow stickers** for the back glass that shine at night','8 new **muted fish colours**','Swap your fish\u2019s **play stone** in edit','New **fin shapes** in edit: veil, butterfly, ribbon and halfmoon, with tails that flutter as your fish swims'],
-  ko:['이제 상점은 경험치 대신 **조약돌**로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: **미드센추리 가구**, 그리고 밤에 빛나는 뒷유리 **야광 스티커**','**톤다운된 물고기 색** 8가지가 추가됐어요','편집 > 놀이 돌에서 물고기 **장난감**을 바꿀 수 있어요','편집에서 **지느러미 모양**을 바꿀 수 있어요: 베일, 나비, 리본, 반달. 헤엄칠 때 꼬리가 나풀거려요']}];
+  en:['The shop now takes **pebbles** instead of xp. Pebbles pile up over time, faster while you\u2019re away, and xp always goes to your level','New in the shop: **mid-century furniture**, and **glow stickers** for the back glass that shine at night','8 new **muted fish colours**','New **fin shapes** in edit: veil, butterfly, ribbon and halfmoon, with tails that flutter as your fish swims'],
+  ko:['이제 상점은 경험치 대신 **조약돌**로 사요. 조약돌은 시간이 지나면 쌓이고, 접속 안 한 동안 더 빨리 쌓여요. 경험치는 모두 레벨로 가요','상점 신상: **미드센추리 가구**, 그리고 밤에 빛나는 뒷유리 **야광 스티커**','**톤다운된 물고기 색** 8가지가 추가됐어요','편집에서 **지느러미 모양**을 바꿀 수 있어요: 베일, 나비, 리본, 반달. 헤엄칠 때 꼬리가 나풀거려요']}];
 const updNew=()=>UPDATES.length&&parseFloat(UPDATES[0].v)>parseFloat(save.updSeen||'0');
 function bellDot(){$('#bellDot').hidden=!((save.inbox||[]).some(i=>i.n)||updNew());}
 // when a notification came in, on this device's own clock: just the time for today, the date and time before that
