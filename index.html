@@ -2142,6 +2142,8 @@ const curRec=()=>({updated:lastChange,save:homeSave(),prog:PROG});
 // bring a merged copy into the running game only if it actually adds something
 function saveAdds(m){const a=(m&&m.save)||{},t=a.tank||{},h=homeSave(),ht=h.tank||{};{const x=a.pets&&a.pets.fish&&a.pets.fish.look,y=h.pets&&h.pets.fish&&h.pets.fish.look;if(x&&(x.t||0)>((y&&y.t)||0))return true;}
   for(const k in t.owned||{})if(!(ht.owned||{})[k])return true;for(const it of t.items||[])if(!(ht.items||[]).some(i=>i.id===it.id))return true;
+  // a setting changed later on another device (snails, play stone, water, stickers) also counts, so this device takes it instead of writing its old one back
+  {const af=a.ft||{},hf=h.ft||{};for(const k of FT_KEYS)if((af[k]||0)>(hf[k]||0))return true;if(!hf.snails&&(a.snails||[]).length>(h.snails||[]).length)return true;}
   if(a.idh&&!h.idh)return true;for(const k in a.pals||{})if(!(h.pals||{})[k])return true;for(const k in a.preqIn||{})if(!(h.preqIn||{})[k])return true;
   const fk=new Set(friendKeys(h.friends));return friendKeys(a.friends).some(k=>k&&!fk.has(k));}
 function takeMerged(c){if(!c)return false;if(VISIT){VISIT.cloud=c;return false;}const m=mergeRec(curRec(),c),more=saveAdds(m)||(m.prog&&PROG&&(m.prog.total||0)>(PROG.total||0))||(m.prog&&PROG&&(m.prog.spent||0)>(PROG.spent||0))||(c.updated||0)>lastChange+500||(m.prog&&PROG&&(m.prog.grow||0)>(PROG.grow||0))||(m.prog&&PROG&&(sumO(m.prog.pg)>sumO(PROG.pg)||sumO(m.prog.ps)>sumO(PROG.ps)||Object.keys(m.prog.td||{}).length>Object.keys(PROG.td||{}).length||sumO(m.prog.att||{})!==sumO(PROG.att||{})));
@@ -2240,7 +2242,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201082836';
+const BUILD='20261201082958';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
