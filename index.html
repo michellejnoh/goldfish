@@ -2600,8 +2600,7 @@ const FISHL=1.165;
 const DSIZE={chaise:{h:0.45},parlortable:{h:0.45},balloonchair:{h:0.57},oillamp:{h:0.4},curio:{h:0.9},gothchair:{h:0.68},lancetcase:{h:0.95},candelabra:{h:0.52},rosewindow:{h:0.78},trefoiltable:{h:0.42},
   pedestal:{h:0.42},boomerang:{h:0.28},shellchair:{h:0.55},credenza:{h:0.4},sunburst:{h:0.58},
   cane:{h:0.5},gift:{h:0.3},ice:{h:0.32},snowman:{h:0.65},sled:{w:0.55},pine:{h:0.78},penguin:{h:0.48},igloo:{h:0.48},bear:{h:0.38},globe:{h:0.36},
-  set_clam:{w:0.55},set_lantern:{h:0.45},set_chest:{h:0.36},g_bottle:{w:0.45},g_boat:{w:0.45},g_bouquet:{h:0.48},g_bracelet:{w:0.38},g_heart:{w:0.34},g_mailbox:{h:0.62},
-  arch:{h:1.15},ruins:{h:1.25},wreck:{w:1.5}};
+  set_clam:{w:0.55},set_lantern:{h:0.45},set_chest:{h:0.36},g_bottle:{w:0.45},g_boat:{w:0.45},g_bouquet:{h:0.48},g_bracelet:{w:0.38},g_heart:{w:0.34},g_mailbox:{h:0.62}};// the ruins keep their own sizes (sc)
 const _DNAT={};
 function decoScale(d,g){const t=DSIZE[d.id]||(d.month&&/gem/.test(d.id)?{h:0.36}:d.month?{w:0.34}:CRYSTALS.includes(d)?{h:0.42}:null);if(!t)return 1.8*(d.sc||1);
   let n=_DNAT[d.id];if(!n){const s0=g.scale.x,p=g.position.clone(),r=g.rotation.clone();g.scale.setScalar(1);g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
