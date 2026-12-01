@@ -307,7 +307,7 @@ body.lookdock #viewArrows{display:flex}
 .tile small{font-size:10.5px;opacity:.6}.tile:disabled{opacity:.4}
 .gtiles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;align-items:end}
 .gtiles .gpic{width:auto;font-size:12px;color:inherit}.gtiles .gpic img{width:100%;height:46px;object-fit:contain}.gtiles .gpic small{font-size:10.5px;opacity:.6}
-</style>
+.syncrow{margin-top:12px;opacity:.75}</style>
 </head>
 <body>
 
@@ -589,9 +589,10 @@ body.lookdock #viewArrows{display:flex}
     <p class="small">today</p>
     <div class="mis" id="misList"></div>
     <p class="small" id="misStreak"></p>
-    <div class="row2"><p class="small" id="syncInfo"></p><button type="button" class="link" id="syncNow">sync now</button></div>
+    
     <p class="small">achievements</p>
     <div class="mis" id="achList"></div>
+    <div class="row2 syncrow"><p class="small" id="syncInfo"></p><button type="button" class="link" id="syncNow">sync now</button></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="misClose">close</button></div>
   </div>
 </div>
@@ -2375,7 +2376,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull();});
 /* the home-screen app keeps an old copy of the page open (and iOS caches it), so check for a newer build when it opens or comes back,
    and reload past the cache if there is one */
-const BUILD='20261201130800';
+const BUILD='20261201131131';
 function checkBuild(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.b||j.b===BUILD)return;
   try{if(sessionStorage.getItem('gf-build')===j.b)return;sessionStorage.setItem('gf-build',j.b);}catch(e){}
   try{persistLocal();}catch(e){}location.replace(location.pathname+'?v='+encodeURIComponent(j.b));}).catch(()=>{});}
