@@ -1863,8 +1863,8 @@ function tap(){
   if(tool==='hand'){
     if(treHit()){pickTreasure();return;}
     if(ptr.onSnail){snailPoke(ptr.onSnail);return;}
-    if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance();else friendPoke(f,dbl);return;}
-    if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet)react('trick');else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
+    if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance(f);else friendPoke(f,dbl);return;}
+    if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet){if(FRIENDS.some(f=>!f.F.cracker&&f.g.visible))startDance(S);else react('trick');}else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
     else{ptr.lastTapPet=false;if(lightsOff||!ptr.world)return;
       // tapping the sand asks the fish to start heaping pebbles (a new heap starts where you tapped)
       {const fp=floorPoint();if(fp&&fp.z>-1.3&&fp.z<0.95&&Math.abs(fp.x)<B.x&&!S.asleep&&PEBBLES.some(p=>!p.inPile&&p.state==='floor')){
@@ -2716,6 +2716,10 @@ const snailList=()=>(VISIT?VISIT.snails:save.snails)||[];
 const snailMax=()=>2*(1+((save.friends||[]).length));
 // lay a flat mark (shadow or slime) on a surface, facing along fw
 function layFlat(m,fw,n){const sd=fw.clone().cross(n);_sm.makeBasis(fw,sd.negate(),n);m.quaternion.setFromRotationMatrix(_sm);}
+const _snSeat=new V3(),_snQ=new THREE.Quaternion(),_snQ2=new THREE.Quaternion(),_snE=new THREE.Euler();
+// where a snail starts its climb onto another, in that one's own frame, so the climb follows it even if it keeps crawling
+function snClimbStart(sn,b){const g=sn.g;g.updateMatrixWorld(true);b.g.updateMatrixWorld(true);sn.cs=b.g.worldToLocal(g.getWorldPosition(new V3()));
+  sn.cs.y=Math.min(sn.cs.y,0.02);sn.cq=b.g.quaternion.clone().invert().multiply(g.quaternion);sn.climb=0;}
 function buildSnails(e){SNAILS=[];if(!TRAILG)TRAILG=new THREE.CircleGeometry(0.012,10);
   for(const sn of snailList()){const k=snailKind(sn);if(!k)continue;const g=makeSnail(k);g.scale.setScalar(2.42);
     const x=rnd(-B.x*0.8,B.x*0.8),z=rnd(-0.9,0.6);g.position.set(x,B.floor,z);e.add(g);
@@ -2778,7 +2782,7 @@ function snailTick(dt){toysTick(dt);const night=lightsOff||nightAmt()>0.5;
     // choose where to go next; reaching the bottom of the back glass it climbs on, and from the glass it comes back down onto the sand
     // heading for a buddy: follow it, and once close climb onto its shell; from then on they move as one, until the rider gets off
     if(sn.tgt&&sn.tgt.mount){const b=sn.tgt.mount;if(b.free||b.on||b.rider||b.onFish||b.sf!=='floor'||!SNAILS.includes(b)||sn.sf!=='floor')sn.tgt=null;
-      else{sn.tgt.u=b.u;sn.tgt.v=b.v;if(Math.hypot(b.u-sn.u,b.v-sn.v)<0.16){sn.on=b;b.rider=sn;sn.onT=rnd(20,40);sn.tgt=null;sn.st='look';sn.stT=99;sn.kick=0.8;}}}
+      else{sn.tgt.u=b.u;sn.tgt.v=b.v;if(Math.hypot(b.u-sn.u,b.v-sn.v)<0.16){snClimbStart(sn,b);sn.on=b;b.rider=sn;sn.onT=rnd(20,40);sn.tgt=null;sn.st='look';sn.stT=99;sn.kick=0.8;}}}
     if(sn.on){const b=sn.on;sn.onT-=dt;if(sn.onT<=0||(b.free&&!b.lead)||b.st==='hide'||b.sf!=='floor'||!SNAILS.includes(b)||sn.lead&&ptr.moved>8){b.rider=null;sn.on=null;sn.stT=1;if(!sn.lead){sn.free=true;sn.fp=g.position.clone();sn.fv=new V3();sn.hm='floor';sn.fth=b.th;}}}
     // riding on your fish's head (dropped onto it): it stays about half a minute, then lets go and sinks back to the sand
     if(sn.dropT>0)sn.dropT-=dt;
@@ -2798,7 +2802,7 @@ function snailTick(dt){toysTick(dt);const night=lightsOff||nightAmt()>0.5;
     // body out of the shell (1) or pulled in (0); eye stalks out (1) or pulled in (0)
     const hid=sn.st==='hide';sn.out=damp(sn.out,hid?0:1,hid?(sn.snap?12:3):sn.hello>0?2.5:0.8,dt);if(sn.out<0.05)sn.snap=0;sn.kick=Math.max(0,(sn.kick||0)-dt*0.9);sn.wob=Math.max(0,(sn.wob||0)-dt*1.2);
     sn.eyeK=damp(sn.eyeK,hid||fishNear?0.15:sn.hello>0?1.4:sn.lead?1.2:1,fishNear||hid?(sn.snap?14:6):sn.hello>0?3:0.9,dt);
-    sn.mv=damp(sn.mv,sn.st==='crawl'&&sn.out>0.85&&!fishNear&&!sn.on&&!sn.onFish?1:0,1.5,dt);if((sn.on||sn.onFish)&&sn.st!=='hide'&&sn.stT>5){sn.st='look';sn.stT=99;}
+    sn.mv=damp(sn.mv,(sn.st==='crawl'&&sn.out>0.85&&!fishNear&&!sn.on&&!sn.onFish)||(sn.on&&sn.cs)?1:0,sn.on&&sn.cs?4:1.5,dt);if((sn.on||sn.onFish)&&sn.st!=='hide'&&sn.stT>5){sn.st='look';sn.stT=99;}
     // picked up: you move it like a decoration - across and front-to-back over the sand, held just above it; drag on up past the back
     // of the sand and it goes onto the back glass. Let go over the sand and it tucks in and drops; let go on the glass and it holds on.
     if(sn.lead&&ptr.down&&ptr.moved>8&&!sn.free){if(sn.on&&sn.on.rider===sn)sn.on.rider=null;sn.on=null;sn.onFish=0;sn.play=null;sn.free=true;sn.fp=g.position.clone();const v=g.getWorldPosition(new V3()).project(camera);sn.go=new THREE.Vector2(v.x-ndc.x,v.y-ndc.y);sn.fv=new V3();sn.hm=sn.sf;sn.fth=sn.sf==='floor'?sn.th:0;sn.wth=sn.sf==='back'?sn.th:Math.PI/2;}
@@ -2813,14 +2817,21 @@ function snailTick(dt){toysTick(dt);const night=lightsOff||nightAmt()>0.5;
         if(hm==='floor'&&Math.hypot(d.x,d.z)>0.0015)sn.fth+=angTo(sn.fth,Math.atan2(-d.z,d.x))*(1-Math.exp(-6*dt));
         if(hm==='back'&&Math.hypot(d.x,d.y)>0.0015)sn.wth+=angTo(sn.wth,Math.atan2(d.y,-d.x))*(1-Math.exp(-6*dt));
         sn.sway=(sn.sway||0)*0.9+clamp(d.x/Math.max(dt,1e-3),-1,1)*0.1;sn.st='look';sn.stT=1.5;sn.fv.set(0,0,0);}
-      else if(sn.hm==='snail'&&sn.mt&&!sn.mt.rider&&!sn.mt.free){const b=sn.mt;sn.on=b;b.rider=sn;sn.onT=rnd(20,40);sn.free=false;sn.st='look';sn.stT=99;sn.kick=1;b.kick=0.6;sn.mt=null;}
+      else if(sn.hm==='snail'&&sn.mt&&!sn.mt.rider&&!sn.mt.free){const b=sn.mt;sn.climb=1;sn.cs=null;sn.on=b;b.rider=sn;sn.onT=rnd(20,40);sn.free=false;sn.st='look';sn.stT=99;sn.kick=1;b.kick=0.6;sn.mt=null;}
       else if(R.g.visible&&!(sn.dropT>0)&&!SNAILS.some(q=>q!==sn&&q.onFish)&&(sn.hm==='fish'||world.worldToLocal(headTop({host:true})).distanceTo(fp)<0.45)){sn.free=false;sn.onFish=30;sn.seatL=null;sn.st='look';sn.stT=99;sn.kick=1;say('!',1.4);squish(-3);for(let i=0;i<4;i++)setTimeout(()=>bubble(fp.clone()),i*100);}
       else if(sn.hm==='back'&&fp.y>B.floor+0.1){toSurf(sn,'back',fp);sn.th=sn.wth;sn.free=false;sn.st='look';sn.stT=1.2;}
       else{const sy=groundAt(fp.x,fp.z);sn.st='hide';sn.stT=1.4;sn.fv.y=Math.max(-0.45,sn.fv.y-0.7*dt);fp.addScaledVector(sn.fv,dt);sn.sway=(sn.sway||0)*0.95;
         if(fp.y<=sy+0.006){toSurf(sn,'floor',fp);sn.gy=sy;sn.th=sn.fth;{const t=toyNear(fp,0.7);if(t){startPlay(sn,t);sn.th=Math.atan2(-(t.position.z-fp.z),t.position.x-fp.x);}}sn.free=false;sn.wob=0.6;sandPuffAt(new V3(fp.x,B.floor,fp.z));}}
       SF=snailSurf(sn.sf);}
     const sd=sn.shadow;
-    if(sn.on||sn.onFish){let ft;if(sn.on){const b=sn.on.g;g.position.copy(b.localToWorld(new V3(-0.012,0.118,0)));g.parent.worldToLocal(g.position);g.quaternion.copy(b.quaternion);g.rotateZ(0.12+0.03*Math.sin(sn.ph*1.3));n=new V3(0,1,0).applyQuaternion(g.quaternion);fw=new V3(1,0,0).applyQuaternion(g.quaternion);}
+    if(sn.on||sn.onFish){let ft;if(sn.on){// sits snug on the crown of the other's shell; climbing on, it creeps up the side of the shell (nose tipped up as it goes,
+        // body rippling) and levels out on top, instead of popping into place
+        const b=sn.on.g,seat=_snSeat.set(-0.042,0.096,0),rz=-0.03+0.025*Math.sin(sn.ph*1.3);
+        if(sn.climb!=null&&sn.climb<1&&sn.cs){sn.climb=Math.min(1,sn.climb+dt/1.6);const t=sn.climb,e=t*t*(3-2*t),up=clamp(t/0.75,0,1),eu=up*up*(3-2*up);
+          seat.set(sn.cs.x+(seat.x-sn.cs.x)*e,sn.cs.y+(seat.y-sn.cs.y)*eu+0.012*Math.sin(Math.PI*t),sn.cs.z+(seat.z-sn.cs.z)*e);
+          _snQ.copy(sn.cq).slerp(_snQ2.setFromEuler(_snE.set(0,0,rz)),e);g.position.copy(b.localToWorld(seat));g.parent.worldToLocal(g.position);
+          g.quaternion.copy(b.quaternion).multiply(_snQ);g.rotateZ(0.75*Math.sin(Math.PI*Math.min(1,t*1.25)));if(t>=1)sn.cs=null;}
+        else{g.position.copy(b.localToWorld(seat));g.parent.worldToLocal(g.position);g.quaternion.copy(b.quaternion);g.rotateZ(rz);}n=new V3(0,1,0).applyQuaternion(g.quaternion);fw=new V3(1,0,0).applyQuaternion(g.quaternion);}
       else{// riding your fish: it sits right on the skin of the head (found once from above), facing the way the fish faces, and goes with every
         // turn, roll and wiggle of it - as if stuck on - with just a little sway of its own
         R.inner.updateMatrixWorld(true);if(!sn.seatL){const body=R.inner.children.find(o=>o.userData.part==='body'),top=R.inner.localToWorld(R.mouth.clone().add(new V3(-0.26,0.6,0))),h=body&&new THREE.Raycaster(top,R.inner.localToWorld(new V3(0,0,0)).sub(R.inner.localToWorld(new V3(0,1,0))).normalize()).intersectObject(body)[0];
@@ -3514,26 +3525,34 @@ function swimRig(f,F,dt,i,sp,hs,faceT,curl,night,pitchAdd){
 function claimLeftovers(){const full=pet().s.food>=99,mine=nearestFood();FRIENDS.forEach(f=>{if(f.fd&&!foods.includes(f.fd))f.fd=null;});
   for(const fd of foods){if(fd.snack&&fd.snack.float)continue;if(FRIENDS.some(f=>f.fd===fd))continue;if(!(full&&!fd.snack)&&!(fd!==mine&&fd.age>3))continue;
     let b=null,bd=1e9;for(const f of FRIENDS){if(f.fd||f.F.cracker||f.rx||!f.g.visible)continue;const d=f.pos.distanceTo(fd.pos);if(d<bd){bd=d;b=f;}}if(b)b.fd=fd;}}
-// double-tap a friend fish: every fish swims two fast loops around the middle of the screen, spaced evenly round the ring
-let DANCE=null;function startDance(){if(lightsOff)return;const all=[...(R.g.visible&&!R.cracker?[S]:[]),...FRIENDS.filter(f=>!f.F.cracker&&f.g.visible)];if(all.length<2&&!FRIENDS.length)return;
-  const chain=all.slice().sort(()=>Math.random()-0.5);DANCE={t:0,dur:6.5,n:all.length,dir:Math.random()<0.5?1:-1,chain,swapT:rnd(0.9,1.4)};all.forEach((o,i)=>{o.danceI=i;o.danceJ=[rnd(0.86,1.1),rnd(0,6),rnd(-0.25,0.25)];o.dash=0;});FRIENDS.forEach(f=>{f.rx=null;f.fd=null;});}
+// double-tap a fish: the one you tapped sets off round a big loop from where it is, carrying on the way it was already swimming; the
+// others turn their heads to watch it, then one after another (nearest first) swing round and follow it round the loop
+const danceC=()=>new V3(0,(B.ymin+B.ymax)/2+0.05,0.1),danceRX=()=>Math.min(B.x*0.66,0.95),danceRY=()=>(B.ymax-B.ymin)*0.32;
+let DANCE=null;function startDance(lead){if(lightsOff)return;const all=[...(R.g.visible&&!R.cracker?[S]:[]),...FRIENDS.filter(f=>!f.F.cracker&&f.g.visible)];if(all.length<2&&!FRIENDS.length)return;
+  if(!all.includes(lead))lead=all[Math.floor(Math.random()*all.length)];if(!lead)return;
+  const lp=oPos(lead),C=danceC(),px=(lp.x-C.x)/danceRX(),py=(lp.y-C.y)/danceRY(),lv=oVel(lead),cr=px*lv.y/danceRY()-py*lv.x/danceRX();
+  const chain=[lead,...all.filter(o=>o!==lead).sort((a,b)=>oPos(a).distanceTo(lp)-oPos(b).distanceTo(lp))];
+  DANCE={t:0,dur:7,n:all.length,a0:Math.atan2(py,px),dir:Math.abs(cr)>0.02?Math.sign(cr):Math.random()<0.5?1:-1,chain,swapT:rnd(1.6,2.4)};
+  chain.forEach((o,i)=>{o.danceGo=i?0.35+0.3*i+rnd(0,0.12):0;});all.forEach((o,i)=>{o.danceI=i;o.danceJ=[rnd(0.86,1.1),rnd(0,6),rnd(-0.25,0.25)];o.dash=0;});FRIENDS.forEach(f=>{f.rx=null;f.fd=null;});}
 // a game of chase: the fish line up behind one another and chase round the middle of the screen. The one in front swims a loose,
 // lumpy loop (up one side toward you, over the top, down the far side, under); each of the others goes after the fish ahead of it,
 // and every so often one of them puts on a burst, darts past the one it's chasing and takes its place
-function danceLead(tt){const D=DANCE,C=new V3(0,(B.ymin+B.ymax)/2+0.05,0.1),r0=0.6,w=Math.PI*4.2/(D.dur-1),ang=tt<r0?w*tt*tt/(2*r0):w*(tt-r0/2),
-  a=D.dir*(ang+0.25*Math.sin(tt*2.1)),k=1+0.16*Math.sin(a*3+1.3)+0.08*Math.sin(tt*3.7);
-  return C.add(new V3(Math.cos(a)*Math.min(B.x*0.66,0.95)*k,Math.sin(a)*(B.ymax-B.ymin)*0.32*k+Math.sin(tt*4.3)*0.05,Math.sin(a)*0.45*D.dir));}
+function danceLead(tt){const D=DANCE,C=danceC(),r0=0.6,w=Math.PI*4.2/(D.dur-1),ang=tt<r0?w*tt*tt/(2*r0):w*(tt-r0/2),
+  a=(D.a0||0)+D.dir*(ang+0.25*Math.sin(tt*2.1)),k=1+0.16*Math.sin(a*3+1.3)+0.08*Math.sin(tt*3.7);
+  return C.add(new V3(Math.cos(a)*danceRX()*k,Math.sin(a)*danceRY()*k+Math.sin(tt*4.3)*0.05,Math.sin(a)*0.45*D.dir));}
 const oVel=o=>o===S?S.vel:o.vel,oPos=o=>o===S?S.pos:o.pos;
-function danceTarget(o){const D=DANCE,i=D.chain.indexOf(o);if(i<=0)return {p:danceLead(D.t+0.35),cap:2.1,rate:4};
+function danceTarget(o){const D=DANCE,i=D.chain.indexOf(o);if(i<=0)return {p:danceLead(D.t+0.35),cap:D.t<0.8?0.9+1.5*D.t:2.1,rate:4};
+  // not off yet: turn to face the leader and drift a touch its way, as if watching it go
+  if(D.t<(o.danceGo||0)){const p=oPos(o),to=oPos(D.chain[0]).clone().sub(p);to.y*=0.5;return {p:p.clone().addScaledVector(to.normalize(),0.14),cap:0.32,rate:2.5};}
   const q=D.chain[i-1],v=oVel(q),fw=v.lengthSq()>1e-4?v.clone().normalize():new V3(1,0,0),side=new V3(-fw.z,0.35,fw.x).normalize(),J=o.danceJ||[1,0,0];
   // dashing: aim past the one in front, a little off to the side; otherwise tuck in just behind it, wiggling about
   if(o.dash>0)return {p:oPos(q).clone().addScaledVector(fw,0.35).addScaledVector(side,0.12*(J[2]<0?-1:1)),cap:3.6,rate:9};
   return {p:oPos(q).clone().addScaledVector(fw,-0.24).addScaledVector(side,Math.sin(D.t*3+J[1])*0.08),cap:2.6,rate:5};}
 function danceTick(dt){const D=DANCE;D.swapT-=dt;
-  for(let i=1;i<D.chain.length;i++){const o=D.chain[i];if(o.dash>0){o.dash-=dt;if(o.dash<=0){const t=D.chain[i-1];D.chain[i-1]=o;D.chain[i]=t;}}}
-  if(D.swapT<=0&&D.t<D.dur-1.4&&D.chain.length>1){D.swapT=rnd(0.8,1.5);const i=1+Math.floor(Math.random()*(D.chain.length-1)),o=D.chain[i];
+  for(let i=2;i<D.chain.length;i++){const o=D.chain[i];if(o.dash>0){o.dash-=dt;if(o.dash<=0){const t=D.chain[i-1];D.chain[i-1]=o;D.chain[i]=t;}}}
+  if(D.swapT<=0&&D.t>2.2&&D.t<D.dur-1.4&&D.chain.length>2){D.swapT=rnd(1.2,2.2);const i=2+Math.floor(Math.random()*(D.chain.length-2)),o=D.chain[i];
     if(!o.dash&&oPos(o).distanceTo(oPos(D.chain[i-1]))<0.7){o.dash=0.55;if(o===S){squish(-2.4);S.flick=1;}else{fSquish(o,3.2);o.burst=1;}}}}
-function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;danceTick(dt);if(DANCE.t>=DANCE.dur){DANCE=null;[S,...FRIENDS].forEach(o=>{delete o.danceI;o.t=0;});}}if(!DANCE)claimLeftovers();if(IACT){IACT.t-=dt;if(IACT.t<=0){IACT=null;iactT=rnd(14,26);}}else if(iactT<=0){iactPick();if(!IACT)iactT=4;}
+function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;danceTick(dt);if(DANCE.t>=DANCE.dur){DANCE=null;[S,...FRIENDS].forEach(o=>{delete o.danceI;delete o.danceGo;o.t=0;});}}if(!DANCE)claimLeftovers();if(IACT){IACT.t-=dt;if(IACT.t<=0){IACT=null;iactT=rnd(14,26);}}else if(iactT<=0){iactPick();if(!IACT)iactT=4;}
   const night=lightsOff,camL=world.worldToLocal(camera.position.clone());
   FRIENDS.forEach((f,i)=>{if(f.F.cracker){crackerTick(f,dt,ptr.down&&ptr.onFriend===f&&ptr.moved>8&&ptr.world);f.g.position.copy(f.pos);const h=clamp((f.pos.y-sandAt(f.pos.x,f.pos.z)-0.03)/0.5,0,1);f.crk=damp(f.crk||0,1-h,3,dt);
       f.g.rotation.set(0.04-(f.src.paint||f.src.rpaint?0.2:0.55)*f.crk+0.05*Math.sin(T*1.3+i)*h,(i%2&&!(f.src.paint||f.src.rpaint)?Math.PI-0.22:0.22)+0.1*Math.sin(T*0.7+i)*h,0.05+0.15*f.crk);return;}f.t-=dt;let cap=0.35,rate=1.8,faceT=null,snq=null;const it=iactTarget(f,dt);
