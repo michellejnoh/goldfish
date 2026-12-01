@@ -3525,33 +3525,40 @@ function swimRig(f,F,dt,i,sp,hs,faceT,curl,night,pitchAdd){
 function claimLeftovers(){const full=pet().s.food>=99,mine=nearestFood();FRIENDS.forEach(f=>{if(f.fd&&!foods.includes(f.fd))f.fd=null;});
   for(const fd of foods){if(fd.snack&&fd.snack.float)continue;if(FRIENDS.some(f=>f.fd===fd))continue;if(!(full&&!fd.snack)&&!(fd!==mine&&fd.age>3))continue;
     let b=null,bd=1e9;for(const f of FRIENDS){if(f.fd||f.F.cracker||f.rx||!f.g.visible)continue;const d=f.pos.distanceTo(fd.pos);if(d<bd){bd=d;b=f;}}if(b)b.fd=fd;}}
-// double-tap a fish: the one you tapped sets off round a big loop from where it is, carrying on the way it was already swimming; the
-// others turn their heads to watch it, then one after another (nearest first) swing round and follow it round the loop
-const danceC=()=>new V3(0,(B.ymin+B.ymax)/2+0.05,0.1),danceRX=()=>Math.min(B.x*0.66,0.95),danceRY=()=>(B.ymax-B.ymin)*0.32;
+// double-tap a friend fish: it swims off round one easy lap at its normal swimming pace - a flat loop, side to side and front to back,
+// started the way it was already heading, so it turns itself round the bend instead of being swept round a drum. The others turn
+// their heads to watch it, then one by one (nearest first) swing in behind and follow it round, each tailing the fish ahead of it.
+const oVel=o=>o===S?S.vel:o.vel,oPos=o=>o===S?S.pos:o.pos;
+const DSPD=0.5;// leader pace: about a plain swim, not a dash
 let DANCE=null;function startDance(lead){if(lightsOff)return;const all=[...(R.g.visible&&!R.cracker?[S]:[]),...FRIENDS.filter(f=>!f.F.cracker&&f.g.visible)];if(all.length<2&&!FRIENDS.length)return;
   if(!all.includes(lead))lead=all[Math.floor(Math.random()*all.length)];if(!lead)return;
-  const lp=oPos(lead),C=danceC(),px=(lp.x-C.x)/danceRX(),py=(lp.y-C.y)/danceRY(),lv=oVel(lead),cr=px*lv.y/danceRY()-py*lv.x/danceRX();
+  const lp=oPos(lead),lv=oVel(lead),hs=Math.hypot(lv.x,lv.z),h=hs>0.08?Math.atan2(-lv.z,lv.x):lead===S?(S.heading||0):(lead.head||0),fx=Math.cos(h),fz=-Math.sin(h);
+  const rx=Math.min(0.75,B.x*0.9-0.12),rz=0.48,dir=Math.random()<0.5?1:-1;
+  // the point on the loop whose direction of travel matches the leader's heading, and the loop placed so that point is where it is
+  let th0=Math.atan2(-fx*dir/rx,fz*dir/rz);const C=new V3(lp.x-rx*Math.cos(th0),clamp(lp.y,B.ymin+0.25,B.ymax-0.35),lp.z-rz*Math.sin(th0));
+  C.x=clamp(C.x,-B.x*0.9+rx,B.x*0.9-rx);C.z=clamp(C.z,-1.3+rz,0.6-rz);
   const chain=[lead,...all.filter(o=>o!==lead).sort((a,b)=>oPos(a).distanceTo(lp)-oPos(b).distanceTo(lp))];
-  DANCE={t:0,dur:7,n:all.length,a0:Math.atan2(py,px),dir:Math.abs(cr)>0.02?Math.sign(cr):Math.random()<0.5?1:-1,chain,swapT:rnd(1.6,2.4)};
-  chain.forEach((o,i)=>{o.danceGo=i?0.35+0.3*i+rnd(0,0.12):0;});all.forEach((o,i)=>{o.danceI=i;o.danceJ=[rnd(0.86,1.1),rnd(0,6),rnd(-0.25,0.25)];o.dash=0;});FRIENDS.forEach(f=>{f.rx=null;f.fd=null;});}
-// a game of chase: the fish line up behind one another and chase round the middle of the screen. The one in front swims a loose,
-// lumpy loop (up one side toward you, over the top, down the far side, under); each of the others goes after the fish ahead of it,
-// and every so often one of them puts on a burst, darts past the one it's chasing and takes its place
-function danceLead(tt){const D=DANCE,C=danceC(),r0=0.6,w=Math.PI*4.2/(D.dur-1),ang=tt<r0?w*tt*tt/(2*r0):w*(tt-r0/2),
-  a=(D.a0||0)+D.dir*(ang+0.25*Math.sin(tt*2.1)),k=1+0.16*Math.sin(a*3+1.3)+0.08*Math.sin(tt*3.7);
-  return C.add(new V3(Math.cos(a)*danceRX()*k,Math.sin(a)*danceRY()*k+Math.sin(tt*4.3)*0.05,Math.sin(a)*0.45*D.dir));}
-const oVel=o=>o===S?S.vel:o.vel,oPos=o=>o===S?S.pos:o.pos;
-function danceTarget(o){const D=DANCE,i=D.chain.indexOf(o);if(i<=0)return {p:danceLead(D.t+0.35),cap:D.t<0.8?0.9+1.5*D.t:2.1,rate:4};
+  DANCE={t:0,dur:30,n:all.length,C,rx,rz,dir,th:th0,th0x:th0,run:0,chain};
+  chain.forEach((o,i)=>{o.danceGo=i?0.45+0.35*i+rnd(0,0.15):0;o.danceJ=[rnd(0.9,1.1),rnd(0,6),rnd(-1,1)];});
+  all.forEach((o,i)=>{o.danceI=i;o.dash=0;});FRIENDS.forEach(f=>{f.rx=null;f.fd=null;});
+  if(lead===S){squish(-1.2);}else{fSquish(lead,1.6);lead.burst=0.5;}}
+// a point on the loop, with a slow rise and fall so it isn't ruler-flat
+function danceAt(th){const D=DANCE;return new V3(D.C.x+D.rx*Math.cos(th),D.C.y+0.1*Math.sin(th-D.th0x)+0.04*Math.sin(th*2.3),D.C.z+D.rz*Math.sin(th));}
+function danceTarget(o){const D=DANCE,i=D.chain.indexOf(o);
+  // the leader aims a little way ahead of itself along the loop, at an easy pace that builds up from a push-off
+  if(i<=0)return {p:danceAt(D.th+D.dir*0.55),cap:DSPD*Math.min(1,0.45+D.t*0.9),rate:2.2};
   // not off yet: turn to face the leader and drift a touch its way, as if watching it go
-  if(D.t<(o.danceGo||0)){const p=oPos(o),to=oPos(D.chain[0]).clone().sub(p);to.y*=0.5;return {p:p.clone().addScaledVector(to.normalize(),0.14),cap:0.32,rate:2.5};}
-  const q=D.chain[i-1],v=oVel(q),fw=v.lengthSq()>1e-4?v.clone().normalize():new V3(1,0,0),side=new V3(-fw.z,0.35,fw.x).normalize(),J=o.danceJ||[1,0,0];
-  // dashing: aim past the one in front, a little off to the side; otherwise tuck in just behind it, wiggling about
-  if(o.dash>0)return {p:oPos(q).clone().addScaledVector(fw,0.35).addScaledVector(side,0.12*(J[2]<0?-1:1)),cap:3.6,rate:9};
-  return {p:oPos(q).clone().addScaledVector(fw,-0.24).addScaledVector(side,Math.sin(D.t*3+J[1])*0.08),cap:2.6,rate:5};}
-function danceTick(dt){const D=DANCE;D.swapT-=dt;
-  for(let i=2;i<D.chain.length;i++){const o=D.chain[i];if(o.dash>0){o.dash-=dt;if(o.dash<=0){const t=D.chain[i-1];D.chain[i-1]=o;D.chain[i]=t;}}}
-  if(D.swapT<=0&&D.t>2.2&&D.t<D.dur-1.4&&D.chain.length>2){D.swapT=rnd(1.2,2.2);const i=2+Math.floor(Math.random()*(D.chain.length-2)),o=D.chain[i];
-    if(!o.dash&&oPos(o).distanceTo(oPos(D.chain[i-1]))<0.7){o.dash=0.55;if(o===S){squish(-2.4);S.flick=1;}else{fSquish(o,3.2);o.burst=1;}}}}
+  if(D.t<(o.danceGo||0)){const p=oPos(o),to=oPos(D.chain[0]).clone().sub(p);to.y*=0.5;return {p:p.clone().addScaledVector(to.normalize(),0.14),cap:0.25,rate:2};}
+  // following: tuck in a little behind the fish ahead, a touch off to one side, and swim a bit quicker than it so as to keep up
+  const q=D.chain[i-1],v=oVel(q),fw=v.lengthSq()>1e-4?v.clone().normalize():new V3(1,0,0),side=new V3(-fw.z,0,fw.x),J=o.danceJ||[1,0,0];
+  return {p:oPos(q).clone().addScaledVector(fw,-0.3).addScaledVector(side,0.07*J[2]+0.03*Math.sin(D.t*1.3+J[1])),cap:DSPD*1.35*J[0],rate:2.2};}
+// move the leader's spot round the loop by distance, so its pace is steady whether on the long or the short side; one lap, then everyone
+// eases back to their own swimming once the last one has come round
+function danceTick(dt){const D=DANCE, s=Math.hypot(D.rx*Math.sin(D.th),D.rz*Math.cos(D.th))||0.1,L=D.chain[0];
+  {const lp=oPos(L),at=danceAt(D.th);const lag=lp.distanceTo(at);const w=DSPD*Math.min(1,0.45+D.t*0.9)/s*(lag>0.35?0.4:1)*dt;D.th+=D.dir*w;D.run+=w;}
+  if(D.run>=Math.PI*2&&D.end===undefined)D.end=D.t+0.6+0.25*D.chain.length;
+  if(D.end!==undefined&&D.t>=D.end)D.t=D.dur;}
+
 function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;danceTick(dt);if(DANCE.t>=DANCE.dur){DANCE=null;[S,...FRIENDS].forEach(o=>{delete o.danceI;delete o.danceGo;o.t=0;});}}if(!DANCE)claimLeftovers();if(IACT){IACT.t-=dt;if(IACT.t<=0){IACT=null;iactT=rnd(14,26);}}else if(iactT<=0){iactPick();if(!IACT)iactT=4;}
   const night=lightsOff,camL=world.worldToLocal(camera.position.clone());
   FRIENDS.forEach((f,i)=>{if(f.F.cracker){crackerTick(f,dt,ptr.down&&ptr.onFriend===f&&ptr.moved>8&&ptr.world);f.g.position.copy(f.pos);const h=clamp((f.pos.y-sandAt(f.pos.x,f.pos.z)-0.03)/0.5,0,1);f.crk=damp(f.crk||0,1-h,3,dt);
