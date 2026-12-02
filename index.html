@@ -4613,9 +4613,19 @@ function lampShadows(N,on){if(LSH&&LSH.env!==ENV){world.remove(LSH.g);LSH=null;}
   for(const sn of SNAILS)if(!sn.free&&sn.sf==='floor')mv.push([sn.g.position.x,sn.g.position.z,0.3,0.14,0.2*sn.out+0.08]);
   while(LSH.dyn.length<mv.length)LSH.dyn.push(LSH.mk());LSH.dyn.forEach((m,i)=>{const q=mv[i];if(q)place(m,...q);else m.visible=false;});}
 function frameErr(e){if((frameErr.n=(frameErr.n||0)+1)<=3)console.error(e);}
-function frame(){requestAnimationFrame(frame);frame.raf=performance.now();step();}
-// if frames stop arriving while nobody is touching (seen on iPad: the tank froze until a finger was held down), a timer keeps the tank going
-setInterval(()=>{if(document.hidden||!frame.n)return;const n=performance.now();if(n-(frame.last||0)>300){frame.force=1;try{step();}catch(e){frameErr(e);}}},120);
+function frame(){frame.h=requestAnimationFrame(frame);frame.raf=performance.now();step();}
+// iPad Safari sometimes stops delivering animation frames while nobody is touching (it comes back the moment a finger lands; a known
+// WebKit fault where the frame clock comes loose, often after switching back to the tab). So: a light timer watches the frame clock;
+// the moment frames stall it takes over drawing at the normal pace, so the tank never stops, and it keeps re-arming the frame clock
+// until frames flow again. While frames are arriving normally it only checks a timestamp.
+function kickFrames(){cancelAnimationFrame(frame.h);frame.h=requestAnimationFrame(frame);}
+setInterval(()=>{if(document.hidden||!frame.n)return;const n=performance.now(),gap=n-(frame.raf||0);if(gap<45)return;
+  if(n-(frame.last||0)>=28){frame.force=1;try{step();}catch(e){frameErr(e);}}
+  if(gap>400&&n-(kickFrames.t||0)>400){kickFrames.t=n;kickFrames();}},16);
+['focus','pageshow'].forEach(ev=>addEventListener(ev,()=>kickFrames()));document.addEventListener('visibilitychange',()=>{if(!document.hidden)kickFrames();});
+// if the graphics context is dropped (iPad, after locking or backgrounding), save and reload rather than sit on a frozen picture
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();try{persistLocal();}catch(_){}},false);
+cv.addEventListener('webglcontextrestored',()=>{location.reload();},false);
 // a sheet's close/back button sits level with its title, whatever the card's padding or zoom
 new MutationObserver(()=>requestAnimationFrame(alignClose)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 function alignClose(){document.querySelectorAll('.sheet:not([hidden]) .card').forEach(c=>{const h=c.querySelector('h2'),t=c.querySelector('.topclose');if(!h||!t)return;const b=t.querySelector('button')||t;
@@ -4642,7 +4652,7 @@ function perfWatch(){const now=performance.now(),P=perfWatch;if(frame.cap){P.t=0
   if((P.n||0)>=90){const avg=P.sum/P.n;P.sum=0;P.n=0;if(avg>28&&RES>LOWRES*0.6){RES=Math.max(LOWRES*0.6,RES*0.85);fit();}}}
 setup();
 if(lightsOff){document.body.classList.add('night');S.asleep=true;S.pos.set(-B.x*0.5,B.ymin+0.05,-0.4);S.heading=S.wantH=0;hemi.intensity=0.3;keyL.intensity=0.25;renderUI();}else hint();
-requestAnimationFrame(frame);
+frame.h=requestAnimationFrame(frame);
 window.addEventListener('pagehide',()=>{persistLocal();cloudPut(true);});
 if(!USER)setTimeout(openLogin,600);else{ensureDaily();$('#who').textContent='@'+USER;}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){S.hiddenAt=Date.now();persistLocal();cloudPut(true);}
