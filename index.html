@@ -134,7 +134,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #jellySheet input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:8px 12px;border:1.5px solid #ccc;border-radius:12px;margin:4px 0 10px;background:#fff;color:#111}
 #jellySheet .wide{display:block;width:100%}
 #welcome{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)}
-#welcome .wc{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220' preserveAspectRatio='none'><path d='M9 12 Q40 7 80 10 T160 8 T252 11 Q256 60 253 110 T255 200 Q232 213 200 211 L168 212 Q120 210 80 213 T10 211 Q6 160 8 110 T9 12Z' fill='%23000' opacity='.07' transform='translate(2 4)'/><path d='M8 9 Q40 5 80 8 T160 6 T251 9 Q254 60 251 110 T253 186 L236 207 Q200 209 168 208 Q120 207 80 210 T9 207 Q5 160 7 110 T8 9Z' fill='%23fbfaf6' stroke='%23000' stroke-opacity='.10' stroke-width='.8'/><path d='M253 186 L236 207 Q241 194 239 190 Q246 189 253 186Z' fill='%23ecebe5' stroke='%23000' stroke-opacity='.10' stroke-width='.6'/><g stroke='%23000' stroke-opacity='.045' stroke-width='.6' fill='none'><path d='M30 40 q30 -3 60 1'/><path d='M150 70 q25 2 50 -1'/><path d='M40 150 q20 2 45 0'/><path d='M170 170 q18 -2 40 1'/><path d='M100 110 q14 1 30 -1'/></g><path d='M104 0 L158 2 L156 9 L159 15 L103 14 L106 7Z' fill='%23d9d8d2' opacity='.75'/></svg>") center/100% 100% no-repeat;padding:24px 26px 20px;min-width:min(62vw,240px);max-width:78vw;text-align:center;color:#111}
+#welcome .wc{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220' preserveAspectRatio='none'><path d='M14 6 C70 4.5 190 5 246 6.5 C252 6.8 254.5 9 254.6 15 C255.4 70 255 150 254.2 204 C254 210.5 251.5 213.2 245 213.4 C180 214.6 80 214.2 15 213 C8.6 212.8 6 210.4 5.8 204 C5 150 5.3 70 6 15.5 C6.2 9 8.4 6.2 14 6Z' fill='%23000' opacity='.06' transform='translate(1.5 3)'/><path d='M14 6 C70 4.5 190 5 246 6.5 C252 6.8 254.5 9 254.6 15 C255.4 70 255 150 254.2 204 C254 210.5 251.5 213.2 245 213.4 C180 214.6 80 214.2 15 213 C8.6 212.8 6 210.4 5.8 204 C5 150 5.3 70 6 15.5 C6.2 9 8.4 6.2 14 6Z' fill='%23fbfaf7' stroke='%23000' stroke-opacity='.09' stroke-width='.8'/><g stroke='%23000' stroke-opacity='.04' stroke-width='.6' fill='none' stroke-linecap='round'><path d='M30 40 q30 -3 60 1'/><path d='M150 70 q25 2 50 -1'/><path d='M40 150 q20 2 45 0'/><path d='M170 172 q18 -2 40 1'/><path d='M100 112 q14 1 30 -1'/><path d='M200 30 q12 1 26 0'/><path d='M24 96 q10 -1 22 1'/></g><g fill='%23000' fill-opacity='.05'><circle cx='60' cy='60' r='.9'/><circle cx='190' cy='120' r='.8'/><circle cx='120' cy='180' r='1'/><circle cx='220' cy='190' r='.7'/><circle cx='35' cy='190' r='.8'/><circle cx='140' cy='40' r='.7'/></g></svg>") center/100% 100% no-repeat;padding:24px 26px 20px;min-width:min(62vw,240px);max-width:78vw;text-align:center;color:#111}
 #welcome.st .wc{animation:wcIn .4s cubic-bezier(.2,1.3,.4,1) both}
 #welcome .wst{position:relative;width:96px;height:96px;margin:0 auto 4px}
 #welcome .wst .ring{position:absolute;inset:6px;border:1.5px dashed rgba(0,0,0,.25);border-radius:50%}
@@ -2455,14 +2455,14 @@ setTimeout(checkBuild,1500);setInterval(checkBuild,10*60000);document.addEventLi
 /* ================= tank sheet ================= */
 /* the shop currency: pebbles. They pile up by themselves - steadily while the app is open, and faster while you're away (up to half a day's
    worth), so coming back always finds a handful waiting. Each device keeps its own tally of what it earned and spent, merged like xp. */
-const PEB_ON=60,PEB_OFF=60,PEB_CAP=20160;// one a minute, the same while you play and while you're away; at most 720 for one absence
+const PEB_ON=60,PEB_OFF=60,PEB_CAP=720;// one a minute, the same while you play and while you're away; at most 720 for one absence
 const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 // saving pebbles only touches progress (merged per device), never the save's time of last change: otherwise every open tab or
 // waking phone would claim the newest save and an older copy could replace snails, stickers and the rest from another device
 function pebSave(){persistLocal();cloudDirty=true;clearTimeout(pushT);pushT=setTimeout(()=>cloudPut(),4000);}
 function pebTick(){dailyTick();pebGain();showWelcome();}
 function pebGain(){if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
-  let g;if(el>180){g=Math.min(PEB_CAP,Math.floor(el/PEB_OFF));PROG.pt=g<PEB_CAP?PROG.pt+g*PEB_OFF*1000:now;if(g>0&&el>=300)WEL.peb+=g;}
+  let g;if(el>180){g=Math.min(PEB_CAP,Math.floor(el/PEB_OFF));PROG.pt=g<PEB_CAP?PROG.pt+g*PEB_OFF*1000:now;if(g>0&&el>=3600)WEL.peb+=g;}
   else{g=Math.floor(el/PEB_ON);PROG.pt+=g*PEB_ON*1000;}
   if(g>0){PROG.pg[DEV]=(PROG.pg[DEV]||0)+g;pebSave();updateStats();if(!$('#shop').hidden)renderShop();}}
 setInterval(()=>{if(!document.hidden)pebTick();},15000);setTimeout(pebTick,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(pebTick,900);});
