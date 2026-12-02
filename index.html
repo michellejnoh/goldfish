@@ -44,7 +44,8 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-ac
 body{position:fixed;inset:0;width:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
-#stkGlow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#dark{position:fixed;inset:0;background:#0c0c0f;opacity:0;transition:opacity 1.2s ease;pointer-events:none;z-index:1}
+#stkGlow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#jglow{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
+#dark{position:fixed;inset:0;background:#0c0c0f;opacity:0;transition:opacity 1.2s ease;pointer-events:none;z-index:1}
 body.night #dark{opacity:.55}
 #say{position:fixed;left:0;top:0;z-index:2;pointer-events:none;color:#3a3a3a;font:500 24px/1 var(--font);letter-spacing:.03em;white-space:nowrap;
   filter:blur(1px);opacity:0;transition:opacity .4s;transform:translate(-50%,-100%)}
@@ -128,6 +129,10 @@ body.visiting .ui,body.visiting #say{display:none}
 .gpic img{width:84px;height:60px;display:block}#sendFish img{width:62px;height:44px}
 .gift-line{display:flex;align-items:center;gap:12px;padding:6px 0;font-size:19px;color:#111}
 .gift-line img{width:40px;height:40px}
+#jellySheet .jkinds{display:flex;justify-content:center;gap:14px;margin:6px 0 10px}#jellySheet .jkinds button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:1.5px solid transparent;border-radius:14px;padding:8px 14px 6px;font:inherit;color:inherit;cursor:pointer}
+#jellySheet .jkinds button[aria-pressed=true]{border-color:currentColor}#jellySheet .jkinds b{font-weight:400;font-size:17px}#jellySheet .jone{display:flex;justify-content:center}
+#jellySheet input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:8px 12px;border:1.5px solid #ccc;border-radius:12px;margin:4px 0 10px;background:#fff;color:#111}
+#jellySheet .wide{display:block;width:100%}
 #welcome{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)}
 #welcome .wc{background:#fff;padding:18px 22px 14px;min-width:min(62vw,240px);max-width:78vw;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.1);border-radius:6px;animation:wcIn .4s cubic-bezier(.2,1.3,.4,1) both;color:#111}
 #welcome .wst{position:relative;width:96px;height:96px;margin:0 auto 4px}
@@ -332,7 +337,7 @@ body.lookdock #viewArrows{display:flex}
 <body>
 
 <canvas id="c" aria-label="Goldfish tank. Tap, drag and feed to interact."></canvas>
-<div id="dark"></div><canvas id="stkGlow"></canvas>
+<div id="jglow" aria-hidden="true"></div><div id="dark"></div><canvas id="stkGlow"></canvas>
 <canvas id="touch" aria-hidden="true"></canvas>
 <div id="photoBar" hidden><div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="flash"></div>
   <button type="button" class="go" id="photoClose">close</button><button type="button" id="shutter" aria-label="Take picture"></button></div>
@@ -492,6 +497,7 @@ body.lookdock #viewArrows{display:flex}
     <button type="button" class="mrow" id="skinBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 17L3 7.8l5 4.2 4-6.5 4 6.5 5-4.2-1.2 9.2z"/><path d="M4.8 20.2h14.4"/></svg></span><span class="mt"><b>skin</b><small>special looks, like christmas</small></span></button>
     <button type="button" class="mrow" id="friendsBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(-0.5 0.5) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g><g transform="translate(8.2 9.4) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g></svg></span><span class="mt"><b>friends’ fish</b><small id="friendsTxt"></small></span></button>
     <button type="button" class="mrow" id="snailBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.5h15.5c1.5 0 2.5-1 2.5-2.5V13"/><path d="M19.5 13l-1.2-4.5M21 13l.8-4.3"/><circle cx="10.5" cy="12" r="5.2"/><path d="M10.5 12a2 2 0 1 1 2-2"/></svg></span><span class="mt"><b>snails</b><small id="snailSub">up to two for each fish</small></span></button>
+    <button type="button" class="mrow" id="jellyBtn" hidden><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5c0-5 3.4-8.3 7.5-8.3s7.5 3.3 7.5 8.3c-1.3.8-2.5-.4-3.7.3-1.3-.8-2.5.4-3.8-.3-1.3.7-2.5-.5-3.8.3-1.2-.7-2.4.5-3.7-.3z"/><path d="M8.5 13.5c0 3-1 4.5 0 7M12 13.5c.5 3.5-.8 5 0 7.5M15.5 13.5c0 3 1 4.5 0 7"/></svg></span><span class="mt"><b>jellyfish</b><small id="jellySub"></small></span></button>
     <p class="sec">tank</p>
     <button type="button" class="mrow" id="waterMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.9 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 3-7 6-10.9z"/></svg></span><span class="mt"><b>water</b><small>clear, blue or green</small></span></button>
     <button type="button" class="mrow" id="lampMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l2.2 8H5.8z"/><path d="M12 12v6"/><path d="M8.5 20h7"/></svg></span><span class="mt"><b>night lamp</b><small>the color of the light at night</small></span></button>
@@ -507,6 +513,16 @@ body.lookdock #viewArrows{display:flex}
     <div class="shopgrid" id="snailKinds"></div>
     <div id="snailCols" hidden></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="snailClose">back</button></div>
+  </div>
+</div>
+<div class="sheet dock" id="jellySheet" hidden>
+  <div class="card">
+    <h2>jellyfish</h2>
+    <p class="small" id="jellyNote"></p>
+    <div class="jkinds" id="jellyKinds"></div>
+    <input id="jellyName" maxlength="14" aria-label="Jellyfish name" spellcheck="false" autocomplete="off" placeholder="name">
+    <button type="button" class="go wide" id="jellyGo">welcome</button>
+    <div class="row2 topclose"><span></span><button type="button" class="go" id="jellyClose">back</button></div>
   </div>
 </div>
 <div class="sheet dock" id="friendsSheet" hidden>
@@ -624,7 +640,7 @@ body.lookdock #viewArrows{display:flex}
 <script>
 /* ================= language: English / 한국어 =================
    The UI is written in English; in Korean mode every text node and label is swapped through this table as it appears. */
-const KO={'pebbles while you were away':'없는 동안 모인 조약돌','my fish':'내 물고기','colour, pattern, fins, skin, friends’ fish, snails':'색, 무늬, 지느러미, 스킨, 친구 물고기, 달팽이','water & night lamp':'물 색 · 무드등','already sent':'이미 보냈어요','from friends':'친구에게 받은 것','keepsakes · only sent as gifts · tap one, then place it in their tank':'선물 전용 기념품 · 고른 뒤 친구 어항에 놓아요','message bottle':'편지 병','paper boat':'종이배','coral bouquet':'산호 꽃다발','bead bracelet':'구슬 팔찌','heart stone':'하트 돌','little mailbox':'작은 우체통','little fish':'작은 물고기','snacks & a little fish like yours':'간식 · 나를 닮은 작은 물고기','found':'찾은 것','ruins':'유적','decoration · tap one, then place it in their tank':'장식 · 고른 뒤 친구 어항에 놓아요','furniture':'가구','victorian':'빅토리안','gothic revival':'고딕 리바이벌','velvet chaise':'벨벳 긴의자','parlour table':'응접 탁자','balloon-back chair':'풍선 등받이 의자','oil lamp':'오일 램프','curio cabinet':'진열장','arched high-back chair':'아치 등받이 의자','lancet bookcase':'뾰족창 책장','iron candelabra':'철 촛대','rose window screen':'장미창 가리개','trefoil side table':'세잎 사이드 테이블','feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','ruins':'유적','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
+const KO={'jellyfish':'해파리','pick one and give it a name':'한 마리 골라서 이름을 지어 주세요','a new friend for your tank':'어항의 새 친구','a jellyfish can join your tank':'이제 해파리를 키울 수 있어요','welcome':'환영해','name':'이름','young':'아기','growing':'자라는 중','grown':'다 컸어요',' · grows a little every day and with each feeding':' · 매일, 먹이를 줄 때마다 조금씩 자라요','pebbles while you were away':'없는 동안 모인 조약돌','my fish':'내 물고기','colour, pattern, fins, skin, friends’ fish, snails':'색, 무늬, 지느러미, 스킨, 친구 물고기, 달팽이','water & night lamp':'물 색 · 무드등','already sent':'이미 보냈어요','from friends':'친구에게 받은 것','keepsakes · only sent as gifts · tap one, then place it in their tank':'선물 전용 기념품 · 고른 뒤 친구 어항에 놓아요','message bottle':'편지 병','paper boat':'종이배','coral bouquet':'산호 꽃다발','bead bracelet':'구슬 팔찌','heart stone':'하트 돌','little mailbox':'작은 우체통','little fish':'작은 물고기','snacks & a little fish like yours':'간식 · 나를 닮은 작은 물고기','found':'찾은 것','ruins':'유적','decoration · tap one, then place it in their tank':'장식 · 고른 뒤 친구 어항에 놓아요','furniture':'가구','victorian':'빅토리안','gothic revival':'고딕 리바이벌','velvet chaise':'벨벳 긴의자','parlour table':'응접 탁자','balloon-back chair':'풍선 등받이 의자','oil lamp':'오일 램프','curio cabinet':'진열장','arched high-back chair':'아치 등받이 의자','lancet bookcase':'뾰족창 책장','iron candelabra':'철 촛대','rose window screen':'장미창 가리개','trefoil side table':'세잎 사이드 테이블','feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','ruins':'유적','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','one treasure waits on the sand each day · tap it to pick it up · tap a found one here to place it in the tank or put it away · a finished set brings the piece at the end · repeats give 15 pebbles':'매일 모래 위에 보물 하나가 기다려요 · 탭해서 주워요 · 여기서 찾은 보물을 탭하면 어항에 놓거나 치워요 · 세트를 다 모으면 끝의 보상을 받아요 · 겹치면 조약돌 15개','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','type your real name too · it keeps others out of your account':'본명도 입력해 주세요 · 다른 사람이 내 계정에 들어오지 못하게 해 줘요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
 
 'blub':'뻐끔','blub blub':'뻐끔뻐끔','ok':'응','nom':'냠','nom nom':'냠냠','munch':'오물오물','mm':'음',
 'hand':'손','food':'먹이','wash':'청소','toy':'장난감','sleep':'재우기','wake':'깨우기',
@@ -1569,7 +1585,7 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
     const it=g.userData.item;if(sup&&sup.userData.item){it.on=sup.userData.item.id;it.ox=+(g.position.x-sup.position.x).toFixed(3);}else{delete it.on;delete it.ox;}}}
 // where an item sits across the tank: on top of another, it keeps its spot along that one; otherwise its own place, eased in on narrow screens
 function itemX(it,items,n){const p=it.on&&(n||0)<4&&items.find(x=>x.id===it.on&&x!==it);return p&&typeof it.ox==='number'?itemX(p,items,(n||0)+1)+it.ox:mapX(it.x);}
-function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);applyWater();computeObst();applyLook();}
+function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}applyWater();computeObst();applyLook();}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
 let BIGROCKS=[],OBST=[];const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
 function computeObst(){OBST=[];if(!ENV)return;world.updateMatrixWorld(true);_wInv.copy(world.matrixWorld).invert();
@@ -1696,7 +1712,7 @@ function resetState(){S={pos:new V3(0,(B.ymin+B.ymax)/2,0),vel:new V3(),heading:
   asleep:false,swimPh:0,roll:0,pitch:0,rollC:0,catchCD:0,look:null,sayCD:0};CUR={mouth:0,burst:0,gulp:0};S.eatCap=0;S.seeCap=0;}
 function setup(){
   scene.remove(world);world=new THREE.Group();scene.add(world);FX=[];foods=[];toy=null;
-  fit();ENV=buildEnv();world.add(ENV);R=buildFish();world.add(R.g);applyLook();computeObst();setTimeout(spawnFriends,0);
+  fit();ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}R=buildFish();world.add(R.g);applyLook();computeObst();setTimeout(spawnFriends,0);
   if(!S)resetState();else{S.pos.y=clamp(S.pos.y,B.ymin,B.ymax);S.pos.x=clamp(S.pos.x,-B.x,B.x);S.target=null;}
   scene.fog=new THREE.Fog(0xffffff,camera.position.distanceTo(camLook)-1,60);applyWater();
   renderUI();}
@@ -1748,7 +1764,7 @@ function dropFood(p){if(!p||lightsOff||foods.length>8)return;const g=new THREE.G
   for(let i=0;i<3;i++){const k=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.045,0.006,9),flatMat({color:cols[(i+foods.length)%4],roughness:0.9}));
     k.position.set(rnd(-0.1,0.1),rnd(0,0.04),rnd(-0.07,0.07));k.rotation.set(rnd(-0.4,0.4),0,rnd(-0.4,0.4));g.add(k);}
   g.children.forEach((k,i)=>{k.userData.base=k.position.clone();k.userData.dir=new V3(rnd(-1,1),rnd(-0.3,0.3),rnd(-0.6,0.6)).normalize();k.userData.ph=rnd(0,6);k.userData.fr=rnd(2.2,3.4);});
-  g.position.set(clamp(p.x,-B.x,B.x),clamp(p.y,B.floor+0.3,B.surf-0.05),clamp(p.z,-0.2,0.4));g.scale.setScalar(0.01);g.userData.pop=0;world.add(g);foods.push({m:g,pos:g.position,age:0});snd.pop();
+  g.position.set(clamp(p.x,-B.x,B.x),clamp(p.y,B.floor+0.3,B.surf-0.05),clamp(p.z,-0.2,0.4));g.scale.setScalar(0.01);g.userData.pop=0;world.add(g);foods.push({m:g,pos:g.position,age:0});snd.pop();jellyGrow(1,'food');
 }
 // a ring on the water surface where food lands
 const RIPPLES=[],RIPM=new THREE.MeshBasicMaterial({color:0x8a9599,transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide});
@@ -1853,7 +1869,7 @@ cv.addEventListener('pointerup',tpEnd,true);cv.addEventListener('pointercancel',
 cv.addEventListener('wheel',e=>{if(tool!=='arrange')return;setNDC(e);const o=hitItem()||(ITEMS_ON.includes(selItem)?selItem:null);if(!o)return;e.preventDefault();selItem=o;turnItem(o,e.deltaY*0.004);
   clearTimeout(cv._wt);cv._wt=setTimeout(()=>saveItemTurn(o),300);},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(twist)return;snd.ac();if(S)S.lastTouch=T;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
+  ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onJelly=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitJelly();ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
   if(tool==='toy')startToy();
   if(tool==='arrange'){dragItem=hitItem();if(dragItem){selItem=dragItem;findRiders(dragItem);const fp=floorPoint();dragItem.userData.grab=fp?{x:dragItem.position.x-fp.x,z:dragItem.position.z-fp.z}:{x:0,z:0};}}
   if(tool==='peb')pebbleBrush(true);if(tool==='stk'&&S.stkShape==='erase'){setNDC(e);stkErase();}});
@@ -1878,6 +1894,7 @@ function tap(){
   if(tool==='hand'){
     if(treHit()){pickTreasure();return;}
     if(ptr.onSnail){snailPoke(ptr.onSnail);return;}
+    if(ptr.onJelly){jellyPoke();return;}
     if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance(f);else friendPoke(f,dbl);return;}
     if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet)react('trick');else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
     else{ptr.lastTapPet=false;if(lightsOff||!ptr.world)return;
@@ -1917,7 +1934,7 @@ function behave(dt){const s=pet().s;S.faceT=null;if(DANCE&&S.danceI!==undefined&
   if(S.react)doReact(dt);
   if(toy){if(s.energy>4){chase(dt);return;}tired(dt);return;}
   const f=nearestFood();if(f){if(s.food<99||f.snack){eat(f,dt);return;}if(!f.refused){f.refused=true;react('refuse');toast(fill('{n} is full right now.'),2.4);return;}}
-  if(ptr.down&&tool==='hand'&&ptr.moved>10&&ptr.world&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall){S.faceT=ptr.world;track('lead',dt);const p=standPoint(ptr.world,R.reach);move(p.x,p.y,p.z,1.8,dt);add('fun',dt*0.6);if(Math.random()<dt*1.5)bubble(mouthWorld());return;}
+  if(ptr.down&&tool==='hand'&&ptr.moved>10&&ptr.world&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall&&!ptr.onJelly){S.faceT=ptr.world;track('lead',dt);const p=standPoint(ptr.world,R.reach);move(p.x,p.y,p.z,1.8,dt);add('fun',dt*0.6);if(Math.random()<dt*1.5)bubble(mouthWorld());return;}
   if(S.hold&&!lightsOff){const d=move(S.hold.x,S.hold.y,S.hold.z,1.3,dt);if(d<0.2){brake(dt);S.faceT=null;if(S.viewH===undefined)S.viewH=Math.cos(S.heading)>=0?0:Math.PI;S.wantH=S.viewH;}return;}
   if(S.call){const d=move(S.call.x,S.call.y,S.call.z,1.6,dt);if(d<0.15){S.call=null;S.think=rnd(2,4);talk();}return;}
   if(IACT&&IACT.k==='boop'&&!IACT.done&&IACT.f.pos.distanceTo(S.pos)<0.9){S.faceT=IACT.f.pos;brake(dt);return;}
@@ -2244,7 +2261,7 @@ function showPolaroid(st){const box=$('#polaroid');$('#polImg').src=fishThumb(lo
   const close=()=>{box.classList.add('out');setTimeout(()=>{box.hidden=true;box.classList.remove('out');},360);};box.onclick=close;showPolaroid.t=setTimeout(close,3600);}
 function myStage(){if(!PROG)return 0;return Math.min(10,Math.max(PROG.grow||0,Math.floor(PROG.level/5)));}
 function growStage(){if(VISIT)return VISIT.stage;if(!PROG)return 0;const st=Math.min(10,Math.floor(PROG.level/5));if(st>(PROG.grow||0))PROG.grow=st;return PROG.grow||0;}
-function levelUp(){const g0=PROG.grow||0,g1=growStage();if(g1>g0){showPolaroid(g1);if(S&&R)for(let i=0;i<14;i++)bubble(mouthWorld().add(new V3(rnd(-0.25,0.25),rnd(-0.1,0.15),0)),rnd(0.02,0.05));}else toast(fill('{n} reached level ')+PROG.level+'!',3.6);if(S&&R){squish(4);for(let i=0;i<8;i++)bubble(mouthWorld().add(new V3(rnd(-0.15,0.15),rnd(0,0.1),0)),rnd(0.02,0.04));if(S.sayCD<=0)say('!',1.2);snd.blub();}}
+function levelUp(){if(PROG.level>=JELLY_LV&&!save.jelly&&!save.jellyAsk&&!VISIT){save.jellyAsk=1;setTimeout(()=>{toast('a jellyfish can join your tank',3.2);openJelly();},2200);}jellyRow();const g0=PROG.grow||0,g1=growStage();if(g1>g0){showPolaroid(g1);if(S&&R)for(let i=0;i<14;i++)bubble(mouthWorld().add(new V3(rnd(-0.25,0.25),rnd(-0.1,0.15),0)),rnd(0.02,0.05));}else toast(fill('{n} reached level ')+PROG.level+'!',3.6);if(S&&R){squish(4);for(let i=0;i<8;i++)bubble(mouthWorld().add(new V3(rnd(-0.15,0.15),rnd(0,0.1),0)),rnd(0.02,0.04));if(S.sayCD<=0)say('!',1.2);snd.blub();}}
 function checkAch(ty,val){for(const a of ACH){if(a.ty!==ty||PROG.ach[a.id])continue;if(val>=a.g){PROG.ach[a.id]=dayKey();addXP(a.xp);toast('achievement: '+a.g+' '+ACHN[a.ty]+' +'+a.xp+' xp');}}}
 function track(ty,n=1){if(!PROG||!USER||VISIT)return;ensureDaily();
   PROG.life[ty]=(PROG.life[ty]||0)+n;
@@ -2511,7 +2528,7 @@ function openSnails(){const list=save.snails=save.snails||[],mx=snailMax();if(SN
       const cur=sn[key]??def;cols.forEach(c=>{const w=document.createElement('button');w.type='button';w.className='sw';w.style.background='#'+c.toString(16).padStart(6,'0');w.setAttribute('aria-pressed',cur===c);w.setAttribute('aria-label',lab+' colour');
         w.onclick=()=>{sn[key]=c;ftouch('snails');persist();rebuildTank();openSnails();};row.appendChild(w);});cl.appendChild(row);}}
   $('#tank').hidden=true;$('#snailSheet').hidden=false;}
-$('#snailBtn').onclick=openSnails;$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;openTank();};
+$('#snailBtn').onclick=openSnails;$('#jellyBtn').onclick=openJelly;$('#jellyGo').onclick=jellySave;$('#jellyName').onkeydown=e=>{if(e.key==='Enter')jellySave();};$('#jellyClose').onclick=()=>{$('#jellySheet').hidden=true;openTank();};$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;openTank();};
 $('#friendsBtn').onclick=()=>{if(!(save.friends||[]).length)return;$('#tank').hidden=true;openFriends();$('#friendsSheet').hidden=false;};
 $('#friendsClose').onclick=()=>{$('#friendsSheet').hidden=true;openTank();};$('#skinsClose').onclick=()=>{$('#skins').hidden=true;openTank();};
 $('#colorBtn').onclick=openColors;$('#patBtn').onclick=openPatterns;
@@ -3119,7 +3136,7 @@ document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{
 $('#shopClose').onclick=()=>{$('#shop').hidden=true;};
 // the fish and tank settings live in the more menu as two pages of one sheet: each shows only its own rows
 let TANKSEC='fish';
-function openTank(sec){if(sec)TANKSEC=sec;const c=$('#tank .card');let cur=null;
+function openTank(sec){jellyRow();if(sec)TANKSEC=sec;const c=$('#tank .card');let cur=null;
   for(const el of c.children){if(el.matches('p.sec')){cur=/tank/.test(el.textContent)?'tank':'fish';el.hidden=true;continue;}if(cur&&el.classList.contains('mrow')&&el.id!=='decorMenuBtn'&&el.id!=='toyMenuBtn')el.hidden=cur!==TANKSEC;}
   c.querySelector('h2').textContent=TANKSEC==='tank'?'tank':'my fish';renderTank();$('#tank').hidden=false;}
 const SUBS=['waterMenu','decorMenu','lampMenu','toyMenu'];
@@ -3955,6 +3972,181 @@ setInterval(()=>{if(!document.hidden)checkGifts();},240000);document.addEventLis
 /* ---- tank view: pull back to see the whole tank as a small glass box in the middle, and turn it by dragging ---- */
 const TVCLIP=[];
 const TV={on:false,t:0,yaw:0.6,pitch:0.32,zoom:1,zs:1,pts:new Map(),pinch:0,box:null,c:new V3(),D:6,fogN:0,fogF:0,drag:null};
+// Jellyfish: see-through bodies drawn with soft-edged shaders. JELLY.make(key, g) builds one at growth g (0 young .. 1 adult);
+// JELLY.tick(j, dt, t) beats its bell and returns the push the beat gives it. Sizes are in "bell radii" of 0.62 at adult.
+(function(){
+const V3=THREE.Vector3,TAU=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+const SP={
+ nettle:{name:'sea nettle',bell:0xe6c27f,deep:0xd3a056,rim:0x9a6a3a,stripe:0xf1dcae,stripeN:16,canal:0,lobes:32,scallop:0.018,H:0.62,thick:0.62,
+   gon:null,tent:{n:18,len:1.85,c:0x9a5246,w:0.02},arms:{n:4,len:1.55,frill:2.2,w:0.17,c:0xf3ebdf,edge:0xc8b49a}},
+ aurella:{name:'aurella',bell:0xdbe7ef,deep:0xb3cbdc,rim:0x6a8fab,stripe:null,stripeN:0,canal:56,lobes:8,scallop:0.05,H:0.54,thick:0.68,
+   gon:{c:0x9db2d4},tent:{n:96,len:0.32,c:0x92b0c8,w:0.009},arms:{n:4,len:0.45,frill:0.7,w:0.09,c:0xc3d4e2,edge:0x8aa6bd}}
+};
+const HEAD=`uniform float uT,uP,uPl;varying vec3 vN,vV,vP;varying float vM,vIn;`;
+// the bell. uThick makes the top read as a deep dome of jelly: milkier and brighter toward the crown, thinning to a clear edge,
+// with a broad soft sheen and a small sharp glint so it looks wet and rounded
+function bellMat(sp,o){o=o||{};return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:o.side??THREE.DoubleSide,
+  uniforms:{uT:{value:0},uP:{value:0},uPl:{value:0},uCN:{value:o.noStripe?0:(sp.canal||0)},uC:{value:new THREE.Color(o.c??sp.bell)},uD:{value:new THREE.Color(o.deep??sp.deep)},uR:{value:new THREE.Color(o.rim??sp.rim)},
+    uS:{value:new THREE.Color(sp.stripe??0)},uSN:{value:o.noStripe?0:sp.stripeN},uO:{value:o.op??0.12},uTh:{value:o.thick??0.22},uSq:{value:o.sq??0.2},uEph:{value:o.eph?1:0},uGl:{value:o.gl??1},uF:{value:o.fr??0.42},uGlow:{value:0}},
+  vertexShader:HEAD+`attribute float aM;attribute float aIn;uniform float uSq,uEph;
+   void main(){vec3 p=position;float m=aM;
+    if(uEph>0.5){p.y-=uP*0.2*m*m;p.xz*=1.0-uP*0.08*m;}
+    else{float k=pow(m,1.6),th=atan(p.z,p.x),pp=mix(uP,uPl,smoothstep(0.3,1.0,m));   // the rim follows the crown a beat late
+     p.xz*=1.0-pp*uSq*k;p.y+=pp*0.07*k-uP*0.03;
+     float wob=sin(3.0*th+uT*0.8)*0.045+sin(5.0*th-uT*1.15)*0.025+sin(2.0*th-uT*0.5)*0.03;  // slow soft waves round the margin
+     p.xz*=1.0+wob*m*m;p.y+=(sin(2.0*th+uT*0.65)*0.035+sin(7.0*th-uT*1.6)*0.012)*m*m*m;}
+    vM=m;vIn=aIn;vP=position;vec4 mv=modelViewMatrix*vec4(p,1.0);vV=-mv.xyz;vN=normalMatrix*normal;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:HEAD+`uniform float uEph;uniform vec3 uC,uD,uR,uS;uniform float uSN,uO,uTh,uGl,uF,uCN,uGlow;
+   void main(){vec3 n=normalize(vN),v=normalize(vV);float nv=abs(dot(n,v)),f=pow(1.0-nv,2.2)*(1.0-0.75*vIn);
+    float crown=pow(1.0-clamp(vM,0.0,1.0),1.4);                       // 1 at the top of the dome, 0 at the rim
+    vec3 col=mix(uC,uD,crown*0.55);col=mix(col,uR,clamp(f*1.1*uF/0.42,0.0,1.0));
+    float a=uO+crown*uTh*(0.55+0.45*nv)+f*uF;                        // thick in the middle of the crown, glassy at the edge
+    if(uSN>0.0){float s=smoothstep(0.5,0.95,sin(atan(vP.z,vP.x)*uSN))*smoothstep(0.2,0.65,vM);col=mix(col,uS,s*0.6);a+=s*0.16;}
+    if(uCN>0.0){float cn=smoothstep(0.93,1.0,cos(atan(vP.z,vP.x)*uCN))*smoothstep(0.25,0.7,vM);col+=cn*0.12;a+=cn*0.07;}
+    float edge=smoothstep(0.9,1.0,vM)*(1.0-uEph);col+=edge*0.12;a+=edge*0.14;          // the bright margin
+    vec3 L=normalize(vec3(-0.35,0.85,0.45)),r=reflect(-v,n);
+    float soft=pow(max(0.0,dot(r,L)),5.0),glint=pow(max(0.0,dot(r,L)),48.0);
+    col+=(soft*0.18+glint*0.6)*uGl;a+=(soft*0.08+glint*0.35)*uGl;
+    col+=crown*0.06;                                                    // a little inner glow in the crown
+    col+=uGlow*(0.18+0.25*crown+0.3*f);a+=uGlow*0.12;                 // lights out: a soft glow of its own
+    gl_FragColor=vec4(col,clamp(a,0.0,0.88));}`});}
+// tentacles and mouth arms. Each widens and takes on the bell's colour where it leaves the rim, so it grows out of the body instead of
+// starting abruptly, then thins and fades to nothing at the tip; waves run down it and the tip trails behind
+function strandMat(sp,color,op,edge){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  uniforms:{uT:{value:0},uP:{value:0},uPl:{value:0},uC:{value:new THREE.Color(color)},uB:{value:new THREE.Color(sp.bell)},uE:{value:new THREE.Color(edge??color)},uO:{value:op},uSq:{value:0.2},uGlow:{value:0}},
+  vertexShader:HEAD+`attribute vec3 aRoot;attribute vec2 aS;uniform float uSq;
+   void main(){vec3 p=position;float d=-p.y,L=aS.y,q=d/L;
+    vec3 root=aRoot;root.xz*=1.0-uPl*uSq;
+    float e=smoothstep(0.0,0.3,q);                                       // stiff near the bell, limp further down
+    float w1=sin(d*2.8/max(0.4,L*0.6)-uT*1.1+aS.x)*0.07,w2=sin(d*1.4-uT*0.6+aS.x*1.7)*0.11,w3=sin(d*6.0-uT*1.9+aS.x*3.1)*0.015;
+    vec2 side=vec2(w1+w2+w3,cos(d*2.2-uT*0.85+aS.x*2.3)*0.09+w3)*e*clamp(L,0.45,1.6);
+    d*=1.0-0.05*uPl*q;
+    p.xz+=root.xz*(0.1*q)+side;p.y=root.y-d;p.xz+=root.xz;
+    vM=q;vP=p;vec4 mv=modelViewMatrix*vec4(p,1.0);vV=-mv.xyz;vN=normalMatrix*normal;gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:HEAD+`uniform vec3 uC,uB,uE;uniform float uO,uGlow;
+   void main(){vec3 n=normalize(vN),v=normalize(vV);float f=pow(1.0-abs(dot(n,v)),1.5);
+    vec3 col=mix(uB,uC,smoothstep(0.0,0.3,vM));col=mix(col,uE,f*0.7);col+=uGlow*0.22;
+    float a=uO*smoothstep(0.0,0.08,vM)*(1.0-smoothstep(0.45,1.0,vM))+f*0.12*(1.0-vM);
+    gl_FragColor=vec4(col*(0.94+f*0.12),a);}`});}
+// one closed body of jelly: over the top, round a fat rounded lip at the rim, and back up the inside of the hollow underneath, so
+// the wall reads as thick everywhere and is thickest at the crown
+function bellGeo(sp,H,R0){const outer=[],inner=[],N=26;
+  for(let i=0;i<=N;i++){const t=i/N,ph=t*Math.PI/2*1.06;const r=Math.sin(ph)*R0*(1+0.04*t*t),y=Math.cos(ph)*H-H*0.08*t*t*t;outer.push(new THREE.Vector2(r,y));
+    inner.push(new THREE.Vector2(r*(0.8+0.06*t),y-sp.thick*H*Math.pow(1-t,1.1)-0.05*H*t));}
+  const o=outer[N],n=inner[N],c=o.clone().add(n).multiplyScalar(0.5),rr=o.distanceTo(n)/2,a0=Math.atan2(o.y-c.y,o.x-c.x),lip=[];
+  for(let k=1;k<12;k++){const a=a0-k/12*Math.PI;lip.push(new THREE.Vector2(c.x+Math.cos(a)*rr,c.y+Math.sin(a)*rr*1.1));}
+  const prof=outer.concat(lip,inner.reverse());prof[prof.length-1].x=0.0001;const nOut=outer.length+lip.length,PL=prof.length;
+  const g=new THREE.LatheGeometry(prof,64),P=g.attributes.position,m=new Float32Array(P.count);
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=Math.hypot(x,z),th=Math.atan2(z,x),t=clamp(r/R0);
+    const k=1+sp.scallop*Math.cos(sp.lobes*th)*Math.pow(t,3);P.setX(i,x*k);P.setZ(i,z*k);m[i]=t;}
+  const ai=new Float32Array(P.count);for(let i=0;i<P.count;i++)ai[i]=(i%PL)>=nOut?1:0;g.setAttribute('aIn',new THREE.BufferAttribute(ai,1));
+  g.setAttribute('aM',new THREE.BufferAttribute(m,1));g.computeVertexNormals();return g;}
+function ephyraGeo(R0){const pts=[],N=200;for(let i=0;i<N;i++){const th=i/N*TAU,c=Math.cos(8*th),arm=Math.pow(Math.max(0,c),1.4),notch=Math.pow(Math.max(0,c),160);
+  const r=R0*(0.42+0.58*arm-0.2*notch);pts.push(new THREE.Vector2(Math.cos(th)*r,Math.sin(th)*r));}
+  const g=new THREE.ShapeGeometry(new THREE.Shape(pts),1);g.rotateX(-Math.PI/2);const P=g.attributes.position,m=new Float32Array(P.count);
+  for(let i=0;i<P.count;i++){const r=Math.hypot(P.getX(i),P.getZ(i))/R0;P.setY(i,0.12*(1-r*r)*R0);m[i]=r;}
+  g.setAttribute('aM',new THREE.BufferAttribute(m,1));g.computeVertexNormals();return g;}
+function strandsGeo(list,radial,seg,flat,lumpy){const pos=[],nor=[],root=[],sd=[],idx=[];let base=0;
+  for(const s of list){
+    for(let j=0;j<=seg;j++){const q=j/seg,d=q*s.len,w=s.w*(flat?(1-0.75*q):(1.9-1.65*Math.pow(q,0.5)));
+      if(flat){const tw=s.twist*d+Math.sin(d*3+s.seed)*0.6,fr=(Math.sin(d*16+s.seed)+0.6*Math.sin(d*37+s.seed*2))*s.frill*w*1.4;
+        for(const e of [-1,0,1]){pos.push(Math.cos(tw)*e*w,-d,Math.sin(tw)*e*w+(e?fr:0));nor.push(-Math.sin(tw),0,Math.cos(tw));root.push(s.root.x,s.root.y,s.root.z);sd.push(s.seed,s.len);}}
+      else for(let k=0;k<radial;k++){const a=k/radial*TAU;
+        // lumpy: a soft cauliflower of puffs along the arm instead of a smooth tube
+        const rr=lumpy?s.w*(1-0.55*q)*(0.75+0.5*Math.abs(Math.sin(d*20+s.seed))*(0.65+0.35*Math.sin(3*a+d*11+s.seed))+0.18*Math.sin(5*a-d*17)):w;
+        pos.push(Math.cos(a)*rr,-d,Math.sin(a)*rr);nor.push(Math.cos(a),0,Math.sin(a));root.push(s.root.x,s.root.y,s.root.z);sd.push(s.seed,s.len);}}
+    const C=flat?3:radial;for(let j=0;j<seg;j++)for(let k=0;k<(flat?2:radial);k++){const a=base+j*C+k,b=base+j*C+(k+1)%C;idx.push(a,a+C,b,b,a+C,b+C);}
+    base+=(seg+1)*C;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('aRoot',new THREE.Float32BufferAttribute(root,3));g.setAttribute('aS',new THREE.Float32BufferAttribute(sd,2));g.setIndex(idx);return g;}
+function rnd(seed){let s=seed*9301+49297;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function make(key,g,seed){const sp=SP[key],J=new THREE.Group(),mats=[],R=rnd(seed??7);J.userData={key,g,mats,ph:R(),eph:g<0.25};
+  const add=(geo,mat,ro)=>{const m=new THREE.Mesh(geo,mat);m.renderOrder=ro||0;m.frustumCulled=false;J.add(m);mats.push(mat);return m;};
+  if(g<0.25){const R0=0.42;add(ephyraGeo(R0),bellMat(sp,{c:sp.rim,deep:sp.rim,op:0.5,eph:1,thick:0.3,fr:0.9}),2);
+    const st=add(new THREE.SphereGeometry(R0*0.22,20,12),bellMat(sp,{c:sp.gon?sp.gon.c:sp.deep,deep:sp.gon?sp.gon.c:sp.rim,op:0.32,sq:0,noStripe:1}),3);st.scale.y=0.55;st.position.y=0.03;
+    J.userData.R=R0;J.userData.H=0.1;return J;}
+  const k=lerp(0.55,1,(g-0.25)/0.75),R0=0.62*k,H=sp.H*k*(g<0.75?0.88:1),adult=g>=0.75;J.userData.R=R0;J.userData.H=H;
+  // the dome: outside, and the hollow underneath set well up inside it, so the crown is a thick lens of jelly
+  add(bellGeo(sp,H,R0),bellMat(sp,{op:0.16,thick:0.38,fr:0.62}),4);
+  if(sp.gon){const op=0.2+0.3*clamp((g-0.4)/0.6);for(let i=0;i<4;i++){const a=i/4*TAU+Math.PI/4;
+      const m=add(new THREE.SphereGeometry(R0*0.15,20,12),bellMat(sp,{c:sp.gon.c,deep:sp.gon.c,rim:sp.gon.c,op,thick:0.22,sq:0,noStripe:1}),5);m.scale.set(1.5,0.32,0.78);m.rotation.y=-a;m.userData.sx=1.5;
+      m.position.set(Math.cos(a)*R0*0.21,H*(1-sp.thick)*1.02,Math.sin(a)*R0*0.21);m.userData.gon=1;}}
+  const T=sp.tent,nT=Math.max(8,Math.round(T.n*lerp(0.45,1,(g-0.25)/0.75))),tl=[];
+  for(let i=0;i<nT;i++){const a=(i+R()*0.4)/nT*TAU,sc=1+sp.scallop*Math.cos(sp.lobes*a);
+    const long=T.len>1?(i%3===0?1:0.55+R()*0.25):(0.75+R()*0.5);
+    tl.push({root:new V3(Math.cos(a)*R0*0.97*sc,-H*0.05,Math.sin(a)*R0*0.97*sc),len:T.len*k*long*(adult?1:0.6),w:T.w*(T.len>1?1:0.9),seed:R()*20});}
+  add(strandsGeo(tl,6,T.len>1?40:14,false),strandMat(sp,T.c,T.len>1?0.62:0.6),1);
+  const A=sp.arms,al=[];for(let i=0;i<A.n;i++)for(let r=0;r<(A.edge&&T.len>1?2:1);r++){const a=i/A.n*TAU+0.3+r*0.4;al.push({root:new V3(Math.cos(a)*R0*(0.07+r*0.05),H*0.12,Math.sin(a)*R0*(0.07+r*0.05)),len:A.len*k*(adult?1:0.6)*(r?0.75:1),w:A.w*k*(r?0.8:1)*0.55,seed:i*2.1+r*5,twist:0.8+R()*0.6,frill:A.frill});}
+  const am=strandMat(sp,A.c,T.len>1?0.7:0.5,A.edge);am.uniforms.uSq.value=0.05;add(strandsGeo(al,10,64,false,true),am,2);
+  return J;}
+// a quick squeeze and a long easy relax
+const beat=ph=>ph<0.3?ss(ph/0.3):1-ss((ph-0.3)/0.7);
+function tick(j,dt,t,rate,glow){const U=j.userData,per=(U.eph?1.1:SP[U.key].tent.len>1?1.9:1.5)/(rate||1);U.ph=(U.ph+dt/per)%1;const p=beat(U.ph);
+  const pl=beat((U.ph-0.09+1)%1);for(const m of U.mats){m.uniforms.uT.value=t+(U.ph0??0);m.uniforms.uP.value=p;m.uniforms.uPl.value=pl;if(m.uniforms.uGlow)m.uniforms.uGlow.value=glow||0;}
+  for(const o of j.children)if(o.userData.gon)o.scale.x=o.userData.sx*(1-p*0.12);
+  return U.ph<0.3?(1-U.ph/0.3):0;}
+window.JELLY={SP,make,tick};
+})();
+
+// ---- jellyfish: one can join the tank from level 100. It starts as a tiny eight-armed baby and grows (a little each day, a little
+// each feeding) through a small bell to a full one; it beats its way about, flinches away from fish (who steer round it), skips off
+// when tapped, and glows softly with the lights out
+const JELLY_LV=100,JNAME={nettle:'sea nettle',aurella:'aurella'};let JF=null;
+function jellyStage(J){const p=J.gp||0;return p>=24?1:p>=8?0.5:0;}
+function jellyScale(g){return FISHL*FSZ*youth(growStage()).size*0.56/(2*0.62)*(g<0.25?1.25:1);}
+function buildJelly(){if(JF){JF.j.parent&&JF.j.parent.remove(JF.j);JF.j.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+  const J=save.jelly,old=JF;JF=null;if(!J||VISIT)return;const g=jellyStage(J),j=JELLY.make(J.k,g,(J.seed||7));j.scale.setScalar(jellyScale(g));j.userData.ph0=3;
+  const ym=(B.ymin+B.ymax)/2;JF={j,g,pos:old?old.pos.clone():new V3(rnd(-B.x*0.5,B.x*0.5),rnd(ym,B.ymax-0.4),rnd(-0.4,0.1)),vel:new V3(),axis:new V3(0,1,0),wt:null,wtT:0,quick:0,flee:null,glow:old?old.glow:0,t:0};
+  j.position.copy(JF.pos);world.add(j);}
+function jellyDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+// growth points: two for each new day it's been with you, one for each feeding (up to six a day)
+function jellyGrow(n,why){const J=save.jelly;if(!J||VISIT)return;const day=jellyDay();if(why==='food'){if(J.fd!==day){J.fd=day;J.fn=0;}if(J.fn>=6)return;J.fn++;}
+  const g0=jellyStage(J);J.gp=(J.gp||0)+n;persist();if(jellyStage(J)!==g0&&JF){const p=JF.pos.clone();buildJelly();JF.quick=2;
+    for(let i=0;i<16;i++)bubble(p.clone().add(new V3(rnd(-0.3,0.3),rnd(-0.2,0.3),rnd(-0.1,0.1))),rnd(0.02,0.05));toast((J.name||'your jellyfish')+' grew!',3);}}
+function hitJelly(){if(!JF)return false;return ray.intersectObject(JF.j,true).length>0;}
+function jellyPoke(){if(!JF)return;JF.quick=1.6;const away=JF.pos.clone().sub(camera.position.clone().applyMatrix4(new THREE.Matrix4().copy(world.matrixWorld).invert()));away.y=Math.abs(away.y)+0.6;
+  JF.flee=away.normalize();JF.fleeT=1.4;if(save.jelly&&save.jelly.name)toast(save.jelly.name,1.6);snd.pop&&snd.pop();}
+function jellyTick(dt){const J=save.jelly;if(!J||VISIT){if(JF)buildJelly();return;}if(!JF){buildJelly();if(!JF)return;}
+  if(J.day!==jellyDay()){const first=!J.day;J.day=jellyDay();if(!first)jellyGrow(2,'day');else persist();}
+  const F=JF,j=F.j;F.t+=dt;F.glow=damp(F.glow,lightsOff?1:nightAmt()>0.5?0.45:0,1.5,dt);F.quick=Math.max(0,F.quick-dt);
+  // fish nearby: it flinches (quick beats, off the other way) and the fish slides round it
+  const R0=0.62*jellyScale(F.g)*(F.g<0.25?0.8:1),near=[S,...FRIENDS.filter(f=>f.g&&f.g.visible)];
+  for(const o of near){const p=o.pos,v=o.vel;if(!p||!v)continue;const d=p.clone().sub(F.pos),dist=d.length(),r=R0*1.6+0.25;
+    if(dist<r){const k=1-dist/r;d.normalize();v.addScaledVector(d,dt*3.2*k);if(!F.flee&&dist<r*0.8&&F.g>0.25){F.flee=d.clone().negate().setY(0.5).normalize();F.fleeT=1.1;F.quick=Math.max(F.quick,1);}}}
+  if(F.flee){F.fleeT-=dt;if(F.fleeT<=0)F.flee=null;}
+  // drift: every so often a new spot to wander toward; the bell tips toward where it's heading, and each beat pushes along the bell's axis
+  if((F.wtT-=dt)<=0||!F.wt){F.wtT=rnd(7,13);F.wt=new V3(rnd(-B.x*0.75,B.x*0.75),rnd(B.ymin+0.5,B.ymax-0.35),rnd(-0.6,0.25));}
+  const to=(F.flee?F.flee.clone():F.wt.clone().sub(F.pos)),hd=new V3(to.x,0,to.z),want=new V3(0,1,0);if(!F.flee&&to.length()<0.3)hd.set(0,0,0);
+  want.addScaledVector(hd.normalize(),F.flee?0.8:0.4);if(to.y<-0.2&&!F.flee)want.y=0.55;want.normalize();F.axis.lerp(want,1-Math.pow(0.5,dt*0.8)).normalize();
+  const push=JELLY.tick(j,dt,F.t,F.quick>0?2.1:1,F.glow);
+  F.vel.addScaledVector(F.axis,push*dt*(F.g<0.25?0.5:0.45)*(F.quick>0?1.6:1));F.vel.y-=dt*0.05;F.vel.multiplyScalar(Math.pow(0.4,dt));
+  F.pos.addScaledVector(F.vel,dt*jellyScale(F.g)/0.42*0.9);
+  const lo=B.floor+0.45,hi=B.surf-0.3;if(F.pos.y<lo)F.vel.y+=dt*0.3;if(F.pos.y>hi){F.pos.y=hi;F.vel.y=Math.min(0,F.vel.y);}
+  F.pos.x=clamp(F.pos.x,-B.x*0.88,B.x*0.88);F.pos.z=clamp(F.pos.z,-1.15,0.35);F.pos.y=clamp(F.pos.y,B.floor+0.25,hi);
+  j.position.copy(F.pos);j.quaternion.setFromUnitVectors(new V3(0,1,0),F.axis);if(F.g<0.25)j.rotateX(0.85);j.rotateY(F.t*0.06);
+  // lights out: the room's dimming sits over the tank, so a soft halo is laid over that where the jelly is
+  const gl=$('#jglow');if(F.glow>0.02){const c=JF.j.getWorldPosition(new V3()),e=c.clone().add(new V3(0,0.62*jellyScale(F.g)*1.4,0));c.project(camera);e.project(camera);
+    const x=(c.x+1)/2*innerWidth,y=(1-c.y)/2*innerHeight,r=Math.max(30,Math.abs((e.y-c.y)/2*innerHeight)*2.2),col=J.k==='nettle'?'255,214,150':'170,210,255';
+    gl.style.width=gl.style.height=r*2+'px';gl.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';gl.style.background='radial-gradient(circle,rgba('+col+',.55) 0%,rgba('+col+',.18) 38%,rgba('+col+',0) 70%)';gl.style.opacity=(F.glow*(0.75+0.25*Math.sin(F.t*1.3))).toFixed(3);}
+  else if(gl.style.opacity!=='0')gl.style.opacity='0';}
+// the sheet: choose a kind and a name the first time; after that, rename and see how it's growing
+let JSEL='nettle';
+function jellyIcon(k){const c=k==='nettle'?['#e6c27f','#9a6a3a','#9a5246','#efe6d8']:['#dbe7ef','#6a8fab','#92b0c8','#9db2d4'];
+  return '<svg viewBox="0 0 60 60" width="64" height="64" aria-hidden="true"><path d="M10 30c0-13 9-21 20-21s20 8 20 21c-3 2-6-1-10 1-3-2-7 1-10-1-3 2-7-1-10 1-4-2-7 1-10-1z" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.6" stroke-linejoin="round"/>'+
+    (k==='nettle'?'<path d="M24 32c0 8-3 12-1 20M30 32c1 9-2 14 0 22M36 32c0 8 3 12 1 19" stroke="'+c[3]+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 31c-1 8 2 14-1 22M46 31c1 8-2 14 1 22M20 32c0 7-2 12 0 19M40 32c0 7 2 12 0 19" stroke="'+c[2]+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+     :'<g fill="'+c[3]+'"><ellipse cx="25" cy="20" rx="4.5" ry="2.6" transform="rotate(-35 25 20)"/><ellipse cx="35" cy="20" rx="4.5" ry="2.6" transform="rotate(35 35 20)"/><ellipse cx="25" cy="25" rx="4.5" ry="2.6" transform="rotate(35 25 25)"/><ellipse cx="35" cy="25" rx="4.5" ry="2.6" transform="rotate(-35 35 25)"/></g><path d="M13 31v5M17 32v6M21 32v5M25 32v6M29 32v5M33 32v6M37 32v5M41 32v6M45 32v5M48 31v4" stroke="'+c[2]+'" stroke-width="1.3" stroke-linecap="round"/>')+'</svg>';}
+function openJelly(){const J=save.jelly,lv=PROG?PROG.level:0,box=$('#jellyKinds'),inp=$('#jellyName');
+  $('#tank').hidden=true;$('#jellySheet').hidden=false;
+  if(!J&&lv<JELLY_LV){$('#jellyNote').textContent='a jellyfish can join your tank at level '+JELLY_LV;box.innerHTML='';inp.hidden=true;$('#jellyGo').hidden=true;return;}
+  inp.hidden=false;$('#jellyGo').hidden=false;
+  if(!J){$('#jellyNote').textContent='pick one and give it a name';box.innerHTML=['nettle','aurella'].map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===JSEL)+'">'+jellyIcon(k)+'<b>'+JNAME[k]+'</b></button>').join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{JSEL=b.dataset.k;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});inp.value='';$('#jellyGo').textContent='welcome';}
+  else{const g=jellyStage(J);$('#jellyNote').textContent=JNAME[J.k]+' · '+(g<0.25?'young':g<1?'growing':'grown')+(g<1?' · grows a little every day and with each feeding':'');
+    box.innerHTML='<div class="jone">'+jellyIcon(J.k)+'</div>';inp.value=J.name||'';$('#jellyGo').textContent='save';}}
+function jellySave(){const nm=$('#jellyName').value.trim().slice(0,14);if(!save.jelly){if(!nm){$('#jellyName').focus();return;}save.jelly={k:JSEL,name:nm,gp:0,seed:1+Math.floor(Math.random()*90),day:jellyDay(),since:Date.now()};buildJelly();
+    if(JF){JF.pos.set(S.pos.x+(S.pos.x>0?-0.6:0.6),Math.min(B.ymax-0.4,S.pos.y+0.3),-0.3);JF.quick=1.5;for(let i=0;i<12;i++)bubble(JF.pos.clone().add(new V3(rnd(-0.2,0.2),rnd(-0.1,0.2),0)),rnd(0.02,0.04));}
+    toast('welcome, '+nm+'!',3);}else if(nm)save.jelly.name=nm;persist();jellyRow();$('#jellySheet').hidden=true;}
+function jellyRow(){const b=$('#jellyBtn');if(!b)return;const J=save.jelly,on=!!J||(PROG&&PROG.level>=JELLY_LV);b.hidden=!on||!!VISIT;$('#jellySub').textContent=J?(J.name+' · '+JNAME[J.k]):'a new friend for your tank';}
 function buildTankBox(){if(TV.box)world.remove(TV.box);const F=B.floor,W=B.hw,y0=F-0.32,y1=B.surf+0.04,yG=B.surf+0.5,z0=-2.0,z1=1.02,g=new THREE.Group();
   const water=new THREE.Color(getComputedStyle(document.body).backgroundColor);
   const glass=new THREE.Mesh(new THREE.BoxGeometry(2*W,yG-y0,z1-z0),new THREE.MeshBasicMaterial({color:0xd6d6d6,transparent:true,opacity:0.05,depthWrite:false,side:THREE.DoubleSide}));
@@ -4433,7 +4625,7 @@ function step(){
   const nowF=performance.now(),busy=ptr.down||toy||foods.length||T-(S.lastTouch||-9)<4||(TV.t>0&&TV.t<1)||DX,minF=busy?0:(lightsOff&&S.asleep?62:30);
   if(!frame.force&&nowF-(frame.last||0)<minF-6&&(frame.skip=(frame.skip||0)+1)<6)return;frame.force=0;frame.skip=0;frame.last=nowF;frame.n=(frame.n||0)+1;frame.cap=minF>0;const dt=Math.min(clock.getDelta(),0.07);T+=dt;
   try{sunTick(dt);}catch(e){frameErr(e);}try{nightTick(dt);}catch(e){frameErr(e);}
-  try{needs(dt);if(DROPS.length)dropTick(dt);glowTick();selTick();behave(dt);if(!R.cracker)physics(dt);animate(dt);if(!R.cracker)keepAboveFloor();if(SNAILS.length)snailTick(dt);if(FRIENDS.length)friendsTick(dt);updateFoods(dt);updateToy(dt);updateRocks(dt);updateFX(dt);updateSay(dt);}catch(e){frameErr(e);}
+  try{needs(dt);if(DROPS.length)dropTick(dt);glowTick();selTick();behave(dt);if(!R.cracker)physics(dt);animate(dt);if(!R.cracker)keepAboveFloor();if(SNAILS.length)snailTick(dt);if(FRIENDS.length)friendsTick(dt);try{jellyTick(dt);}catch(e){frameErr(e);}updateFoods(dt);updateToy(dt);updateRocks(dt);updateFX(dt);updateSay(dt);}catch(e){frameErr(e);}
   const lt=lightsOff?0.35:1;hemi.intensity=damp(hemi.intensity,0.85*lt,2,dt);keyL.intensity=damp(keyL.intensity,0.7*lt,2,dt);
   if(!tankViewCam(dt)){const d=camera.position.distanceTo(camLook);scene.fog.far=damp(scene.fog.far,d+lerp(3,40,cleanOf()/100),2,dt);
   camera.position.x=camBase.x+Math.sin(T*0.17)*0.05;camera.position.y=camBase.y+Math.sin(T*0.23)*0.03;camera.lookAt(camLook);}
