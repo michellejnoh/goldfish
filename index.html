@@ -53,7 +53,7 @@ body.night #dark{opacity:.55}
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
   text-shadow:0 0 1.2px rgba(0,0,0,.3)}
 .ui > *{pointer-events:auto}
-.top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 14px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top{top:0;padding-top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 14px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .who{display:flex;flex-direction:column;gap:9px;min-width:0;flex:1;max-width:560px}
 .icon.hide{display:none!important}
 #lvBadge{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;background:none;border:0;padding:2px 0;font:inherit;font-size:15px;color:inherit}#lvBadge svg{display:block}
@@ -105,17 +105,17 @@ body.editing .ui,body.editing #say{display:none}
 body.viewing .ui,body.viewing #say{display:none}
 body.photo .ui,body.photo #say{display:none}
 body.visiting .ui,body.visiting #say{display:none}
-#giftPlaceBar{position:fixed;left:0;right:0;top:0;z-index:4;padding:calc(12px + env(safe-area-inset-top,0px)) 22px 10px;background:linear-gradient(var(--bg) 70%,transparent);text-align:center}
+#giftPlaceBar{position:fixed;left:0;right:0;top:0;z-index:4;padding:calc(12px + calc(env(safe-area-inset-top,0px) + var(--tx,0px))) 22px 10px;background:linear-gradient(var(--bg) 70%,transparent);text-align:center}
 #giftPlaceBar #gpTitle{font-size:26px;margin:0}#giftPlaceBar .small{margin:2px 0 6px}
 #giftPlaceBar .gprow{display:flex;gap:18px;align-items:center;justify-content:center}#giftPlaceBar .gprow span{flex:1;max-width:40px}#giftPlaceBar [data-gpturn]{font-size:30px;line-height:1}
 #visitBar{position:fixed;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:16px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  padding-top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 12px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 /* phones: Safari blurs whatever sits right under the top edge, so the visit bar (and the duel caption) start lower there */
-@media (hover:none) and (pointer:coarse){body #visitBar{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}body #duelCap{top:calc(env(safe-area-inset-top,0px) + 74px)}}
+@media (hover:none) and (pointer:coarse){body #visitBar{padding-top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 30px)}body #duelCap{top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 74px)}}
 #visitTitle{margin:0;flex:1;font-size:19px;line-height:1.2;color:var(--ink);white-space:pre-line}
 .giftrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:4px}
 .duelopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 4px}.duelopts .gbtn{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;text-align:left;width:auto;height:auto}
-.duelopts small{opacity:.6;font-size:13px}#duelCap{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:4;margin:0;text-align:center;font-size:17px;color:var(--ink);opacity:.8;pointer-events:none;transition:opacity .4s}
+.duelopts small{opacity:.6;font-size:13px}#duelCap{position:fixed;left:0;right:0;top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 54px);z-index:4;margin:0;text-align:center;font-size:17px;color:var(--ink);opacity:.8;pointer-events:none;transition:opacity .4s}
 #fade{position:fixed;inset:0;z-index:20;background:var(--bg);opacity:0;transition:opacity .45s ease;pointer-events:none}#fade.on{opacity:1}
 #inboxList{max-height:56vh;overflow-y:auto;margin:6px 0 4px}#inboxList .ib{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.06);font-size:15px}#inboxList .ib:last-child{border:0}
 #inboxList .ib small{margin-left:auto;opacity:.5;white-space:nowrap;font-size:12px}#inboxList .ib.new b{font-weight:600}#inboxList p{opacity:.55;text-align:center;margin:18px 0}
@@ -160,24 +160,24 @@ body.visiting .ui,body.visiting #say{display:none}
 #tour .tip{position:fixed;left:50%;transform:translateX(-50%);width:min(86vw,320px);background:#fff;border:1px solid #e3e3e3;border-radius:14px;padding:12px 16px 8px;box-shadow:0 6px 20px rgba(0,0,0,.08);transition:top .35s ease}
 #tourText{margin:0 0 6px;font-size:20px;line-height:1.25;color:#111}
 #tourStep{font-size:15px;color:var(--soft)}
-#photoBar .vf{position:fixed;z-index:4;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 64px);bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:22px;right:22px}
+#photoBar .vf{position:fixed;z-index:4;pointer-events:none;top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 64px);bottom:calc(env(safe-area-inset-bottom,0px) + 128px);left:22px;right:22px}
 #photoBar .vf i{position:absolute;width:26px;height:26px;border:0 solid rgba(17,17,17,.55)}
 #photoBar .vf i:nth-child(1){top:0;left:0;border-top-width:2px;border-left-width:2px}
 #photoBar .vf i:nth-child(2){top:0;right:0;border-top-width:2px;border-right-width:2px}
 #photoBar .vf i:nth-child(3){bottom:0;left:0;border-bottom-width:2px;border-left-width:2px}
 #photoBar .vf i:nth-child(4){bottom:0;right:0;border-bottom-width:2px;border-right-width:2px}
-#photoClose{position:fixed;z-index:4;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(20px,env(safe-area-inset-right,0px))}
+#photoClose{position:fixed;z-index:4;top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 12px);right:max(20px,env(safe-area-inset-right,0px))}
 #shutter{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 34px);width:68px;height:68px;border-radius:50%;
   background:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink);cursor:pointer;padding:0;transition:transform .12s}
 #shutter:active{transform:translateX(-50%) scale(.92)}
 #flash{position:fixed;inset:0;z-index:5;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
 #flash.on{opacity:.85;transition:none}
 #viewBar{position:fixed;left:0;right:0;top:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  padding-top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 12px);padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 #viewHint{margin:0;font-size:17px;color:var(--soft);flex:1}
 .zoombtns{display:flex;gap:4px}.zoombtns .icon{font-size:30px;line-height:1;width:40px;height:40px;color:var(--ink)}
 #editBar{position:fixed;left:0;right:0;top:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));text-shadow:0 0 1.2px rgba(0,0,0,.3)}
+  padding-top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 10px);padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));text-shadow:0 0 1.2px rgba(0,0,0,.3)}
 #editBar nav{display:flex;justify-content:space-between;gap:10px;width:100%;max-width:440px}
 #editBar nav button{font-size:20px;color:var(--dim);padding:10px 4px}
 #editBar nav button[aria-pressed="true"]{color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
@@ -190,7 +190,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #touch{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .sheet{position:fixed;inset:0;z-index:6;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;
-  padding-top:max(24px,calc(env(safe-area-inset-top,0px) + 10px));padding-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 6px));padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));text-shadow:0 0 1.2px rgba(0,0,0,.28);color:#111}
+  padding-top:max(24px,calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 10px));padding-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 6px));padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));text-shadow:0 0 1.2px rgba(0,0,0,.28);color:#111}
 .card{max-width:340px;width:100%;padding-right:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;max-height:100%;overflow-y:auto}
 .card h2{font:500 32px/1.05 var(--font);margin:0;letter-spacing:-.01em}
 .card p{margin:0;font-size:16px;color:#6b6b6b;line-height:1.4}
@@ -213,7 +213,7 @@ body.visiting .ui,body.visiting #say{display:none}
 .paper small{font-size:15px;opacity:.55}.paper p{margin:6px 0 0;font-size:24px;line-height:1.2}
 @keyframes envIn{from{transform:translateY(40px) scale(.6);opacity:0}}@keyframes flap{to{transform:rotateX(180deg);z-index:1}}@keyframes paper{to{transform:translateY(-104px)}}
 .notelist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.notelist button{font:inherit;font-size:16px;text-align:left;padding:5px 10px;border:0;border-radius:6px;background:rgba(0,0,0,.06);color:inherit;cursor:pointer;line-height:1.2}.notelist button:active{background:rgba(0,0,0,.12)}.notelist button:disabled{opacity:.4}
-.sheet.dock.top .row2.topclose{top:calc(16px + env(safe-area-inset-top,0px))}
+.sheet.dock.top .row2.topclose{top:calc(16px + calc(env(safe-area-inset-top,0px) + var(--tx,0px)))}
 .card h2{padding-right:64px}
 .growrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;gap:4px 6px;margin-top:0}
 .growrow span{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:#9a9a9a;flex:1;min-width:0;white-space:nowrap}
@@ -284,7 +284,7 @@ body.visiting .ui,body.visiting #say{display:none}
 .sheet.dock .card{max-width:none;background:rgba(255,255,255,.97);border-radius:22px 22px 0 0;padding:20px max(24px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));
   max-height:58vh;box-shadow:0 -8px 28px rgba(0,0,0,.07);animation:dockUp .28s ease-out}
 .sheet.dock.top{align-items:flex-start}
-.sheet.dock.top .card{border-radius:0 0 22px 22px;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:16px;max-height:60vh;box-shadow:0 8px 28px rgba(0,0,0,.07);animation:dockDown .28s ease-out}
+.sheet.dock.top .card{border-radius:0 0 22px 22px;padding-top:calc(18px + calc(env(safe-area-inset-top,0px) + var(--tx,0px)));padding-bottom:16px;max-height:60vh;box-shadow:0 8px 28px rgba(0,0,0,.07);animation:dockDown .28s ease-out}
 @keyframes dockUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes dockDown{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
 .ui{transition:opacity .25s}body.docked .ui{opacity:0}
@@ -330,7 +330,7 @@ body.lookdock #viewArrows{display:flex}
 #editBar .eib{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 6px;color:var(--ink);opacity:.82;font:inherit;background:none;border:0;text-decoration:none!important}
 #editBar .eib small{font-size:11px;line-height:1}#editBar .eib[aria-pressed="true"],#editBar .eib.done{color:var(--ink);opacity:1}
 #editBar .eib[aria-pressed="true"] small{text-decoration:underline;text-underline-offset:3px}
-#ownBtn.eib{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(env(safe-area-inset-top,0px) + 140px)}
+#ownBtn.eib{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 140px)}
 #pebRow,#turnRow{display:flex;gap:22px;justify-content:center}#pebRow .eib[aria-pressed="true"]{color:var(--ink);background:none}#pebRow .eib,#turnRow .eib{background:none;color:var(--ink)}#pebRow .eib:not([aria-pressed="true"]){opacity:.82}#turnRow .eib{opacity:1}#editHint{font-size:13px;margin:2px 0}
 #bagBtn.hudshop{display:flex;align-items:center;gap:7px;padding:4px 0 2px;background:none;border:0;color:inherit;align-self:flex-start}#bagBtn.hudshop svg{display:block}</style>
 </head>
@@ -635,6 +635,7 @@ body.lookdock #viewArrows{display:flex}
     <div class="row2 topclose"><span></span><button type="button" class="go" id="misClose">close</button></div>
   </div>
 </div>
+<script>if(/iPhone/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)document.documentElement.style.setProperty('--tx','14px');</script>
 <script>window.GOLDFISH_DB={apiKey:"AIzaSyCQNpsLEEAa2q6woKbcn-HrOUpjk2vd-Dg",projectId:"goldfish-tank-f99a7"};</script>
 <script src="vendor/three.min.js"></script>
 <script>
