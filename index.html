@@ -3054,9 +3054,13 @@ function showWelcome(){if(!WEL.st&&!WEL.peb)return;const box=$('#welcome'),w=WEL
   box.onclick=close;showWelcome.t=setTimeout(close,(w&&p?5200:w?4000:3000));}
 function dailyTick(){if(!PROG||!USER||VISIT||!cloudReady||!save||!save.tank)return;const day=dayKey(),k=ym(day),bit=1<<(+day.slice(8)-1);
   PROG.att=PROG.att||{};PROG.td=PROG.td||{};
-  if(!((PROG.att[k]||0)&bit)){PROG.att[k]=(PROG.att[k]||0)|bit;const n=bitc(PROG.att[k]);econSync();persist();updateStats();
-    const ms={7:'7 stamps · this month’s gem is yours',14:'14 stamps · a pouch of 50 pebbles',21:'21 stamps · this month’s starfish is yours',28:'28 stamps · a chest of 100 pebbles'}[n];
-    WEL.st={key:k+'-'+(+day.slice(8)),msg:ms||('stamp '+n+' this month · +10 pebbles'),ms:!!ms};}
+  let fresh=false;if(!((PROG.att[k]||0)&bit)){PROG.att[k]=(PROG.att[k]||0)|bit;fresh=true;try{econSync();persist();updateStats();}catch(e){console.error(e);}}
+  // the stamp thump plays on the first visit of the day on each device - even if the stamp itself was already made (on another
+  // device, or by a visit whose card never got shown), and even if anything above went wrong
+  let seen=null;try{seen=localStorage.getItem('gf-stampseen');}catch(_){}
+  if(fresh||seen!==USER+'|'+day){const n=bitc(PROG.att[k]);
+    const ms=fresh?{7:'7 stamps · this month’s gem is yours',14:'14 stamps · a pouch of 50 pebbles',21:'21 stamps · this month’s starfish is yours',28:'28 stamps · a chest of 100 pebbles'}[n]:null;
+    WEL.st={key:k+'-'+(+day.slice(8)),msg:ms||('stamp '+n+' this month · +10 pebbles'),ms:!!ms};try{localStorage.setItem('gf-stampseen',USER+'|'+day);}catch(_){}}
   if(!PROG.td[day]&&!TRE&&ENV)spawnTreasure(day);}
 function spawnTreasure(day){const id=treasureFor(day),def=TREDEF(id);if(!def)return;const g=def.make();g.scale.setScalar(1.8*2.3);const r=seeded('pos|'+day+'|'+(USER||''));
   g.position.set((r()*2-1)*B.x*0.7,B.floor+0.004,0.15+r()*0.4);g.rotation.y=r()*6.28;ENV.add(g);
