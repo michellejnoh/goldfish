@@ -1854,6 +1854,10 @@ function wipe(px){if(lightsOff)return;const h=ray.intersectObject(ALG.mesh)[0];i
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),VPLANE=new THREE.Plane(new V3(0,0,1),0);
 const ptr={down:false,x:0,y:0,t0:0,moved:0,world:null,seen:-9,onPet:false,lastTapT:-9,lastTapPet:false};
 function setNDC(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);}
+// leading: the finger's point on a slope through the fish that leans back toward the top, so moving the finger down the screen also
+// brings the fish forward, and up sends it back - it swims in depth as well as across
+const LPN=new V3(0,0.55,0.84).normalize(),LPLANE=new THREE.Plane(LPN,0);
+function leadPoint(){if(!S)return null;LPLANE.constant=-LPN.dot(S.pos);const p=new V3();if(!ray.ray.intersectPlane(LPLANE,p))return null;p.z=clamp(p.z,-1.25,0.45);return p;}
 function worldPoint(){VPLANE.constant=-Math.min(0.4,S.pos.z);const p=new V3();return ray.ray.intersectPlane(VPLANE,p)?p:null;}
 function hitSnail(){if(!SNAILS.length)return null;const hs=ray.intersectObjects(SNAILS.map(q=>q.g),true);if(!hs.length)return null;let o=hs[0].object;while(o&&!SNAILS.some(q=>q.g===o))o=o.parent;return SNAILS.find(q=>q.g===o)||null;}
 function hitFriend(){if(!FRIENDS.length)return null;const hs=ray.intersectObjects(FRIENDS.map(f=>f.g),true);if(!hs.length)return null;let o=hs[0].object;while(o&&!FRIENDS.some(f=>f.g===o))o=o.parent;return FRIENDS.find(f=>f.g===o)||null;}
@@ -1872,11 +1876,11 @@ cv.addEventListener('pointerup',tpEnd,true);cv.addEventListener('pointercancel',
 cv.addEventListener('wheel',e=>{if(tool!=='arrange')return;setNDC(e);const o=hitItem()||(ITEMS_ON.includes(selItem)?selItem:null);if(!o)return;e.preventDefault();selItem=o;turnItem(o,e.deltaY*0.004);
   clearTimeout(cv._wt);cv._wt=setTimeout(()=>saveItemTurn(o),300);},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(twist)return;snd.ac();if(S)S.lastTouch=T;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onJelly=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitJelly();ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
+  ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.lead=leadPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onJelly=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitJelly();ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
   if(tool==='toy')startToy();
   if(tool==='arrange'){dragItem=hitItem();if(dragItem){selItem=dragItem;findRiders(dragItem);const fp=floorPoint();dragItem.userData.grab=fp?{x:dragItem.position.x-fp.x,z:dragItem.position.z-fp.z}:{x:0,z:0};}}
   if(tool==='peb')pebbleBrush(true);if(tool==='stk'&&S.stkShape==='erase'){setNDC(e);stkErase();}});
-cv.addEventListener('pointermove',e=>{setNDC(e);ptr.world=worldPoint();ptr.seen=T;if(!ptr.down)return;if(tool==='stk'&&S.stkShape==='erase')stkErase();
+cv.addEventListener('pointermove',e=>{setNDC(e);ptr.world=worldPoint();ptr.lead=leadPoint();ptr.seen=T;if(!ptr.down)return;if(tool==='stk'&&S.stkShape==='erase')stkErase();
   const px=Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y);ptr.x=e.clientX;ptr.y=e.clientY;ptr.moved+=px;
   if(tool==='wash')wipe(px);else if(tool==='toy'&&toy)toy.target=toyTarget(ptr.world)||toy.target;
   else if(tool==='peb')pebbleBrush(false);
@@ -1937,7 +1941,7 @@ function behave(dt){const s=pet().s;S.faceT=null;if(DANCE&&S.danceI!==undefined&
   if(S.react)doReact(dt);
   if(toy){if(s.energy>4){chase(dt);return;}tired(dt);return;}
   const f=nearestFood();if(f){if(s.food<99||f.snack){eat(f,dt);return;}if(!f.refused){f.refused=true;react('refuse');toast(fill('{n} is full right now.'),2.4);return;}}
-  if(ptr.down&&tool==='hand'&&ptr.moved>10&&ptr.world&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall&&!ptr.onJelly){S.faceT=ptr.world;track('lead',dt);const p=standPoint(ptr.world,R.reach);move(p.x,p.y,p.z,1.8,dt);add('fun',dt*0.6);if(Math.random()<dt*1.5)bubble(mouthWorld());return;}
+  if(ptr.down&&tool==='hand'&&ptr.moved>10&&ptr.world&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall&&!ptr.onJelly){const lp=ptr.lead||ptr.world;S.faceT=lp;track('lead',dt);const p=standPoint(lp,R.reach);move(p.x,p.y,p.z,0.95,dt);add('fun',dt*0.6);if(Math.random()<dt*1.5)bubble(mouthWorld());return;}
   if(S.hold&&!lightsOff){const d=move(S.hold.x,S.hold.y,S.hold.z,1.3,dt);if(d<0.2){brake(dt);S.faceT=null;if(S.viewH===undefined)S.viewH=Math.cos(S.heading)>=0?0:Math.PI;S.wantH=S.viewH;}return;}
   if(S.call){const d=move(S.call.x,S.call.y,S.call.z,1.6,dt);if(d<0.15){S.call=null;S.think=rnd(2,4);talk();}return;}
   if(IACT&&IACT.k==='boop'&&!IACT.done&&IACT.f.pos.distanceTo(S.pos)<0.9){S.faceT=IACT.f.pos;brake(dt);return;}
