@@ -1990,7 +1990,22 @@ function behave(dt){const s=pet().s;S.faceT=null;if(DANCE&&S.danceI!==undefined&
   if(IACT&&IACT.k==='boop'&&!IACT.done&&IACT.f.pos.distanceTo(S.pos)<0.9){S.faceT=IACT.f.pos;brake(dt);return;}
   if(SNI&&SNI.who==='me'){const q=sniStep(dt,world.worldToLocal(mouthWorld()));if(q){S.faceT=q.face;if(q.hold)brake(dt);else{const p=standPoint(q.p,R.reach);move(p.x,p.y,p.z,q.v,dt,B.floor+0.06);}return;}}
   auto(dt);}
-function sleepB(dt){const spot=new V3(-B.x*0.5,B.ymin+0.05,-0.4);
+// where everyone sleeps: your fish on top of the biggest piece of furniture, the others on the next pieces, then spread along the
+// floor well apart, rather than all bunched in one corner
+let SLEEPS=null;
+function sleepSpots(){const key=(ITEMS_ON||[]).length+'|'+FRIENDS.length+'|'+(ENV&&ENV.uuid);if(SLEEPS&&SLEEPS.key===key)return SLEEPS;
+  // your fish takes the biggest seat (a chair or a sofa); the others the remaining pieces
+  const SEAT={chaise:1,balloonchair:1,gothchair:1,shellchair:1},tops=[];for(const o of ITEMS_ON||[]){const it=o.userData.item,d=it&&SHOP.find(q=>q.id===it.id);if(!d||!d.furn)continue;const L=furnSeats(o);if(!L.length)continue;o.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new V3()),ps=L.map(p=>world.worldToLocal(o.localToWorld(p.clone()))),seat=SEAT[it.id]?ps.sort((a,c)=>a.y-c.y)[0]:ps.sort((a,c)=>c.y-a.y)[0];tops.push({p:seat,v:sz.x*sz.y*sz.z,seat:!!SEAT[it.id]});}
+  tops.sort((a,c)=>(c.seat-a.seat)||(c.v-a.v));const up=p=>p.clone().add(new V3(0,0.16,0));
+  const me=tops.length?up(tops[0].p):new V3(-B.x*0.5,B.ymin+0.05,-0.4),out=[];
+  for(let i=1;i<tops.length&&out.length<FRIENDS.length;i++)if(tops[i].p.distanceTo(me)>0.5)out.push(up(tops[i].p));
+  const taken=[me,...out];let tries=0;
+  while(out.length<FRIENDS.length&&tries++<200){const k=out.length,x=clamp(-B.x*0.8+((k*0.37+0.21+tries*0.13)%1)*B.x*1.6,-B.x*0.85,B.x*0.85),p=new V3(x,B.ymin+0.06+(k%2)*0.04,-0.9+((k*0.53+tries*0.17)%1)*1.3);
+    if(taken.every(q=>q.distanceTo(p)>0.62)){out.push(p);taken.push(p);}}
+  while(out.length<FRIENDS.length)out.push(new V3(rnd(-B.x*0.8,B.x*0.8),B.ymin+0.06,rnd(-0.9,0.4)));
+  return SLEEPS={key,me,f:out};}
+function sleepB(dt){const spot=sleepSpots().me;
   if(!S.asleep){if(move(spot.x,spot.y,spot.z,0.7,dt)<0.15)S.asleep=true;return;}
   brake(dt);add('energy',dt*1.2);if(Math.random()<dt*0.3)say('· °',1.6);}
 // where the body must be so the mouth lands on point p, facing it
@@ -3862,7 +3877,7 @@ function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;danceTick(dt);if(DANCE.
       if(!f.fd.eatBy&&m.distanceTo(f.fd.pos)<0.1){f.fd.eatBy=f;f.fd.et=0;f.fd.bt=0.2;}if(f.fd&&f.fd.eatBy===f){cap=0.25;rate=4;}}
     else if(it){f.tgt.copy(it.p);cap=it.v;f.t=1;}
     else if(SNI&&SNI.who===f&&(snq=sniStep(dt,fMouth(f)))){f.tgt.copy(snq.p).sub(new V3(Math.cos(f.head),0,-Math.sin(f.head)).multiplyScalar(0.1));cap=snq.hold?0.05:snq.v;rate=3;faceT=snq.face;f.t=1;}
-    else if(night){f.tgt.set(-B.x*0.5+0.35+i*0.22,B.ymin+0.08+(i%2)*0.05,-0.4+(i%3)*0.15);cap=0.2;}
+    else if(night){const sp=sleepSpots().f[i];if(sp)f.tgt.copy(sp);cap=0.2;}
     else if(f.t<=0||f.pos.distanceTo(f.tgt)<0.1){f.tgt.set(rnd(-B.x*0.85,B.x*0.85),rnd(B.ymin,B.ymax-0.2),rnd(-1.3,0.6));f.t=rnd(3,8);}
     const d=f.tgt.clone().sub(f.pos),L=d.length(),want=d.multiplyScalar(L>0.001?Math.min(cap,L*(led||DANCE?6:night?0.8:1.4))/L:0);
     if(!(f.rx&&f.rx.type==='trick'))f.vel.lerp(want,1-Math.exp(-dt*rate));else{f.vel.x=damp(f.vel.x,0,3,dt);f.vel.z=damp(f.vel.z,0,3,dt);f.vel.y=damp(f.vel.y,0,f.rx.t/f.rx.dur<0.35?1:4,dt);}
