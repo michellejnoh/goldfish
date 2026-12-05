@@ -162,7 +162,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #welcome .wst{position:relative;width:96px;height:96px;margin:0 auto 4px}
 #welcome .wst .ring{position:absolute;inset:6px;border:1.5px dashed rgba(0,0,0,.25);border-radius:50%}
 #welcome .wst svg.stamp{position:absolute;inset:0;width:96px;height:96px;opacity:0;animation:wStamp .5s cubic-bezier(.3,1.5,.5,1) .45s forwards}
-#pebGain{position:fixed;z-index:9;display:flex;align-items:center;gap:4px;font-size:17px;color:var(--ink);transform:translate(-6px,-50%);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;text-shadow:0 0 6px rgba(255,255,255,.8)}#pebGain.on{opacity:1;transform:translate(0,-50%)}
+#pebGain{position:fixed;z-index:4;display:flex;align-items:center;gap:4px;font-size:17px;color:var(--ink);transform:translate(-6px,-50%);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;text-shadow:0 0 6px rgba(255,255,255,.8)}#pebGain.on{opacity:1;transform:translate(0,-50%)}
 #daily span.today.thump svg.stamp{animation:wStamp .5s cubic-bezier(.3,1.5,.5,1) .35s both}
 p.small,.note,.sheet p,#toast,#hint,.tourtip,.gbtn small{text-wrap:balance}
 #welcome .wmsg{margin:2px 0 0;font-size:20px}
@@ -313,7 +313,7 @@ body.night .sheet.bubble>.card,body.night .sheet.bubble::before{background:rgba(
 .lookgrid button.off img{opacity:.3}
 /* docked menus cover only part of the screen, so a change shows in the tank right away */
 .sheet.dock{background:transparent;align-items:flex-end;padding:0}
-#lampRow,#waterRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}#waterMenu .card{zoom:1!important;gap:2px;max-height:none}#waterMenu #waterRow{margin:2px 0 0}#waterMenu h2{margin-bottom:2px}#waterMenu .csec{margin:4px 0 0;opacity:.6}#waterMenu .swatch{gap:0}#waterMenu .crow,#waterMenu #waterRow,#waterMenu #lampRow{display:grid!important;grid-template-columns:repeat(6,1fr);justify-items:center;column-gap:4px}#waterMenu .swatch button{padding:3px 0;gap:3px}#waterMenu .swatch i{display:none}#waterMenu .swatch button{width:100%;padding:5px 0;opacity:1}#waterMenu .swatch button span{font-size:15px;padding:1px 6px;border-radius:3px 6px 4px 7px;color:var(--hlt,var(--ink));opacity:.92;background:linear-gradient(176deg,transparent 18%,var(--hl,transparent) 20%,var(--hl,transparent) 96%,transparent 98%)}#waterMenu .swatch button[aria-pressed=true] span{opacity:1;font-weight:500;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}#waterMenu .swatch button[data-w=clear] span,#waterMenu .swatch button[data-c=grey] span{--hl:rgba(0,0,0,.06)}#waterMenu .swatch i{width:26px;height:26px}#waterMenu #waterRow{display:flex;justify-content:space-around}#waterMenu #lampRow{display:flex;justify-content:space-between;margin:0}
+#lampRow,#waterRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}#waterMenu .card{zoom:1!important;gap:2px;max-height:none}#waterMenu #waterRow{margin:2px 0 0}#waterMenu h2{margin-bottom:2px}#waterMenu .csec{margin:4px 0 0;opacity:.6}#waterMenu .swatch{gap:0}#waterMenu .crow,#waterMenu #waterRow,#waterMenu #lampRow{display:grid!important;grid-template-columns:repeat(6,1fr);justify-items:center;column-gap:4px}#waterMenu .swatch button{padding:3px 0;gap:3px}#waterMenu .swatch i{display:none}#waterMenu .swatch button{width:100%;padding:5px 0;opacity:1}#waterMenu .swatch button span{font-size:15px;padding:1px 6px;border-radius:3px 6px 4px 7px;color:var(--hlt,#2a2a2a);opacity:1;position:relative;background:linear-gradient(176deg,transparent 18%,var(--hl,transparent) 20%,var(--hl,transparent) 96%,transparent 98%)}#waterMenu .swatch button[aria-pressed=true] span{font-weight:500}#waterMenu .swatch button[aria-pressed=true] span::after{content:'';position:absolute;inset:-6px -9px -5px -8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M56 4.5C30 3 6 9 4.5 20.5 3.2 31 26 36.5 52 35.5 77 34.6 96.5 29 95.5 18.5 94.6 9 74 3.6 47 5.2 40 5.6 33 6.8 27 8.5' fill='none' stroke='%232a2a2a' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none}#waterMenu .swatch button[data-w=clear] span,#waterMenu .swatch button[data-c=grey] span{--hl:rgba(0,0,0,.06)}#waterMenu .swatch i{width:26px;height:26px}#waterMenu #waterRow{display:flex;justify-content:space-around}#waterMenu #lampRow{display:flex;justify-content:space-between;margin:0}
 @media (max-height:700px){#skins .card>p.small,#patterns .card>p.small,#finsSheet .card>p.small{display:none}}.navtabs{display:grid;grid-template-columns:repeat(3,1fr);margin:-20px -24px 10px;border-radius:22px 22px 0 0;overflow:hidden;background:rgba(0,0,0,.025);border-bottom:1px solid rgba(0,0,0,.06)}.navtabs button{background:none;border:0;padding:12px 0 10px;font:inherit;font-size:16px;color:inherit;opacity:.5;transition:background .2s,opacity .2s}.navtabs button+button{border-left:1px solid rgba(0,0,0,.05)}.navtabs button[aria-selected=true]{opacity:1;background:rgba(0,0,0,.08)}.sheet.dock .card:has(>.navtabs)>.subtabs:first-of-type{padding-right:44px}#tank .card>.dtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-radius:12px;overflow:hidden;background:rgba(0,0,0,.03);margin:2px 0 8px}#tank .dtabs button{border:0;border-radius:0;padding:9px 0 7px;font-size:16px;opacity:.5}#tank .dtabs button+button{border-left:1px solid rgba(0,0,0,.05)}#tank .dtabs button[aria-selected=true]{opacity:1;background:rgba(0,0,0,.08);border-color:rgba(0,0,0,.05)}.pettabs{margin:0 0 6px}.pettabs button{font-size:14px;padding:3px 7px;display:inline-flex;align-items:center;gap:4px}.pettabs .pi{flex:none;opacity:.85}
 .swatch button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:inherit;opacity:.65}
 #waterRow{grid-template-columns:repeat(3,1fr)}#toyRow{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 4px}#toyRow img{width:44px;height:44px}.swatch button[aria-pressed=true]{opacity:1;font-weight:600}.swatch i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 14px 4px var(--lc);background:var(--lc)}.swatch button[aria-pressed=true] i{box-shadow:0 0 0 2px #222,0 0 16px 6px var(--lc)}
@@ -775,7 +775,7 @@ const KO={'couldn\u2019t reach the online save · try again':'온라인 저장�
 'decorate · objects, pets and tank':'꾸미기 · 오브젝트, 동물, 어항','tank view · see and turn your tank':'어항 보기 · 어항을 보고 돌려요',
 'camera · take a picture of your tank':'카메라 · 어항 사진을 찍어요','your keeper name · tap to switch keepers':'키퍼 이름 · 탭하면 다른 키퍼로 바꿔요','growth':'성장','drag to move · arrows to turn':'끌어서 옮기기 · 화살표로 돌리기','send':'보내기','cancel':'취소','turn your fish':'물고기 돌리기','language':'언어','growth · by level':'성장 · 레벨별','Take picture':'사진 찍기','Sound on':'소리 켜짐','Sound off':'소리 꺼짐','Tank view':'어항 보기','drag to turn · pinch to zoom':'끌어서 돌리기 · 두 손가락으로 확대','Zoom in':'확대','Zoom out':'축소','Goldfish tank. Tap, drag and feed to interact.':'금붕어 수조. 탭하고 끌고 먹이를 주며 놀아 주세요.',
 ': check the Firestore rules':': Firestore 규칙을 확인해 주세요',': is the Firestore database created?':': Firestore 데이터베이스가 만들어졌는지 확인해 주세요'};
-const KO_RX=[[/^achievement: (\d+) (.+) \+(\d+) xp$/,'업적: $2 $1 +$3 xp'],[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
+const KO_RX=[[/^\+(\d+) pebbles?$/,'조약돌 +$1'],[/^achievement: (\d+) (.+) \+(\d+) xp$/,'업적: $2 $1 +$3 xp'],[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
  [/^(\w+) · (\d+) stamps$/,'$1 · 도장 $2개'],[/^(\d+) stamps$/,'도장 $1개'],[/^a stamp a day · \+10 pebbles · (\w+) gem and starfish: this month only$/,'하루 도장 하나 · 조약돌 +10 · $1 보석과 불가사리는 이번 달만'],
  [/^(january|february|march|april|may|june|july|august|september|october|november|december) (gem|starfish)$/,'$1 $2'],
 [/^you won · (.*)\+100 xp · \+(\d+) pebbles$/,'이겼어요 · $1+100 xp · 조약돌 +$2'],[/^@(.+) won · \+(\d+) pebbles$/,'@$1 승리 · 조약돌 +$2'],[/^\+(\d+) pebbles$/,'조약돌 +$1'],
@@ -942,7 +942,7 @@ const MAT=flatMat({vertexColors:true});
 const MAT_FISH=flatMat({color:FISH_COL});
 const MAT_FIN=flatMat({color:FIN_COL,side:THREE.DoubleSide});
 MAT_FISH.defines={FISHLIT:''};MAT_FIN.defines={FISHLIT:''};
-const MAT_PLANT=flatMat({color:0xb9b9b9,side:THREE.DoubleSide});
+const MAT_PLANT=flatMat({color:0xb9b9b9,side:THREE.DoubleSide,vertexColors:true});
 const BLACK=new THREE.MeshBasicMaterial({color:0x0b0b0b});
 const EYE_IRIS=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
   const g=x.createRadialGradient(128,128,58,128,128,128);g.addColorStop(0,'rgba(120,96,60,1)');g.addColorStop(0.14,'rgba(214,196,160,1)');g.addColorStop(0.45,'rgba(240,230,206,1)');g.addColorStop(0.7,'rgba(228,196,140,1)');g.addColorStop(0.86,'rgba(214,120,44,0.85)');g.addColorStop(1,'rgba(240,128,28,0)');
@@ -1742,18 +1742,20 @@ function buildEnv(){
   ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(decoScale(def,g));g.position.set(itemX(it,save.tank.items||[]),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);}
   {const bm=toyMesh(toyKind());bm.position.set(B.x*0.25,F+0.1,-0.1);e.add(bm);BALL={m:bm,pos:bm.position,vel:new V3(),r:0.1,floor:F+0.1};}
   BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
+  // each plant gets its own slight cast inside the chosen plant colour (a touch warmer, cooler, yellower or deeper), so a bed of them isn't one flat tone
+  const PV=[[1,1,1],[1.05,1.02,0.93],[0.95,1.01,1.05],[1.06,1.05,0.9],[0.9,0.93,0.9],[1.03,0.98,0.99],[0.97,1.04,0.97]],pv=()=>PV[Math.floor(Math.random()*PV.length)];
   // ribbon grass (vallisneria) in clusters
   const hmax=Math.min(2.6,B.surf-F-0.3);
   [[-B.x*0.85,-0.8,7],[-B.x*0.45,-1.15,5],[B.x*0.35,-1.05,6],[B.x*0.9,-0.95,8]].forEach(([cx,cz,n])=>{for(let i=0;i<n;i++){
     const H=rnd(0.55,1)*hmax,w=rnd(0.035,0.06),tw=rnd(-1.5,1.5),lean=rnd(-0.35,0.35),seg=24;
     const g=finGeo(seg,1,(u,v)=>{const a=tw*u,ww=w*(1-0.75*u)*(v*2-1);return [Math.cos(a)*ww+lean*u*u*H*0.3,u*H,Math.sin(a)*ww,u];},()=>[1,1,1,1]);
-    g.deleteAttribute('color');const cols=new Float32Array(g.attributes.position.count*3);for(let k=0;k<cols.length/3;k++){const u=g.userData.flex[k],c=lerp(0.58,0.8,u);cols[k*3]=cols[k*3+1]=cols[k*3+2]=c;}
+    g.deleteAttribute('color');const cols=new Float32Array(g.attributes.position.count*3),tv=pv();for(let k=0;k<cols.length/3;k++){cols[k*3]=tv[0];cols[k*3+1]=tv[1];cols[k*3+2]=tv[2];}
     g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.userData.base0=g.attributes.position.array.slice();
     const m=new THREE.Mesh(g,MAT_PLANT);m.position.set(cx+rnd(-0.18,0.18),F,cz+rnd(-0.15,0.15));m.rotation.y=rnd(0,6);e.add(m);ribbons.push({g,m,ph:rnd(0,6),H,p:0,pv:0});}});
   // feathery hornwort: tapered stems with soft oval leaves, filled flat like the fish and stones
   const MAT_FERN=flatMat({vertexColors:true,side:THREE.DoubleSide});MAT_FERN.userData.plant=1;
-  [[-B.x*0.2,-1.3],[B.x*0.7,-1.35],[-B.x*0.95,-1.25]].forEach(([cx,cz])=>{const grp=new THREE.Group(),P=[],C=[],Hm=hmax*0.85;
-    const tri=(a,b,c)=>{for(const q of [a,b,c]){P.push(q.x,q.y,q.z);const g=lerp(0.56,0.74,clamp(q.y/Hm));C.push(g,g,g);}};
+  [[-B.x*0.2,-1.3],[B.x*0.7,-1.35],[-B.x*0.95,-1.25]].forEach(([cx,cz])=>{const grp=new THREE.Group(),P=[],C=[],Hm=hmax*0.85,tv=pv();
+    const tri=(a,b,c)=>{for(const q of [a,b,c]){P.push(q.x,q.y,q.z);const g=lerp(0.56,0.74,clamp(q.y/Hm));C.push(g*tv[0],g*tv[1],g*tv[2]);}};
     for(let st=0;st<3;st++){const H=rnd(0.6,1)*Hm,bend=rnd(-0.25,0.25),ox=rnd(-0.12,0.12),zz=st*0.004;
       const at=u=>new V3(ox+bend*u*u,u*H,zz+0.05*Math.sin(u*4+st));const N=24;
       for(let k=0;k<N;k++){const u0=k/N,u1=(k+1)/N,a=at(u0),b=at(u1),w0=0.016*(1-u0*0.6),w1=0.016*(1-u1*0.6);
@@ -2766,7 +2768,8 @@ const _DNAT={};
 function decoScale(d,g){const t=DSIZE[d.id]||(d.month&&/gem/.test(d.id)?{h:0.36}:d.month?{w:0.34}:CRYSTALS.includes(d)?{h:0.42}:null);if(!t)return 1.8*(d.sc||1);
   let n=_DNAT[d.id];if(!n){const s0=g.scale.x,p=g.position.clone(),r=g.rotation.clone();g.scale.setScalar(1);g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(g),z=b.getSize(new V3());n=_DNAT[d.id]={h:z.y||0.1,w:Math.max(z.x,z.z)||0.1};g.scale.setScalar(s0);g.position.copy(p);g.rotation.copy(r);}
-  return (t.h?t.h*FISHL/n.h:t.w*FISHL/n.w)*fishK();}
+  // gifts keep one size in every tank (they don't shrink with a young friend's fish)
+  return (t.h?t.h*FISHL/n.h:t.w*FISHL/n.w)*(d.gift?1:fishK());}
 // decorations follow the fish: a young fish has a smaller chair, table and so on, and they grow with it, stage by stage
 // (measured against the fish in the tank being shown, so a friend's tank fits their fish)
 function fishK(){const st=growStage()||0;return clamp(youth(st).size/youth(9).size,0.55,1.1);}
@@ -3182,9 +3185,9 @@ function showWelcome(){const w=WEL.st;WEL.st=null;WEL.peb=0;if(!w)return;if(docu
   const cell=document.querySelector('#dailyBody span.today');if(cell){cell.classList.remove('thump');void cell.offsetWidth;cell.classList.add('thump');}
   setTimeout(()=>{snd.pop&&snd.pop();squish&&squish(-1);},700);setTimeout(()=>toast(w.msg,3.2),900);}
 // pebbles coming in: a small arrow and "+n pebbles" next to the counter for a moment - nothing covers the tank
-function pebHint(n){const h=$('#pebHud');if(!h||h.hidden||n<=0)return;let el=$('#pebGain');if(!el){el=document.createElement('div');el.id='pebGain';el.setAttribute('aria-live','polite');document.body.appendChild(el);}
+function pebHint(n){const h=$('#pebHud');if(!h||h.hidden||n<=0||pebHint.done)return;if([...document.querySelectorAll('.sheet')].some(x=>!x.hidden))return;pebHint.done=1;let el=$('#pebGain');if(!el){el=document.createElement('div');el.id='pebGain';el.setAttribute('aria-live','polite');document.body.appendChild(el);}
   const r=h.getBoundingClientRect();if(!r.width||document.body.classList.contains('editing'))return;el.style.left=(r.right+8)+'px';el.style.top=(r.top+r.height/2)+'px';
-  el.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M11 7l-5 5 5 5"/></svg><span>+'+n+' pebbles</span>';
+  el.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H6M11 7l-5 5 5 5"/></svg><span>+'+n+(n===1?' pebble':' pebbles')+'</span>';
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(pebHint.t);pebHint.t=setTimeout(()=>el.classList.remove('on'),2600);}
 function dailyTick(){if(!PROG||!USER||VISIT||!cloudReady||!save||!save.tank)return;const day=dayKey(),k=ym(day),bit=1<<(+day.slice(8)-1);
   PROG.att=PROG.att||{};PROG.td=PROG.td||{};
@@ -3339,7 +3342,7 @@ $('#tankClose').onclick=()=>{$('#tank').hidden=true;};
 // colour names get a highlighter stroke in exactly their swatch's colour
 function colHL(){document.querySelectorAll('#waterMenu .swatch button').forEach(b=>{const i=b.querySelector('i');if(!i)return;let c=(i.style.getPropertyValue('--lc')||getComputedStyle(i).getPropertyValue('--lc')||'').trim();b.style.setProperty('--hl',c);
     // text stays readable on its stroke: dark ink on light colours, light on dark ones
-    let L=0.9;try{const k=new THREE.Color(c);L=0.2126*k.r+0.7152*k.g+0.0722*k.b;}catch(e){}b.style.setProperty('--hlt',L<0.42?'#fbfaf7':(c&&c!=='#ffffff'?shade(c,0.34):'#1f1f1f'));});}
+    let L=0.9;try{const k=new THREE.Color(c);L=0.2126*k.r+0.7152*k.g+0.0722*k.b;}catch(e){}b.style.setProperty('--hlt',L<0.42?'#fbfaf7':'#2a2a2a');});}
 function renderLamps(){const el=$('#lampRow'),cur=save.lamp||'warm';el.textContent='';
   for(const k in LAMPS){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',k===cur);const i=document.createElement('i');i.style.setProperty('--lc','rgb('+LAMPS[k].c+')');
     const t=document.createElement('span');t.textContent=k;b.append(i,t);b.onclick=()=>{save.lamp=k;persist();renderLamps();};el.appendChild(b);}colHL();}
