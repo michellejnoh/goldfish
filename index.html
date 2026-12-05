@@ -45,7 +45,8 @@ body{position:fixed;inset:0;width:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0;transform-origin:0 0}
 body.cview #viewBar{visibility:hidden}
-#stkGlow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#jglow{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
+#stkGlow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#lglow{position:fixed;inset:0;pointer-events:none;z-index:2}#lglow i{position:absolute;left:0;top:0;border-radius:50%;mix-blend-mode:screen;will-change:transform,opacity}
+#jglow{position:fixed;left:0;top:0;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;mix-blend-mode:screen;will-change:transform,opacity}
 #dark{position:fixed;inset:0;background:#0c0c0f;opacity:0;transition:opacity 1.2s ease;pointer-events:none;z-index:1}
 body.night #dark{opacity:.55}
 #say{position:fixed;left:0;top:0;z-index:2;pointer-events:none;color:#3a3a3a;font:500 24px/1 var(--font);letter-spacing:.03em;white-space:nowrap;
@@ -353,7 +354,7 @@ body.lookdock #viewArrows{display:flex}
 <body>
 
 <canvas id="c" aria-label="Goldfish tank. Tap, drag and feed to interact."></canvas>
-<div id="jglow" aria-hidden="true"></div><div id="dark"></div><canvas id="stkGlow"></canvas>
+<div id="jglow" aria-hidden="true"></div><div id="lglow" aria-hidden="true"></div><div id="dark"></div><canvas id="stkGlow"></canvas>
 <canvas id="touch" aria-hidden="true"></canvas>
 <div id="photoBar" hidden><div class="vf" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="flash"></div>
   <button type="button" class="go" id="photoClose">close</button><button type="button" id="shutter" aria-label="Take picture"></button></div>
@@ -4280,6 +4281,19 @@ function jellyGrow(n,why){const J=save.jelly;if(!J||VISIT)return;const day=jelly
 function hitJelly(){if(!JF)return false;return ray.intersectObject(JF.j,true).length>0;}
 function jellyPoke(){if(!JF)return;JF.quick=1.6;const away=JF.pos.clone().sub(camera.position.clone().applyMatrix4(new THREE.Matrix4().copy(world.matrixWorld).invert()));away.y=Math.abs(away.y)+0.6;
   JF.flee=away.normalize();JF.fleeT=1.4;if(save.jelly&&save.jelly.name)toast(save.jelly.name,1.6);snd.pop&&snd.pop();}
+
+// lamps and candles in the tank (not the night lamp) keep a soft glow when the lights are off: a warm halo laid over the room's dimming
+// at each one's flame, breathing very slightly
+const LIGHT_IDS={oillamp:1,candelabra:1,set_lantern:1};
+function lightGlowTick(dt){const box=$('#lglow');if(!box)return;const on=typeof lightsOff!=='undefined'&&lightsOff&&!TV.on;lightGlowTick.a=damp(lightGlowTick.a||0,on?1:0,1.5,dt);
+  const a=lightGlowTick.a,L=a>0.02&&ITEMS_ON?ITEMS_ON.filter(o=>o.userData.item&&LIGHT_IDS[o.userData.item.id]):[];
+  while(box.children.length<L.length)box.appendChild(document.createElement('i'));
+  [...box.children].forEach((el,i)=>{const o=L[i];if(!o){if(el.style.opacity!=='0')el.style.opacity='0';return;}
+    if(!o.userData.flame){const b=new THREE.Box3().setFromObject(o),top=o.worldToLocal(new V3((b.min.x+b.max.x)/2,b.max.y-(b.max.y-b.min.y)*0.12,(b.min.z+b.max.z)/2));o.userData.flame=top;o.userData.fsz=b.max.y-b.min.y;}
+    const w=o.localToWorld(o.userData.flame.clone()),e=w.clone().add(new V3(0,o.userData.fsz*0.5,0));w.project(camera);e.project(camera);
+    const x=(w.x+1)/2*innerWidth,y=(1-w.y)/2*innerHeight,r=Math.max(26,Math.abs(e.y-w.y)/2*innerHeight*1.6),g=o.userData.glow||[1,0.9,0.7],col=Math.round(255*g[0])+','+Math.round(235*g[1])+','+Math.round(200*g[2]);
+    el.style.width=el.style.height=r*2+'px';el.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';el.style.background='radial-gradient(circle,rgba('+col+',.6) 0%,rgba('+col+',.22) 30%,rgba('+col+',0) 68%)';
+    el.style.opacity=(a*(0.82+0.12*Math.sin(T*2.1+i*1.7)+0.06*Math.sin(T*5.3+i))).toFixed(3);});}
 function jellyTick(dt){const J=save.jelly;if(!J||VISIT){if(JF)buildJelly();return;}if(!JF){buildJelly();if(!JF)return;}
   if(J.day!==jellyDay()){const first=!J.day;J.day=jellyDay();if(!first)jellyGrow(2,'day');else persist();}
   const F=JF,j=F.j;F.t+=dt;F.glow=damp(F.glow,lightsOff?1:nightAmt()>0.5?0.45:0,1.5,dt);F.quick=Math.max(0,F.quick-dt);
@@ -4809,7 +4823,7 @@ function step(){
   const nowF=performance.now(),busy=ptr.down||toy||foods.length||T-(S.lastTouch||-9)<4||(TV.t>0&&TV.t<1)||DX,minF=busy?0:(lightsOff&&S.asleep?62:30);
   if(!frame.force&&nowF-(frame.last||0)<minF-6&&(frame.skip=(frame.skip||0)+1)<6)return;frame.force=0;frame.skip=0;frame.last=nowF;frame.n=(frame.n||0)+1;frame.cap=minF>0;const dt=Math.min(clock.getDelta(),0.07);T+=dt;
   try{sunTick(dt);}catch(e){frameErr(e);}try{nightTick(dt);}catch(e){frameErr(e);}
-  try{needs(dt);if(DROPS.length)dropTick(dt);glowTick();selTick();behave(dt);if(!R.cracker)physics(dt);animate(dt);if(!R.cracker)keepAboveFloor();if(SNAILS.length)snailTick(dt);if(FRIENDS.length)friendsTick(dt);try{jellyTick(dt);}catch(e){frameErr(e);}try{wgTick(dt);}catch(e){frameErr(e);}updateFoods(dt);updateToy(dt);updateRocks(dt);updateFX(dt);updateSay(dt);}catch(e){frameErr(e);}
+  try{needs(dt);if(DROPS.length)dropTick(dt);glowTick();selTick();behave(dt);if(!R.cracker)physics(dt);animate(dt);if(!R.cracker)keepAboveFloor();if(SNAILS.length)snailTick(dt);if(FRIENDS.length)friendsTick(dt);try{jellyTick(dt);}catch(e){frameErr(e);}try{wgTick(dt);}catch(e){frameErr(e);}try{lightGlowTick(dt);}catch(e){frameErr(e);}updateFoods(dt);updateToy(dt);updateRocks(dt);updateFX(dt);updateSay(dt);}catch(e){frameErr(e);}
   const lt=lightsOff?0.35:1;hemi.intensity=damp(hemi.intensity,0.85*lt,2,dt);keyL.intensity=damp(keyL.intensity,0.7*lt,2,dt);
   if(!tankViewCam(dt)){const d=camera.position.distanceTo(camLook);scene.fog.far=damp(scene.fog.far,d+lerp(3,40,cleanOf()/100),2,dt);
   camera.position.x=camBase.x+Math.sin(T*0.17)*0.05;camera.position.y=camBase.y+Math.sin(T*0.23)*0.03;camera.lookAt(camLook);}
