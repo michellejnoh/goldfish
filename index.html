@@ -3394,11 +3394,14 @@ $('#putAway').onclick=()=>{const o=selItem&&ITEMS_ON.includes(selItem)?selItem:n
 /* the selected decoration: a soft ring on the sand around it and a gentle lift, so it's clear which one the buttons act on */
 let SELM=null;
 function selTick(){const on=tool==='arrange'&&selItem&&ITEMS_ON.includes(selItem);
-  if(!SELM){SELM=new THREE.Mesh(new THREE.RingGeometry(0.88,1,48),new THREE.MeshBasicMaterial({color:0x2a2a2a,transparent:true,depthWrite:false,depthTest:false,fog:false}));SELM.rotation.x=-Math.PI/2;SELM.renderOrder=2;SELM.userData.room=0;world.add(SELM);}
+  if(!SELM){SELM=new THREE.Mesh(new THREE.RingGeometry(0.88,1,48),new THREE.MeshBasicMaterial({color:0x2a2a2a,transparent:true,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));SELM.rotation.x=-Math.PI/2;SELM.renderOrder=3;SELM.userData.room=0;world.add(SELM);}
   for(const o of ITEMS_ON){const k=o===selItem&&on?1:0;o.userData.lift=damp(o.userData.lift||0,k,8,1/60);if(o.userData.lift>0.002||o.userData.lifted){o.userData.lifted=o.userData.lift>0.002;o.position.y=(o.userData.baseY??(o.userData.baseY=o.position.y))+o.userData.lift*(0.035+0.012*Math.sin(T*3));}}
   SELM.visible=!!on;if(!on){SELM.userData.of=null;return;}
   if(SELM.userData.of!==selItem){const bx=new THREE.Box3().setFromObject(selItem),sz=bx.getSize(new V3());SELM.userData.r=Math.max(sz.x,sz.z)*0.62+0.05;SELM.userData.of=selItem;}
-  SELM.position.set(selItem.position.x,(selItem.userData.baseY??selItem.position.y)+0.01,selItem.position.z);SELM.scale.setScalar(SELM.userData.r*(1+0.04*Math.sin(T*3)));SELM.material.opacity=0.35+0.15*Math.sin(T*3);}
+  // the ring sits in the tank's own frame (the decoration may live in another one, e.g. on a piece of furniture), just above the sand
+  // or the top it stands on; it's depth-tested so the part behind the decoration is hidden
+  {const par=selItem.parent||world,lp=new V3(selItem.position.x,selItem.userData.baseY??selItem.position.y,selItem.position.z);par.updateMatrixWorld(true);world.updateMatrixWorld(true);
+   const w=world.worldToLocal(par.localToWorld(lp)),on=selItem.userData.item&&selItem.userData.item.on;let y=w.y;if(!on){try{y=Math.max(y,sandAt(w.x,w.z));}catch(e){}}SELM.position.set(w.x,y+0.012,w.z);}SELM.scale.setScalar(SELM.userData.r*(1+0.04*Math.sin(T*3)));SELM.material.opacity=0.5+0.15*Math.sin(T*3);}
 document.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>{const o=selItem&&ITEMS_ON.includes(selItem)?selItem:ITEMS_ON[ITEMS_ON.length-1];if(!o)return;selItem=o;turnItem(o,+b.dataset.turn*Math.PI/8);saveItemTurn(o);});
 function placeItem(id){const it={id,x:0,z:0.25,r:+rnd(-0.6,0.6).toFixed(2),t:Date.now()};save.tank.items.push(it);rebuildTank();persist();
   $('#shop').hidden=true;setEdit('arrange');selItem=ITEMS_ON.find(o=>o.userData.item===it)||null;growIn(selItem);}
