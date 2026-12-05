@@ -4364,7 +4364,7 @@ function buildTankBox(){if(TV.box)world.remove(TV.box);const F=B.floor,W=B.hw,y0
   // the water itself: a faint tint up to the waterline, and the waterline drawn round the glass
   const wv=new THREE.Mesh(new THREE.BoxGeometry(2*W-0.01,B.surf-y0,z1-z0-0.01),new THREE.MeshBasicMaterial({color:0xcfcfcf,transparent:true,opacity:0.05,depthWrite:false,side:THREE.BackSide}));
   wv.position.set(0,(y0+B.surf)/2,(z0+z1)/2);wv.renderOrder=5;g.add(wv);
-  const wl=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new V3(-W,B.surf,z0),new V3(W,B.surf,z0),new V3(W,B.surf,z1),new V3(-W,B.surf,z1)]),new THREE.LineBasicMaterial({color:0x9a9a9a}));g.add(wl);
+  const wl=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new V3(-W,B.surf,z0),new V3(W,B.surf,z0),new V3(W,B.surf,z1),new V3(-W,B.surf,z1)]),new THREE.LineBasicMaterial({color:0x9a9a9a}));wl.visible=false;g.add(wl);// no drawn waterline: the water's surface tint shows where it ends
   const rim=new THREE.Group(),rm=new THREE.MeshBasicMaterial({color:0x8a8a8a}),zc0=(z0+z1)/2,D0=z1-z0;
   for(const [w,d,x,z] of [[2*W+0.06,0.05,0,z0],[2*W+0.06,0.05,0,z1],[0.05,D0,-W,zc0],[0.05,D0,W,zc0]]){const bar=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),rm);bar.position.set(x,yG,z);rim.add(bar);}g.add(rim);
   for(const o of [glass,wv,wl,rim,...rim.children])o.userData.room=1;
