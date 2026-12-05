@@ -2554,7 +2554,7 @@ function syncNow(){if(!USER)return;if(!DB){toast('saved on this device only');re
 $('#syncNow').onclick=syncNow;
 function misPage(k){misPage.k=k;document.querySelectorAll('#mpTabs [data-mp]').forEach(b=>b.setAttribute('aria-selected',b.dataset.mp===k));document.querySelectorAll('#missions [data-pg]').forEach(e=>e.hidden=e.dataset.pg!==k);}
 document.querySelectorAll('#mpTabs [data-mp]').forEach(b=>b.onclick=()=>misPage(b.dataset.mp));
-$('#misBtn').onclick=()=>{renderMissions();misPage(misPage.k||'g');bubble('missions',$('#lvBadge'));};$('#lvBadge').onclick=()=>{if(!$('#missions').hidden){$('#missions').hidden=true;return;}$('#misBtn').click();};
+$('#misBtn').onclick=()=>{renderMissions();misPage(misPage.k||'g');popBubble('missions',$('#lvBadge'));};$('#lvBadge').onclick=()=>{if(!$('#missions').hidden){$('#missions').hidden=true;return;}$('#misBtn').click();};
 $('#misClose').onclick=()=>{$('#missions').hidden=true;};
 /* ---- start-up: last keeper on this device loads instantly, then the online copy if it's newer ---- */
 {const last=(()=>{try{return localStorage.getItem('goldfish-user')}catch(e){return null}})();
@@ -3223,10 +3223,10 @@ function stampPath(seed,R0){const r=seeded('st|'+seed),P=[],n=26,ph=r()*6;for(le
 function stampRing(seed){return '<svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><path d="'+stampPath(seed+'r',11.2)+'" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>';}
 let DTAB='cal';
 // daily, alerts and level open as plain square speech bubbles on the home screen, pointing at their button; a tap outside closes them
-function bubble(id,anchor){const sh=$('#'+id),c=sh.querySelector('.card');['daily','inbox','missions'].forEach(k=>{if(k!==id)$('#'+k).hidden=true;});sh.hidden=false;
+function popBubble(id,anchor){const sh=$('#'+id),c=sh.querySelector('.card');['daily','inbox','missions'].forEach(k=>{if(k!==id)$('#'+k).hidden=true;});sh.hidden=false;
   const r=anchor.getBoundingClientRect(),w=c.offsetWidth,left=clamp(r.left+r.width/2-w*(r.left>innerWidth/2?0.85:0.15),12,innerWidth-w-12),top=r.bottom+8;
   c.style.left=left+'px';c.style.top=top+'px';c.style.maxHeight=(innerHeight-top-14-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0))+'px';c.style.overflowY='auto';sh.style.setProperty('--tailX',clamp(r.left+r.width/2,left+14,left+w-14)+'px');sh.style.setProperty('--tailY',top+'px');}
-function openDaily(tab){if(tab)DTAB=tab;['more','tank'].forEach(k=>$('#'+k).hidden=true);renderDaily();bubble('daily',$('#dailyBtn'));}
+function openDaily(tab){if(tab)DTAB=tab;['more','tank'].forEach(k=>$('#'+k).hidden=true);renderDaily();popBubble('daily',$('#dailyBtn'));}
 function renderDaily(){document.querySelectorAll('#dTabs [data-dt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.dt===DTAB));const el=$('#dailyBody'),th=makeThumbs();
   if(!PROG){el.innerHTML='<p class="small">sign in to collect stamps and treasures</p>';return;}
   const day=dayKey(),k=ym(day),bits=(PROG.att||{})[k]||0,n=bitc(bits),y=+k.slice(0,4),mo=+k.slice(5)-1,first=new Date(y,mo,1).getDay(),len=new Date(y,mo+1,0).getDate(),own=save.tank.owned,place=id=>save.tank.items.some(i=>i.id===id);
@@ -4277,7 +4277,7 @@ function renderInbox(){const l=$('#inboxList'),ib=save.inbox||[];l.textContent='
     if(ib.some(i=>i.n)){ib.forEach(i=>{i.n=0;});persist();}}
   document.querySelectorAll('[data-ib]').forEach(b=>b.classList.toggle('dot',b.dataset.ib==='u'?!!updNew():(save.inbox||[]).some(i=>i.n)));bellDot();}
 document.querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{IBTAB=b.dataset.ib;renderInbox();});
-$('#bellBtn').onclick=()=>{if(VISIT)return;if(!$('#inbox').hidden){$('#inbox').hidden=true;return;}IBTAB=updNew()&&!(save.inbox||[]).some(i=>i.n)?'u':'n';renderInbox();bubble('inbox',$('#bellBtn'));};
+$('#bellBtn').onclick=()=>{if(VISIT)return;if(!$('#inbox').hidden){$('#inbox').hidden=true;return;}IBTAB=updNew()&&!(save.inbox||[]).some(i=>i.n)?'u':'n';renderInbox();popBubble('inbox',$('#bellBtn'));};
 $('#inboxClose').onclick=()=>{$('#inbox').hidden=true;};
 setInterval(()=>{if(!document.hidden)checkGifts();},240000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkGifts,1500);});
 
