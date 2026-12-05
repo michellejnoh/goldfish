@@ -3191,7 +3191,7 @@ function applyTankCols(){if(!ENV)return;const g=new THREE.Color(tcol('gravel')),
   ENV.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms){if(!m.color)continue;
     if(m===MAT){m.userData.base=g.clone();}else if(m===MAT_PLANT){m.userData.base=new THREE.Color(0xb9b9b9).multiply(p);}else if(m.userData.plant){m.userData.base=p.clone();}}});applyWater();}
 function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=>{const k=row.dataset.cset,c0=save.tank.cols&&save.tank.cols[k],cur=(TCOL_ALIAS[c0]||c0)||TCOL[k][0][0];
-  row.innerHTML=TCOL[k].map(([n,c])=>'<button type="button" data-c="'+n+'" aria-pressed="'+(n===cur)+'"><i style="--lc:'+(k==='bg'?c:k==='gravel'?mixHex('#d8d8d8',c):mixHex('#a8a8a8',c))+'"></i><span>'+n+'</span></button>').join('');
+  row.innerHTML=TCOL[k].map(([n,c])=>'<button type="button" data-c="'+n+'" aria-pressed="'+(n===cur)+'"><i style="--lc:'+(k==='bg'?c:k==='gravel'?mixHex('#d8d8d8',c):mixHex('#a8a8a8',c))+'"></i><span>'+(n==='grey'?'gray':n)+'</span></button>').join('');
   row.querySelectorAll('button').forEach(b=>b.onclick=()=>{save.tank.cols={...(save.tank.cols||{}),[k]:b.dataset.c};persist();applyTankCols();renderCols();});});}
 function mixHex(a,b){const A=new THREE.Color(a),Bc=new THREE.Color(b);return '#'+A.multiply(Bc).getHexString();}
 function openTank(sec){jellyRow();if(sec)TANKSEC=sec;const c=$('#tank .card');let cur=null;
