@@ -15,12 +15,12 @@
 <link rel="stylesheet" href="fonts/gaegu-700.css">
 <link rel="icon" href="favicon-64.png?v=7" sizes="64x64" type="image/png">
 <link rel="icon" href="favicon-32.png?v=7" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
-<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png?v=3">
-<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png?v=3">
-<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png?v=3">
-<link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+<link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png?v=4">
+<link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png?v=4">
+<link rel="apple-touch-icon" sizes="120x120" href="apple-touch-icon-120.png?v=4">
+<link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png?v=4">
 <link rel="manifest" href="manifest.webmanifest?v=8">
 <style>
 @font-face{font-family:"Caveat";font-weight:400;font-display:swap;src:url(fonts/caveat-latin-400-normal.woff2) format("woff2")}
@@ -1152,7 +1152,53 @@ vec3 porc(){vec3 p=vRest;float ink=0.;
 function porcOff(F){F.inner.traverse(o=>{if(o.userData.baseMat){o.material=o.userData.baseMat;delete o.userData.baseMat;}});}
 function porcOn(F,pc){F.inner.traverse(o=>{if(!o.isMesh||(o.material!==MAT_FISH&&o.material!==MAT_FIN))return;const g=o.geometry;if(!g.attributes.aRest&&g.userData.rest)g.setAttribute('aRest',new THREE.BufferAttribute(g.userData.rest,3));
   if(!g.attributes.aRest)return;o.userData.baseMat=o.material;o.material=porcMat(pc,o.material===MAT_FIN);});}
-function applyLook(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();setFins(F,lk.fin||'fan');porcOff(F);applyLook0(F,lk,st);if(lk.skin==='porcelain')porcOn(F,lk.pc||'blue');}
+/* tattoos: fine pen lines drawn over the fish's own colour, one design on the body and (picked separately) one on the fins.
+   Drawn per pixel from the fish's resting shape like the porcelain skin, so they stay crisp and move with the body and fins. */
+const TAT_BODY=['none','waves','sun','flower','stars'],TAT_FIN=['none','dots','rays','hearts'],TATM={};
+function tatMat(base,kind,fin){const k=(fin?'f':'b')+kind;if(TATM[k])return TATM[k];const m=base.clone();m.extensions={derivatives:true};
+  m.defines=Object.assign({},base.defines,{['T_'+kind.toUpperCase()]:''},fin?{TFIN:''}:{});
+  m.onBeforeCompile=sh=>{sunPatch(sh);sh.uniforms.uTInk={value:new THREE.Color(0x33302b)};
+    sh.vertexShader='attribute vec3 aRest;varying vec3 vTR;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vTR=aRest;');
+    sh.fragmentShader=`uniform vec3 uTInk;varying vec3 vTR;
+float tl(float d,float w){float a=fwidth(d)*1.2+1e-4;return 1.-smoothstep(w,w+a,abs(d));}
+float star(vec2 q,float r){float a=atan(q.y,q.x),l=length(q);float rr=r*(0.62+0.38*pow(abs(cos(a*2.5)),3.));return tl(l-rr,r*0.09);}
+float heart(vec2 q,float r){q/=r;q.y+=0.25;q.x=abs(q.x);float d=q.y>0.? length(q-vec2(0.38,0.32))-0.4 : (q.x+q.y*0.95)*0.72-0.3;return tl(d*r,r*0.08);}
+float tat(){vec3 p=vTR;float t=0.;
+#ifdef TFIN
+  vec2 o=vec2(-0.52,0.);float a=p.x<-0.5?atan(p.y,-(p.x+0.52)):atan(p.y-0.,p.x+0.2),l=p.x<-0.5?length(p.xy-o):length(p.xy-vec2(-0.2,0.));
+  #ifdef T_DOTS
+  {float ra=a*7.,d=abs(fract(ra+0.5)-0.5);float dl=length(vec2(d/7.*l*6.2,(fract(l*16.)-0.5)/16.));t=tl(dl,0.008)*smoothstep(0.08,0.16,l);}
+  #endif
+  #ifdef T_RAYS
+  {float ra=a*6.,d=abs(fract(ra+0.5)-0.5);t=tl(d*l*6.,0.004)*smoothstep(0.12,0.22,l)*(1.-smoothstep(0.55,0.7,l));}
+  #endif
+  #ifdef T_HEARTS
+  {t=max(heart(p.xy-vec2(-0.78,0.08),0.05),heart(p.xy-vec2(-0.72,-0.12),0.04));t=max(t,heart(p.xy-vec2(0.02,0.27),0.035));}
+  #endif
+#else
+  float side=smoothstep(0.015,0.06,abs(p.z));vec2 q=vec2(p.x,p.y);
+  #ifdef T_WAVES
+  for(int i=0;i<3;i++){float fi=float(i);float d=q.y-(-0.055+0.055*fi)-0.018*sin(q.x*34.+fi*1.7);t=max(t,tl(d,0.0045)*smoothstep(-0.5,-0.4,q.x)*smoothstep(0.2,0.1,q.x));}
+  #endif
+  #ifdef T_SUN
+  {vec2 c=q-vec2(-0.1,0.02);float r=length(c),a=atan(c.y,c.x);t=tl(r-0.042,0.004);float ry=abs(fract(a*1.2732+0.5)-0.5);t=max(t,tl(ry*r*6.,0.004)*step(0.058,r)*step(r,0.085));}
+  #endif
+  #ifdef T_FLOWER
+  {vec2 c=q-vec2(-0.12,0.01);float r=length(c),a=atan(c.y,c.x);t=tl(r-(0.03+0.022*abs(cos(a*2.5))),0.004);t=max(t,1.-smoothstep(0.006,0.009,r));
+   vec2 s2=q-vec2(-0.26,-0.05);t=max(t,tl(s2.y+0.25*s2.x+0.02*sin(s2.x*40.),0.003)*smoothstep(-0.11,-0.08,s2.x)*smoothstep(0.1,0.06,s2.x));}
+  #endif
+  #ifdef T_STARS
+  t=max(max(star(q-vec2(-0.3,0.04),0.03),star(q-vec2(-0.08,0.08),0.022)),star(q-vec2(0.02,-0.06),0.026));
+  #endif
+  t*=side;
+#endif
+  return t;}
+`+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,uTInk,tat()*0.78);');};
+  m.customProgramCacheKey=()=>'tat'+k;return TATM[k]=m;}
+function tatOn(F,tb,tf){F.inner.traverse(o=>{if(!o.isMesh||(o.material!==MAT_FISH&&o.material!==MAT_FIN))return;const fin=o.material===MAT_FIN,kind=fin?tf:tb;if(!kind||kind==='none')return;
+  const g=o.geometry;if(!g.attributes.aRest&&g.userData.rest)g.setAttribute('aRest',new THREE.BufferAttribute(g.userData.rest,3));if(!g.attributes.aRest)return;
+  o.userData.baseMat=o.material;o.material=tatMat(o.material,kind,fin);});}
+function applyLook(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();setFins(F,lk.fin||'fan');porcOff(F);applyLook0(F,lk,st);if(lk.skin==='porcelain')porcOn(F,lk.pc||'blue');else if(lk.tb||lk.tf)tatOn(F,lk.tb,lk.tf);}
 function applyLook0(F,lk,st){F=F||R;if(!F)return;lk=lk||lookOf();setCracker(F,lk.skin==='cracker');if(st===undefined)st=F===R?growStage():10;const Yc=youth(st);F.inner.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(F.inner.matrixWorld).invert(),m=new THREE.Matrix4(),v=new V3();
   const geos=[];F.inner.traverse(o=>{if(!o.isMesh||(o.material!==MAT_FISH&&o.material!==MAT_FIN))return;const g=o.geometry;
     if(!g.userData.rest){const src=g.userData.base0||g.attributes.position.array,rest=new Float32Array(src.length);m.multiplyMatrices(inv,o.matrixWorld);
