@@ -147,6 +147,11 @@ body.visiting .ui,body.visiting #say{display:none}
 #worry .wtools{display:flex;flex-direction:column;gap:8px;align-items:center}#worry .wcols{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}#worry .wc{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);padding:0}#worry .wc.on{border-color:#111}#worry .wcols .go{font-size:15px;padding:3px 8px;opacity:.55}#worry .wcols .go.on{opacity:1;text-decoration:underline}
 #worry .wrow{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px}#worry .wrow span{width:56px;font-size:14px;opacity:.6}
 #worry .wopt{background:none;border:1.5px solid transparent;border-radius:12px;padding:3px 9px;cursor:pointer;line-height:0}#worry .wopt[aria-pressed=true]{border-color:currentColor}
+#boot{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#f1f2f3;transition:opacity .6s ease}#boot.gone{opacity:0;pointer-events:none}
+#boot .bt{text-align:center;color:#555}#boot p{margin:2px 0 0;font-size:20px;letter-spacing:.02em;opacity:.7}
+#boot .bfish{transform-origin:60px 60px;animation:bSwim 2.4s ease-in-out infinite}#boot .bb{fill:none;stroke:#9a9a9a;stroke-width:1.2;opacity:0;animation:bBub 2.4s ease-out infinite}#boot .b2{animation-delay:.5s}#boot .b3{animation-delay:1s}
+@keyframes bSwim{0%{transform:translate(-6px,2px) rotate(-4deg)}50%{transform:translate(6px,-3px) rotate(3deg)}100%{transform:translate(-6px,2px) rotate(-4deg)}}
+@keyframes bBub{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
 #welcome{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)}
 #welcome .wc{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220' preserveAspectRatio='none'><path d='M14 6 C70 4.5 190 5 246 6.5 C252 6.8 254.5 9 254.6 15 C255.4 70 255 150 254.2 204 C254 210.5 251.5 213.2 245 213.4 C180 214.6 80 214.2 15 213 C8.6 212.8 6 210.4 5.8 204 C5 150 5.3 70 6 15.5 C6.2 9 8.4 6.2 14 6Z' fill='%23000' opacity='.06' transform='translate(1.5 3)'/><path d='M14 6 C70 4.5 190 5 246 6.5 C252 6.8 254.5 9 254.6 15 C255.4 70 255 150 254.2 204 C254 210.5 251.5 213.2 245 213.4 C180 214.6 80 214.2 15 213 C8.6 212.8 6 210.4 5.8 204 C5 150 5.3 70 6 15.5 C6.2 9 8.4 6.2 14 6Z' fill='%23fbfaf7' stroke='%23000' stroke-opacity='.09' stroke-width='.8'/><g stroke='%23000' stroke-opacity='.04' stroke-width='.6' fill='none' stroke-linecap='round'><path d='M30 40 q30 -3 60 1'/><path d='M150 70 q25 2 50 -1'/><path d='M40 150 q20 2 45 0'/><path d='M170 172 q18 -2 40 1'/><path d='M100 112 q14 1 30 -1'/><path d='M200 30 q12 1 26 0'/><path d='M24 96 q10 -1 22 1'/></g><g fill='%23000' fill-opacity='.05'><circle cx='60' cy='60' r='.9'/><circle cx='190' cy='120' r='.8'/><circle cx='120' cy='180' r='1'/><circle cx='220' cy='190' r='.7'/><circle cx='35' cy='190' r='.8'/><circle cx='140' cy='40' r='.7'/></g></svg>") center/100% 100% no-repeat;padding:24px 26px 20px;min-width:min(62vw,240px);max-width:78vw;text-align:center;color:#111}
 #welcome.st .wc{animation:wcIn .4s cubic-bezier(.2,1.3,.4,1) both}
@@ -352,6 +357,8 @@ body.lookdock #viewArrows{display:flex}
 #bagBtn.hudshop b{font-weight:400;font-size:15px;font-family:inherit}</style>
 </head>
 <body>
+<div id="boot" aria-label="loading"><div class="bt"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g class="bfish"><path d="M38 60c8-11 18-15 28-14 11 1 18 7 20 14-2 7-9 13-20 14-10 1-20-3-28-14z" fill="#ff7a3c"/><path d="M38 60l-12-9 3 9-3 9z" fill="#ff8d4f"/><circle cx="76" cy="57" r="2.2" fill="#2a2827"/></g><circle class="bb b1" cx="92" cy="56" r="3"/><circle class="bb b2" cx="96" cy="50" r="2"/><circle class="bb b3" cx="90" cy="46" r="2.4"/></svg><p>goldfish</p></div></div>
+<script>setTimeout(function(){var b=document.getElementById('boot');if(b){b.classList.add('gone');setTimeout(function(){b.remove()},700);}},9000);</script>
 
 <canvas id="c" aria-label="Goldfish tank. Tap, drag and feed to interact."></canvas>
 <div id="jglow" aria-hidden="true"></div><div id="lglow" aria-hidden="true"></div><div id="dark"></div><canvas id="stkGlow"></canvas>
@@ -3177,7 +3184,7 @@ $('#editBtn').onclick=()=>setEdit('arrange');// the pencil goes straight into de
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target!==sh)return;
   if(sh.id==='login'){if(!$('#loginClose').hidden)$('#loginClose').click();return;}
   if(sh.id==='naming')return;
-  sh.hidden=true;}));
+  sh.hidden=true;if(sh.id==='waterMenu'){colView(false);setTankView(false);}}));
 $('#shopClose').onclick=()=>{$('#shop').hidden=true;};
 // the fish and tank settings live in the more menu as two pages of one sheet: each shows only its own rows
 let TANKSEC='fish';
@@ -3185,16 +3192,16 @@ let TANKSEC='fish';
 // tank colours: the backdrop, the gravel and the plants can each take a soft tint; all are muted and close to the original lightness
 const TCOL=(()=>{const tint=(k,a)=>'#'+new THREE.Color('#ffffff').lerp(new THREE.Color(LOOK_COLORS[k]),a).getHexString();
   const set=(names,a,first)=>[[ 'grey',first]].concat(names.map(n=>[n,tint(n,a)]));
-  return {bg:set(['sage','cream','sky','rose','lilac'],0.16,'#f1f2f3'),gravel:set(['cream','sage','sky','terracotta','lilac'],0.34,'#ffffff'),plant:set(['sage','olive','teal','mint','lilac'],0.45,'#ffffff')};})();
+  return {bg:set(['sage','cream','sky','rose','lilac'],0.22,'#f1f2f3'),gravel:set(['cream','sage','sky','terracotta','lilac'],0.34,'#ffffff'),plant:set(['sage','olive','teal','mint','lilac'],0.45,'#ffffff')};})();
 const TCOL_ALIAS={sand:'cream',mist:'sky',slate:'sky',clay:'terracotta',moss:'olive',plum:'lilac'};
 // the glass colour: from inside, the backdrop takes the tint; in tank view the glass panes themselves carry it
-function glassTint(){if(!TV.panes)return;const v=save.tank&&save.tank.cols&&save.tank.cols.bg,k=TCOL_ALIAS[v]||v,on=!!k&&k!=='grey'&&!!LOOK_COLORS[k],hue=on?new THREE.Color(LOOK_COLORS[k]):null;
-  TV.tint=on?new THREE.Color('#ffffff').lerp(hue,0.6):new THREE.Color(0xd6d6d6);TV.tintOp=on?0.26:0.05;
-  if(TV.top){TV.top.material.color.copy(on?new THREE.Color('#ffffff').lerp(hue,0.45):new THREE.Color(0xd2d2d2));TV.top.material.opacity=on?0.22:0.08;}
-  const edge=on?new THREE.Color(0x8a8a8a).lerp(hue,0.45):new THREE.Color(0x8a8a8a);if(TV.rim)TV.rim.color.copy(edge);if(TV.wl)TV.wl.material.color.copy(edge);if(TV.edges)TV.edges.material.color.copy(edge);
+function glassTint(){{const v0=save.tank&&save.tank.cols&&save.tank.cols.bg,k0=TCOL_ALIAS[v0]||v0,d=$('#dark');if(d)d.style.background=k0&&k0!=='grey'&&LOOK_COLORS[k0]?'#'+new THREE.Color('#0c0c0f').lerp(new THREE.Color(LOOK_COLORS[k0]),0.22).getHexString():'';}if(!TV.panes)return;const v=save.tank&&save.tank.cols&&save.tank.cols.bg,k=TCOL_ALIAS[v]||v,on=!!k&&k!=='grey'&&!!LOOK_COLORS[k],hue=on?new THREE.Color(LOOK_COLORS[k]):null;
+  TV.tint=on?new THREE.Color('#ffffff').lerp(hue,0.85):new THREE.Color(0xd6d6d6);TV.tintOp=on?0.34:0.05;
+  if(TV.top){TV.top.material.color.copy(on?new THREE.Color('#ffffff').lerp(hue,0.8):new THREE.Color(0xd2d2d2));TV.top.material.opacity=on?0.3:0.08;}
+  const edge=on?new THREE.Color(0xa0a0a0).lerp(hue,0.8):new THREE.Color(0x8a8a8a);if(TV.rim)TV.rim.color.copy(edge);if(TV.wl)TV.wl.material.color.copy(edge);if(TV.edges)TV.edges.material.color.copy(edge);
   if(TV.sub){const gk=save.tank.cols&&save.tank.cols.gravel;TV.sub.material.color.set(0xdcdcdc).multiply(new THREE.Color(tcol('gravel')));}}
 function tcol(k){let v=save.tank&&save.tank.cols&&save.tank.cols[k];v=TCOL_ALIAS[v]||v;const L=TCOL[k];return (L.find(x=>x[0]===v)||L[0])[1];}
-function applyTankCols(){if(!ENV)return;const g=new THREE.Color(tcol('gravel')),p=new THREE.Color(tcol('plant'));
+function applyTankCols(){try{glassTint();}catch(e){}if(!ENV)return;const g=new THREE.Color(tcol('gravel')),p=new THREE.Color(tcol('plant'));
   ENV.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms){if(!m.color)continue;
     if(m===MAT){m.userData.base=g.clone();}else if(m===MAT_PLANT){m.userData.base=new THREE.Color(0xb9b9b9).multiply(p);}else if(m.userData.plant){m.userData.base=p.clone();}}});applyWater();}
 function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=>{const k=row.dataset.cset,c0=save.tank.cols&&save.tank.cols[k],cur=(TCOL_ALIAS[c0]||c0)||TCOL[k][0][0];
@@ -3206,8 +3213,8 @@ function openTank(sec){jellyRow();if(sec)TANKSEC=sec;const c=$('#tank .card');le
   c.querySelector('h2').textContent=TANKSEC==='tank'?'tank':'my fish';renderTank();$('#tank').hidden=false;}
 const SUBS=['waterMenu','decorMenu','lampMenu','toyMenu'];
 function openSub(id){$('#tank').hidden=true;$('#more').hidden=true;SUBS.forEach(k=>$('#'+k).hidden=k!==id);renderTank();friendsLabel();if(id==='waterMenu'){renderCols();colView(true);}}
-function colView(on){document.body.classList.toggle('cview',on);if(on){if(!TV.on)setTankView(true);colView.z0=TV.zoom;TV.zoom=Math.max(TV.zoom,1.15);
-    requestAnimationFrame(()=>{const card=$('#waterMenu .card').getBoundingClientRect(),sh=innerHeight-card.top;camera.setViewOffset(innerWidth,innerHeight,0,sh*0.5,innerWidth,innerHeight);});}
+function colView(on){document.body.classList.toggle('cview',on);if(on){if(!TV.on)setTankView(true);colView.z0=TV.zoom;TV.zoom=0.74;
+    requestAnimationFrame(()=>{const card=$('#waterMenu .card').getBoundingClientRect(),sh=innerHeight-card.top;camera.setViewOffset(innerWidth,innerHeight,0,sh*0.56,innerWidth,innerHeight);});}
   else{camera.clearViewOffset();if(colView.z0!=null){TV.zoom=colView.z0;colView.z0=null;}}}
 $('#waterMenuBtn').onclick=()=>openSub('waterMenu');$('#toyMenuBtn').onclick=()=>openSub('toyMenu');
 $('#toyRow').addEventListener('click',e=>{const b=e.target.closest('[data-toy]'),k=b&&b.dataset.toy;if(!k)return;save.tank.toy=k;ftouch('toy');setToy(k);persist();renderTank();});$('#decorMenuBtn').onclick=()=>setEdit('arrange');
@@ -4812,7 +4819,7 @@ function lampShadows(N,on){if(LSH&&LSH.env!==ENV){world.remove(LSH.g);LSH=null;}
   for(const sn of SNAILS)if(!sn.free&&sn.sf==='floor')mv.push([sn.g.position.x,sn.g.position.z,0.3,0.14,0.2*sn.out+0.08]);
   while(LSH.dyn.length<mv.length)LSH.dyn.push(LSH.mk());LSH.dyn.forEach((m,i)=>{const q=mv[i];if(q)place(m,...q);else m.visible=false;});}
 function frameErr(e){if((frameErr.n=(frameErr.n||0)+1)<=3)console.error(e);}
-function frame(){frame.h=requestAnimationFrame(frame);frame.raf=performance.now();step();}
+function frame(){frame.h=requestAnimationFrame(frame);frame.raf=performance.now();step();if(!frame.booted&&(frame.n||0)>3){frame.booted=1;const b=document.getElementById('boot');if(b){b.classList.add('gone');setTimeout(()=>b.remove(),700);}}}
 // iPad Safari sometimes stops delivering animation frames while nobody is touching (it comes back the moment a finger lands; a known
 // WebKit fault where the frame clock comes loose, often after switching back to the tab). So: a light timer watches the frame clock;
 // the moment frames stall it takes over drawing at the normal pace, so the tank never stops, and it keeps re-arming the frame clock
