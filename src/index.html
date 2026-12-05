@@ -917,9 +917,16 @@ float sunMask(vec3 p){float m=0.;
     float hf=hw*(1.+0.55*low);float dx=(p.x+wob*low-cx)/max(hf,0.001),dz=(p.z-uZ[i]-0.35)/(hf*2.6+0.8);float d=sqrt(dx*dx+dz*dz*low*(1.+wob*0.8));
     m=max(m,(1.-smoothstep(mix(0.3,0.05,low),mix(1.2,1.7,low),d))*uK[i]);}return m;}`;
 const GLOWU={uGP:{value:Array.from({length:10},()=>new THREE.Vector4(0,-99,0,0.5))},uGC:{value:Array.from({length:10},()=>new THREE.Vector3())}};
+// light and shade by face: each side of a piece of furniture (or of the room) is lighter or darker depending on which way it faces
+function shadeMat(m){if(!m||m.userData.shaded||m.vertexColors||m.map)return;m.userData.shaded=1;m.defines=Object.assign({},m.defines,{SHADE:''});m.needsUpdate=true;}
+function shadeRoomPatch(sh){sh.vertexShader='varying vec3 vRN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;');
+  sh.fragmentShader='varying vec3 vRN;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}\n#include <tonemapping_fragment>');}
 function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU);
   sh.vertexShader='varying vec3 vSunP;varying vec3 vSunN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSunP=(modelMatrix*vec4(transformed,1.0)).xyz;vSunN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader=SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`if(uA>0.001){vec3 n=vSunN;float up=dot(n,n)>0.0001?normalize(n).y:1.;float m=sunMask(vSunP)*uA;
+  sh.fragmentShader=SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`#ifdef SHADE
+  {vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.7+0.3*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}
+#endif
+if(uA>0.001){vec3 n=vSunN;float up=dot(n,n)>0.0001?normalize(n).y:1.;float m=sunMask(vSunP)*uA;
    float c1=texture2D(uCaus,vSunP.xz*0.55+uCo.xy).a,c2=texture2D(uCaus,vSunP.xz*0.43+uCo.zw).a,cau=sqrt(c1*c2)*1.3;
    float f=(1.-0.06*uA)*(1.+uA*0.05*(up-0.3))+m*(0.17+0.1*max(up,0.))+m*0.8*(cau-0.35)*smoothstep(0.1,0.7,up);
    gl_FragColor.rgb=min(gl_FragColor.rgb*f*mix(vec3(1.),uCol,m*0.6),vec3(1.));}
@@ -1671,7 +1678,7 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
     g.rotation.z=Math.asin(clamp(-nl.x,-1,1));g.rotation.x=Math.atan2(nl.z,nl.y);g.updateMatrix();
     // put the foot of the thing (its own ground level, so things meant to sink a little into the sand still do) on the plane
     const bot=new V3(cx,0,cz).multiplyScalar(sc).applyQuaternion(q.setFromEuler(g.rotation));g.position.y=pl.a-bot.y;
-    g.userData.baseY=g.position.y;g.updateMatrixWorld(true);done.push(g);
+    g.userData.baseY=g.position.y;g.updateMatrixWorld(true);if(isRug(g))drapeRug(g);done.push(g);
     // remember what it rests on (a vase on a credenza) and where along it, so a different screen width - which eases far-out things
     // toward the middle by different amounts - keeps it on top instead of sliding the two apart
     const it=g.userData.item;if(sup&&sup.userData.item){it.on=sup.userData.item.id;it.ox=+(g.position.x-sup.position.x).toFixed(3);}else{delete it.on;delete it.ox;}}}
@@ -1744,7 +1751,7 @@ function buildEnv(){
   // the heap sits in the open toward the front, where it can be seen
   PILE=new V3((save.tank.pileSide||(save.tank.pileSide=Math.random()<0.5?-1:1))*B.x*0.4,F,0.45);if(save.tank.pile){PILE.x=save.tank.pile[0]*B.x;PILE.z=save.tank.pile[1];}PILE.n=PEBBLES.filter(p=>p.inPile).length;
   if(PILE.n){let sx=0,sz=0;for(const p of PEBBLES)if(p.inPile){sx+=p.m.position.x;sz+=p.m.position.z;}PILE.x=sx/PILE.n;PILE.z=sz/PILE.n;}// keep growing an existing heap where it is
-  ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(decoScale(def,g));g.position.set(itemX(it,save.tank.items||[]),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);}
+  ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(decoScale(def,g));g.position.set(itemX(it,save.tank.items||[]),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);if(def.furn)g.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(shadeMat);});}
   {const bm=toyMesh(toyKind());bm.position.set(B.x*0.25,F+0.1,-0.1);e.add(bm);BALL={m:bm,pos:bm.position,vel:new V3(),r:0.1,floor:F+0.1};}
   BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
   // each plant gets its own slight cast inside the chosen plant colour (a touch warmer, cooler, yellower or deeper), so a bed of them isn't one flat tone
@@ -2771,24 +2778,34 @@ const DSIZE={chaise:{h:0.45},parlortable:{h:0.45},balloonchair:{h:0.57},oillamp:
   set_clam:{w:0.55},rug_vic:{w:1.35},rug_mcm:{w:1.25},rug_goth:{w:1.3},set_lantern:{h:0.45},set_chest:{h:0.36},g_bottle:{w:0.45},g_boat:{w:0.45},g_bouquet:{h:0.48},g_bracelet:{w:0.38},g_heart:{w:0.34},g_mailbox:{h:0.62}};// the ruins keep their own sizes (sc)
 const _DNAT={};
 // a rug for each furniture set: a flat woven piece lying on the sand, its pattern painted once into a small texture
-function rugTex(kind){const c=document.createElement('canvas');c.width=256;c.height=168;const x=c.getContext('2d'),W=256,H=168;x.lineCap='round';
-  const grain=(a)=>{for(let i=0;i<900;i++){x.fillStyle='rgba(0,0,0,'+(Math.random()*a)+')';x.fillRect(Math.random()*W,Math.random()*H,1.4,1.4);}};
-  if(kind==='mcm'){x.fillStyle='#c9a24a';x.beginPath();x.ellipse(W/2,H/2,W/2-2,H/2-2,0,0,7);x.fill();x.fillStyle='#e9dcbc';x.beginPath();x.ellipse(W/2,H/2,W/2-18,H/2-16,0,0,7);x.fill();
-    x.fillStyle='#8f8f55';x.beginPath();x.ellipse(W/2,H/2,W/2-30,H/2-27,0,0,7);x.fill();x.fillStyle='#e9dcbc';x.beginPath();x.ellipse(W/2,H/2,W/2-44,H/2-40,0,0,7);x.fill();
-    x.strokeStyle='#c9a24a';x.lineWidth=3;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;x.beginPath();x.moveTo(W/2,H/2);x.lineTo(W/2+Math.cos(a)*34,H/2+Math.sin(a)*22);x.stroke();}
-    x.fillStyle='#8f8f55';x.beginPath();x.arc(W/2,H/2,6,0,7);x.fill();grain(.05);}
-  else if(kind==='vic'){x.fillStyle='#7a2e35';x.fillRect(10,0,W-20,H);x.fillStyle='#c9a65a';x.fillRect(20,10,W-40,H-20);x.fillStyle='#6d2a31';x.fillRect(28,18,W-56,H-36);
-    x.fillStyle='#d9b96c';for(let i=0;i<14;i++){const px=34+i*(W-68)/13;for(const py of [14,H-14]){x.beginPath();x.moveTo(px,py-3);x.lineTo(px+3,py);x.lineTo(px,py+3);x.lineTo(px-3,py);x.fill();}}
-    x.fillStyle='#3e3550';x.beginPath();x.ellipse(W/2,H/2,46,30,0,0,7);x.fill();x.fillStyle='#c9a65a';x.beginPath();x.ellipse(W/2,H/2,30,18,0,0,7);x.fill();x.fillStyle='#7a2e35';x.beginPath();x.ellipse(W/2,H/2,14,8,0,0,7);x.fill();
-    x.fillStyle='#b98f8a';for(const [cx,cy] of [[46,40],[W-46,40],[46,H-40],[W-46,H-40]]){x.beginPath();x.arc(cx,cy,7,0,7);x.fill();}
-    x.strokeStyle='#e6dcc4';x.lineWidth=2;for(let i=0;i<22;i++){const py=6+i*(H-12)/21;x.beginPath();x.moveTo(0,py);x.lineTo(10,py);x.moveTo(W-10,py);x.lineTo(W,py);x.stroke();}grain(.06);}
-  else{x.fillStyle='#3e3440';x.fillRect(0,0,W,H);x.strokeStyle='#8a6a78';x.lineWidth=4;x.strokeRect(10,10,W-20,H-20);x.lineWidth=2;
-    for(let i=0;i<7;i++){const ax=30+i*(W-60)/6;for(const [by,d] of [[H-22,-1],[22,1]]){x.beginPath();x.moveTo(ax-10,by);x.lineTo(ax-10,by+d*12);x.quadraticCurveTo(ax-10,by+d*22,ax,by+d*28);x.quadraticCurveTo(ax+10,by+d*22,ax+10,by+d*12);x.lineTo(ax+10,by);x.stroke();}}
-    x.fillStyle='#8a6a78';x.beginPath();for(let i=0;i<8;i++){const a=i/8*Math.PI*2-Math.PI/2,r=i%2?7:18;x.lineTo(W/2+Math.cos(a)*r*1.4,H/2+Math.sin(a)*r);}x.closePath();x.fill();grain(.07);}
+function rugTex(kind){const c=document.createElement('canvas');c.width=512;c.height=336;const x=c.getContext('2d'),W=512,H=336;x.lineCap='round';x.lineJoin='round';
+  // quiet woven grain: fine horizontal threads, barely there
+  const weave=(a)=>{for(let y=0;y<H;y+=3){x.fillStyle='rgba(0,0,0,'+(a*(0.4+0.6*Math.random()))+')';x.fillRect(0,y,W,1);}};
+  if(kind==='mcm'){x.fillStyle='#d8ccb3';x.beginPath();x.ellipse(W/2,H/2,W/2-3,H/2-3,0,0,7);x.fill();weave(.025);
+    x.strokeStyle='#9c9a6e';x.lineWidth=2.4;x.beginPath();x.ellipse(W/2,H/2,W/2-26,H/2-24,0,0,7);x.stroke();
+    x.lineWidth=1.2;x.beginPath();x.ellipse(W/2,H/2,W/2-36,H/2-33,0,0,7);x.stroke();
+    x.fillStyle='#c4a35e';for(const [dx,dy,r] of [[-60,-10,5],[-44,6,3.5],[-74,12,2.5]]){x.beginPath();x.arc(W/2+dx,H/2+dy,r,0,7);x.fill();}
+    x.strokeStyle='#c4a35e';x.lineWidth=1.4;x.beginPath();x.moveTo(W/2+20,H/2+18);x.quadraticCurveTo(W/2+60,H/2-26,W/2+100,H/2+4);x.stroke();}
+  else if(kind==='vic'){x.fillStyle='#8f5c5f';x.fillRect(14,0,W-28,H);weave(.03);
+    x.strokeStyle='#e2d3bf';x.lineWidth=1.6;x.strokeRect(34,20,W-68,H-40);x.lineWidth=0.9;x.strokeRect(42,28,W-84,H-56);
+    x.strokeStyle='#d4b98a';x.lineWidth=1.2;x.beginPath();x.ellipse(W/2,H/2,58,34,0,0,7);x.stroke();
+    for(const sx of [-1,1]){x.beginPath();x.moveTo(W/2+sx*58,H/2);x.quadraticCurveTo(W/2+sx*90,H/2-20,W/2+sx*118,H/2);x.quadraticCurveTo(W/2+sx*90,H/2+20,W/2+sx*58,H/2);x.stroke();}
+    x.fillStyle='#d4b98a';x.beginPath();x.arc(W/2,H/2,4,0,7);x.fill();
+    for(const [cx,cy] of [[42,28],[W-42,28],[42,H-28],[W-42,H-28]]){x.beginPath();x.arc(cx,cy,3,0,7);x.fill();}
+    x.strokeStyle='#e9dfcf';x.lineWidth=1;for(let i=0;i<40;i++){const py=6+i*(H-12)/39;x.beginPath();x.moveTo(1,py);x.lineTo(14,py);x.moveTo(W-14,py);x.lineTo(W-1,py);x.stroke();}}
+  else{x.fillStyle='#4b444a';x.fillRect(0,0,W,H);weave(.035);
+    x.strokeStyle='#a68b96';x.lineWidth=1.4;x.strokeRect(22,22,W-44,H-44);
+    x.lineWidth=1.1;for(let i=0;i<9;i++){const ax=60+i*(W-120)/8;for(const [by,d] of [[H-34,-1],[34,1]]){x.beginPath();x.moveTo(ax-9,by);x.lineTo(ax-9,by+d*10);x.quadraticCurveTo(ax-9,by+d*20,ax,by+d*25);x.quadraticCurveTo(ax+9,by+d*20,ax+9,by+d*10);x.lineTo(ax+9,by);x.stroke();}}
+    x.beginPath();x.moveTo(W/2,H/2-22);x.lineTo(W/2+14,H/2);x.lineTo(W/2,H/2+22);x.lineTo(W/2-14,H/2);x.closePath();x.stroke();x.fillStyle='#a68b96';x.beginPath();x.arc(W/2,H/2,2.5,0,7);x.fill();}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
-function rugMake(kind,w,d){const g=new THREE.Group(),top=new THREE.Mesh(kind==='mcm'?new THREE.CircleGeometry(0.5,40):new THREE.PlaneGeometry(1,1),flatMat({map:rugTex(kind),transparent:kind==='mcm',alphaTest:kind==='mcm'?0.5:0}));
-  top.rotation.x=-Math.PI/2;top.scale.set(w,d,1);top.position.y=0.012;g.add(top);
-  const edge=new THREE.Mesh(kind==='mcm'?new THREE.CylinderGeometry(0.5,0.5,0.012,40):new THREE.BoxGeometry(1,0.012,1),flatMat({color:kind==='mcm'?0xa98638:kind==='vic'?0x5e232a:0x2e2730}));edge.scale.set(w,1,d);edge.position.y=0.005;g.add(edge);return g;}
+function rugMake(kind,w,d){const g=new THREE.Group(),top=new THREE.Mesh(kind==='mcm'?new THREE.CircleGeometry(0.5,48,0,Math.PI*2):new THREE.PlaneGeometry(1,1,28,18),flatMat({map:rugTex(kind),transparent:kind==='mcm',alphaTest:kind==='mcm'?0.5:0,side:THREE.DoubleSide}));
+  if(kind==='mcm'){const pg=new THREE.PlaneGeometry(1,1,28,18),t=rugTex('mcm');top.geometry=pg;}
+  top.rotation.x=-Math.PI/2;top.scale.set(w,d,1);top.position.y=0.006;top.userData.rugTop=1;top.geometry.userData.p0=top.geometry.attributes.position.array.slice();g.add(top);return g;}
+// a rug follows the sand under it, so the little dunes never poke through it
+function drapeRug(g){const top=g.children.find(c=>c.userData.rugTop);if(!top)return;const fr=g.parent||world;g.updateMatrixWorld(true);fr.updateMatrixWorld(true);
+  const P=top.geometry.attributes.position,p0=top.geometry.userData.p0,v=new V3();
+  for(let i=0;i<P.count;i++){v.set(p0[i*3],p0[i*3+1],0);top.localToWorld(v);fr.worldToLocal(v);let y=v.y;try{y=sandAt(v.x,v.z)+0.008;}catch(e){}v.y=y;fr.localToWorld(v);top.worldToLocal(v);P.setXYZ(i,p0[i*3],p0[i*3+1],v.z);}
+  P.needsUpdate=true;top.geometry.computeBoundingBox();top.geometry.computeBoundingSphere();}
 function decoScale(d,g){const t=DSIZE[d.id]||(d.month&&/gem/.test(d.id)?{h:0.36}:d.month?{w:0.34}:CRYSTALS.includes(d)?{h:0.42}:null);if(!t)return 1.8*(d.sc||1);
   let n=_DNAT[d.id];if(!n){const s0=g.scale.x,p=g.position.clone(),r=g.rotation.clone();g.scale.setScalar(1);g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(g),z=b.getSize(new V3());n=_DNAT[d.id]={h:z.y||0.1,w:Math.max(z.x,z.z)||0.1};g.scale.setScalar(s0);g.position.copy(p);g.rotation.copy(r);}
@@ -4550,7 +4567,7 @@ function clipTank(on){TVCLIP.length=0;if(!on)return;TVCLIP.push(...TV.planes);re
 function buildRoom(F,W,y0,yG,z0,z1){
   const u=(yG-y0)/55,tw=2*W/u,td=(z1-z0)/u,TH=75,zc=(z0+z1)/2;
   const root=new THREE.Group();root.scale.setScalar(u);root.position.set(0,y0-TH*u,zc);
-  const MC={},M=(c,o)=>{if(!o&&MC[c])return MC[c];const m=new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));if(!o)MC[c]=m;return m;};
+  const MC={},M=(c,o)=>{if(!o&&MC[c])return MC[c];const m=new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));if(!(o&&(o.map||o.transparent)))m.onBeforeCompile=shadeRoomPatch;if(!o)MC[c]=m;return m;};
   const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;};
   const mk=(geo,c,p,x,y,z,o)=>{const m=new THREE.Mesh(geo,typeof c==='object'?c:M(c,o));m.position.set(x,y,z);(p||root).add(m);return m;};
   const box=(p,w,h,d,c,x,y,z)=>mk(new THREE.BoxGeometry(w,h,d),c,p,x,y,z);
