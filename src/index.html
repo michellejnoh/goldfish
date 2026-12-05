@@ -1155,7 +1155,7 @@ function porcOn(F,pc){F.inner.traverse(o=>{if(!o.isMesh||(o.material!==MAT_FISH&
 /* tattoos in the manner of a monochrome Korean ink painting: brush strokes that swell and thin, break into dry-brush streaks,
    and soft ink washes - painted once into a small texture per design and laid over the fish from its resting shape, so they
    move with the body and fins. One design on the body and, picked separately, one on the fins. */
-const TAT_BODY=['none','plum','orchid','cloud','hills'],TAT_FIN=['none','bamboo','wash','drybrush'],TATM={},TATX={};
+const TAT_BODY=['none','plum','peony','lotus','mum'],TAT_FIN=['none','petals','sprig','buds'],TATM={},TATX={};
 const TB_BOX=[-0.75,0.75,-0.45,0.45],TF_BOX=[-2.15,0.35,-0.7,0.95];
 function inkCanvas(w,h,seed){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');let sd=seed||7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
   // one brush stroke along a smooth path: pressure p(t) sets the width, the ink runs dry toward the end and splits into bristle streaks
@@ -1174,31 +1174,41 @@ function inkCanvas(w,h,seed){const c=document.createElement('canvas');c.width=w;
 function tatTex(kind,fin){const key=(fin?'f':'b')+kind;if(TATX[key])return TATX[key];const W=512,H=fin?348:308,K=inkCanvas(W,H,kind.length*97+(fin?7:3)),{stroke,wash,dot,r}=K;
   // texture space: x along the fish (tail left, head right), y down; P() takes the fish's own resting coordinates
   const B=fin?TF_BOX:TB_BOX,X=v=>(v-B[0])/(B[1]-B[0])*W,Y=v=>(1-(v-B[2])/(B[3]-B[2]))*H,P=(a,b)=>[X(a),Y(b)],U=W/(B[1]-B[0]);
-  if(kind==='plum'){stroke([P(-0.6,-0.26),P(-0.42,-0.16),P(-0.3,-0.05),P(-0.1,0.02),P(0.08,0.12),P(0.26,0.2)],0.075*U,{dry:0.6});
-    stroke([P(-0.3,-0.05),P(-0.26,0.08),P(-0.16,0.2)],0.035*U,{dry:0.7});stroke([P(-0.04,0.04),P(0.0,-0.08),P(0.04,-0.16)],0.03*U,{dry:0.65});
-    for(const [bx,by,sz] of [[-0.16,0.22,1],[0.05,-0.17,0.9],[0.27,0.21,0.85],[-0.36,0.0,0.8],[0.14,0.1,0.65]]){const cx=X(bx),cy=Y(by),rr=0.055*U*sz;
-      for(let i=0;i<5;i++){const a=i/5*Math.PI*2+r()*0.6;stroke([[cx,cy],[cx+Math.cos(a)*rr*0.6,cy+Math.sin(a)*rr*0.6],[cx+Math.cos(a+0.45)*rr,cy+Math.sin(a+0.45)*rr]],0.018*U*sz,{dry:0.3,ink:0.45});}dot(cx,cy,0.012*U*sz,0.95);}
-    for(const [bx,by] of [[0.18,0.16],[-0.08,0.02],[-0.24,-0.1]])dot(X(bx),Y(by),0.016*U,0.85);}
-  else if(kind==='orchid'){const base=P(-0.58,-0.28);
-    stroke([base,P(-0.4,-0.12),P(-0.14,0.04),P(0.14,0.14),P(0.38,0.12)],0.055*U,{p:t=>0.2+0.8*Math.abs(Math.sin(t*Math.PI*1.5+0.3)),dry:0.45});
-    stroke([base,P(-0.44,-0.02),P(-0.32,0.16),P(-0.18,0.26)],0.045*U,{p:t=>0.25+0.75*Math.abs(Math.sin(t*Math.PI*1.3)),dry:0.5});
-    stroke([base,P(-0.36,-0.22),P(-0.1,-0.18),P(0.1,-0.08)],0.04*U,{p:t=>0.2+0.8*Math.abs(Math.sin(t*Math.PI*1.2+0.5)),dry:0.6});
-    const fx=X(0.06),fy=Y(0.0);for(const a of [-2.1,-1.2,-0.2,0.7])stroke([[fx,fy],[fx+Math.cos(a)*0.05*U,fy+Math.sin(a)*0.05*U],[fx+Math.cos(a+0.35)*0.09*U,fy+Math.sin(a+0.35)*0.08*U]],0.025*U,{dry:0.35,ink:0.65});dot(fx,fy,0.013*U,0.95);}
-  else if(kind==='cloud'){const sp=(cx,cy,R,turn,dir)=>{const pts=[];for(let i=0;i<=16;i++){const t=i/16,a=dir*(t*turn*Math.PI*2),rr=R*(1-t*0.75);pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*0.8]);}stroke(pts,0.035*U,{p:t=>1-t*0.75,dry:0.4,ink:0.85});};
-    sp(X(-0.28),Y(0.04),0.12*U,1.1,1);sp(X(0.06),Y(-0.02),0.1*U,1.05,-1);
-    stroke([P(-0.6,-0.14),P(-0.44,-0.2),P(-0.2,-0.16),P(0.06,-0.21),P(0.32,-0.15)],0.03*U,{p:t=>0.35+0.65*Math.sin(Math.PI*t),dry:0.55,ink:0.8});
-    stroke([P(-0.5,0.2),P(-0.3,0.26),P(-0.08,0.2),P(0.1,0.22)],0.025*U,{dry:0.6,ink:0.7});}
-  else if(kind==='hills'){const ridge=(y0,amp,ph,a,wd)=>{const pts=[];for(let i=0;i<=11;i++){const v=-0.62+i*0.1;pts.push(P(v,y0+amp*Math.sin(v*6+ph)+amp*0.35*Math.sin(v*15+ph*2)));}
-      for(const q of pts)wash(q[0],q[1]+0.06*U,0.1*U,0.07*U,a*0.16);stroke(pts,wd*U,{p:t=>0.3+0.7*Math.abs(Math.sin(t*Math.PI*2.3+ph)),dry:0.55,ink:a});};
-    ridge(0.14,0.07,0.5,0.55,0.028);ridge(0.0,0.06,2.1,0.8,0.034);ridge(-0.14,0.05,4,0.95,0.04);
-    for(let i=0;i<10;i++)dot(X(-0.55+r()*0.9),Y(0.02+r()*0.16),0.008*U+r()*0.006*U,0.9);}
-  else if(kind==='bamboo'){const leaf=(cx,cy,a,L)=>stroke([[cx,cy],[cx+Math.cos(a)*L*0.5,cy+Math.sin(a)*L*0.5],[cx+Math.cos(a+0.08)*L,cy+Math.sin(a+0.08)*L]],L*0.24,{p:t=>t<0.25?t*4*0.9+0.1:1-(t-0.25)/0.75*0.95,dry:0.25,ink:0.9});
-    for(const [vx,vy,a] of [[-1.35,0.2,2.6],[-1.4,0.1,2.95],[-1.28,0.28,2.3],[-1.5,-0.2,3.4],[-1.42,-0.3,3.75],[-0.2,0.62,-1.2],[-0.05,0.55,-0.8],[-0.4,0.5,-1.9]])leaf(X(vx),Y(vy),a,0.2*U*(0.8+r()*0.4));}
-  else if(kind==='wash'){for(let i=0;i<22;i++){const a=(i/21-0.5)*1.8,rr=1.25+r()*0.25;wash(X(-0.7-Math.cos(a)*rr),Y(Math.sin(a)*rr*0.5),0.22*U,0.16*U,0.2);}
-    wash(X(-0.2),Y(0.8),0.3*U,0.14*U,0.22);
-    for(let i=0;i<7;i++){const a=(i/6-0.5)*1.1;stroke([P(-0.8-Math.cos(a)*0.3,Math.sin(a)*0.2),P(-0.8-Math.cos(a)*0.8,Math.sin(a)*0.45),P(-0.8-Math.cos(a)*1.2,Math.sin(a)*0.6)],0.03*U,{dry:0.85,ink:0.5,bristles:5});}}
-  else if(kind==='drybrush'){for(let i=0;i<9;i++){const a=(i/8-0.5)*1.2+(r()-0.5)*0.08,L=1.05+r()*0.3;stroke([P(-0.72-Math.cos(a)*0.08,Math.sin(a)*0.05),P(-0.72-Math.cos(a)*L*0.5,Math.sin(a)*L*0.4),P(-0.72-Math.cos(a+0.04)*L,Math.sin(a+0.04)*L*0.6)],0.05*U*(0.8+r()*0.4),{p:t=>0.95-t*0.5,dry:0.8,bristles:6});}
-    for(let i=0;i<5;i++){const v=-0.45+i*0.14;stroke([P(v,0.22),P(v+0.04,0.5),P(v+0.07,0.78)],0.035*U,{dry:0.75,bristles:5});}}
+  // one petal: a swelling stroke out and back, with a pale wash inside
+  const petal=(cx,cy,a,L,wd,ink)=>{const x=K.x,ca=Math.cos(a),sa=Math.sin(a),nx=-sa,ny=ca,w=L*wd*1.15,ex=cx+ca*L,ey=cy+sa*L;
+    // a soft, rounded petal filled with pale ink that deepens toward its base, its edge picked out by a broken brush line on one side
+    const g=x.createLinearGradient(cx,cy,ex,ey);g.addColorStop(0,'rgba(0,0,0,'+(0.42*ink)+')');g.addColorStop(0.7,'rgba(0,0,0,'+(0.16*ink)+')');g.addColorStop(1,'rgba(0,0,0,'+(0.08*ink)+')');
+    x.fillStyle=g;x.beginPath();x.moveTo(cx,cy);x.bezierCurveTo(cx+ca*L*0.35+nx*w,cy+sa*L*0.35+ny*w,cx+ca*L*0.95+nx*w*0.8,cy+sa*L*0.95+ny*w*0.8,ex,ey);
+    x.bezierCurveTo(cx+ca*L*0.95-nx*w*0.8,cy+sa*L*0.95-ny*w*0.8,cx+ca*L*0.35-nx*w,cy+sa*L*0.35-ny*w,cx,cy);x.fill();x.fillStyle='#000';
+    const sd=r()<0.5?1:-1;stroke([[cx+ca*L*0.15+nx*w*0.5*sd,cy+sa*L*0.15+ny*w*0.5*sd],[cx+ca*L*0.55+nx*w*0.95*sd,cy+sa*L*0.55+ny*w*0.95*sd],[cx+ca*L*0.92+nx*w*0.45*sd,cy+sa*L*0.92+ny*w*0.45*sd]],L*0.07,{dry:0.5,ink:0.75*ink,p:t=>0.3+0.7*Math.sin(Math.PI*t)});};
+  const blossom=(cx,cy,R,n,ink)=>{for(let i=0;i<n;i++)petal(cx,cy,i/n*Math.PI*2+r()*0.4,R*(0.85+0.3*r()),0.42,ink);for(let i=0;i<6;i++){const a=r()*7,l=R*0.35*r();dot(cx+Math.cos(a)*l,cy+Math.sin(a)*l,0.009*U,0.9);}};
+  const leaf=(cx,cy,a,L)=>stroke([[cx,cy],[cx+Math.cos(a)*L*0.5,cy+Math.sin(a)*L*0.5],[cx+Math.cos(a+0.1)*L,cy+Math.sin(a+0.1)*L]],L*0.26,{p:t=>t<0.3?t/0.3*0.9+0.1:1-(t-0.3)/0.7*0.95,dry:0.3,ink:0.85});
+  if(kind==='plum'){stroke([P(-0.62,-0.27),P(-0.42,-0.16),P(-0.28,-0.04),P(-0.06,0.03),P(0.12,0.13),P(0.3,0.2)],0.065*U,{dry:0.6});
+    stroke([P(-0.28,-0.04),P(-0.24,0.1),P(-0.16,0.22)],0.03*U,{dry:0.7});stroke([P(-0.02,0.05),P(0.02,-0.08),P(0.06,-0.18)],0.026*U,{dry:0.65});
+    for(const [bx,by,sz] of [[-0.15,0.18,1],[0.1,-0.14,0.95],[0.3,0.18,0.75],[-0.42,-0.04,0.8]])blossom(X(bx),Y(by),0.12*U*sz,5,0.9);
+    for(const [bx,by] of [[0.18,0.14],[-0.06,0.0],[-0.26,-0.12]])dot(X(bx),Y(by),0.017*U,0.85);}
+  else if(kind==='peony'){const cx=X(-0.05),cy=Y(0.04);
+    for(let ring=0;ring<3;ring++){const n=8-ring*2,L=(0.3-ring*0.08)*U;for(let i=0;i<n;i++)petal(cx,cy,i/n*Math.PI*2+ring*0.5+r()*0.3,L*(0.85+0.25*r()),0.55,0.7+ring*0.15);}
+    for(let i=0;i<9;i++){const a=r()*7,l=0.03*U*r();dot(cx+Math.cos(a)*l,cy+Math.sin(a)*l,0.011*U,0.95);}
+    leaf(X(-0.32),Y(-0.16),3.4,0.22*U);leaf(X(-0.3),Y(-0.2),2.7,0.18*U);leaf(X(0.22),Y(-0.18),-0.4,0.2*U);
+    stroke([P(-0.28,-0.18),P(-0.5,-0.26),P(-0.64,-0.3)],0.025*U,{dry:0.6,ink:0.8});}
+  else if(kind==='lotus'){const bx=X(0.0),by=Y(-0.02);
+    for(const [a,L,i] of [[-1.57,0.34,1],[-1.12,0.31,0.9],[-2.02,0.31,0.9],[-0.68,0.26,0.8],[-2.46,0.26,0.8],[-0.28,0.2,0.65],[-2.86,0.2,0.65]])petal(bx,by,a,L*U,0.36,i);
+    stroke([P(0.0,-0.04),P(-0.04,-0.18),P(-0.12,-0.32)],0.022*U,{dry:0.5});
+    const pad=[];for(let i=0;i<=12;i++){const t=i/12,a=Math.PI*(1+t);pad.push(P(-0.32+Math.cos(a)*0.16,-0.24+Math.sin(a)*0.05));}stroke(pad,0.03*U,{p:t=>0.4+0.6*Math.sin(Math.PI*t),dry:0.5,ink:0.85});
+    wash(X(-0.32),Y(-0.27),0.16*U,0.05*U,0.25);}
+  else if(kind==='mum'){const cx=X(0.0),cy=Y(0.04);
+    for(let ring=0;ring<3;ring++){const n=20-ring*5,L=(0.28-ring*0.07)*U;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+ring*0.2+r()*0.1,l=L*(0.85+0.3*r());
+      stroke([[cx+Math.cos(a)*l*0.2,cy+Math.sin(a)*l*0.2],[cx+Math.cos(a+0.05)*l*0.65,cy+Math.sin(a+0.05)*l*0.65],[cx+Math.cos(a+0.12)*l,cy+Math.sin(a+0.12)*l]],0.016*U,{p:t=>0.4+0.6*Math.sin(Math.PI*t*0.9+0.2),dry:0.35,ink:0.55+ring*0.15});}}
+    dot(cx,cy,0.02*U,0.9);leaf(X(-0.3),Y(-0.12),3.2,0.2*U);leaf(X(-0.36),Y(-0.2),3.7,0.16*U);stroke([P(-0.2,-0.1),P(-0.42,-0.2),P(-0.62,-0.26)],0.022*U,{dry:0.6,ink:0.8});}
+  // fins: a few falling petals, a little flowering sprig, or buds on a thin twig
+  else if(kind==='petals'){for(const [vx,vy,a,L] of [[-1.25,0.18,2.4,0.16],[-1.55,-0.12,3.6,0.14],[-1.8,0.28,2.1,0.12],[-1.05,-0.28,3.9,0.13],[-0.2,0.55,-1.4,0.12],[0.0,0.42,-0.6,0.1]])petal(X(vx),Y(vy),a,L*U,0.5,0.85);}
+  else if(kind==='sprig'){stroke([P(-0.95,0.02),P(-1.3,0.12),P(-1.65,0.16),P(-1.9,0.12)],0.03*U,{dry:0.65});stroke([P(-1.3,0.12),P(-1.45,0.32)],0.018*U,{dry:0.6});
+    for(const [vx,vy,s2] of [[-1.62,0.18,1],[-1.88,0.12,0.8],[-1.45,0.34,0.85]])blossom(X(vx),Y(vy),0.08*U*s2,5,0.85);
+    stroke([P(-0.45,0.25),P(-0.25,0.52),P(-0.05,0.7)],0.022*U,{dry:0.6});blossom(X(-0.07),Y(0.68),0.07*U,5,0.8);}
+  else if(kind==='buds'){stroke([P(-0.95,-0.02),P(-1.35,-0.1),P(-1.75,-0.06),P(-2.0,0.02)],0.022*U,{dry:0.7});
+    for(const [vx,vy] of [[-1.2,-0.08],[-1.5,-0.1],[-1.78,-0.06],[-1.98,0.02]]){const cx=X(vx),cy=Y(vy);petal(cx,cy,-1.57+r()*0.5-0.25,0.06*U,0.5,0.9);dot(cx,cy,0.01*U,0.9);}
+    stroke([P(-0.5,0.22),P(-0.3,0.5),P(-0.1,0.72)],0.018*U,{dry:0.6});petal(X(-0.1),Y(0.72),-1.2,0.06*U,0.5,0.85);}
   const t=new THREE.CanvasTexture(K.c);t.anisotropy=4;return TATX[key]=t;}
 function tatMat(base,kind,fin){const k=(fin?'f':'b')+kind;if(TATM[k])return TATM[k];const m=base.clone(),B=fin?TF_BOX:TB_BOX,tx=tatTex(kind,fin);
   m.onBeforeCompile=sh=>{sunPatch(sh);sh.uniforms.uTInk={value:new THREE.Color(0x2b2926)};sh.uniforms.uTTex={value:tx};sh.uniforms.uTBox={value:new THREE.Vector4(B[0],B[1],B[2],B[3])};
