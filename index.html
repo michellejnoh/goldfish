@@ -303,7 +303,8 @@ body.visiting .ui,body.visiting #say{display:none}
 .lookgrid button.off img{opacity:.3}
 /* docked menus cover only part of the screen, so a change shows in the tank right away */
 .sheet.dock{background:transparent;align-items:flex-end;padding:0}
-#lampRow,#waterRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}#waterMenu .card{zoom:1!important;gap:2px;max-height:none}#waterMenu #waterRow{margin:2px 0 0}#waterMenu h2{margin-bottom:2px}#waterMenu .csec{margin:4px 0 0;opacity:.6}#waterMenu .swatch{gap:0}#waterMenu .crow{display:flex;justify-content:space-between}#waterMenu .swatch button{padding:3px 0;gap:3px}#waterMenu .swatch button span{font-size:12px}#waterMenu .swatch i{width:26px;height:26px}#waterMenu #waterRow{display:flex;justify-content:space-around}
+#lampRow,#waterRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}#waterMenu .card{zoom:1!important;gap:2px;max-height:none}#waterMenu #waterRow{margin:2px 0 0}#waterMenu h2{margin-bottom:2px}#waterMenu .csec{margin:4px 0 0;opacity:.6}#waterMenu .swatch{gap:0}#waterMenu .crow{display:flex;justify-content:space-between}#waterMenu .swatch button{padding:3px 0;gap:3px}#waterMenu .swatch button span{font-size:12px}#waterMenu .swatch i{width:26px;height:26px}#waterMenu #waterRow{display:flex;justify-content:space-around}#waterMenu #lampRow{display:flex;justify-content:space-between;margin:0}
+@media (max-height:700px){#skins .card>p.small,#patterns .card>p.small,#finsSheet .card>p.small{display:none}}.navtabs{display:flex;gap:2px;justify-content:center;margin:-8px 0 4px}.navtabs button{background:none;border:0;padding:2px 9px;font:inherit;font-size:13px;color:inherit;opacity:.4}.navtabs button[aria-selected=true]{opacity:.9;text-decoration:underline;text-underline-offset:4px}.pettabs{margin:0 0 6px}.pettabs button{font-size:14px;padding:3px 7px}
 .swatch button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:inherit;opacity:.65}
 #waterRow{grid-template-columns:repeat(3,1fr)}#toyRow{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 4px}#toyRow img{width:44px;height:44px}.swatch button[aria-pressed=true]{opacity:1;font-weight:600}.swatch i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 14px 4px var(--lc);background:var(--lc)}.swatch button[aria-pressed=true] i{box-shadow:0 0 0 2px #222,0 0 16px 6px var(--lc)}
 .sheet.dock .card{max-width:none;background:rgba(255,255,255,.97);border-radius:22px 22px 0 0;padding:20px max(24px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));
@@ -539,8 +540,8 @@ body.lookdock #viewArrows{display:flex}
     <button type="button" class="mrow" id="friendsBtn" data-sec="pets"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(-0.5 0.5) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g><g transform="translate(8.2 9.4) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g></svg></span><span class="mt"><b>friends’ fish</b><small id="friendsTxt"></small></span></button>
     <button type="button" class="mrow" id="snailBtn" data-sec="pets"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.5h15.5c1.5 0 2.5-1 2.5-2.5V13"/><path d="M19.5 13l-1.2-4.5M21 13l.8-4.3"/><circle cx="10.5" cy="12" r="5.2"/><path d="M10.5 12a2 2 0 1 1 2-2"/></svg></span><span class="mt"><b>snails</b><small id="snailSub">up to two for each fish</small></span></button>
     <button type="button" class="mrow" id="jellyBtn" data-sec="pets" hidden><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5c0-5 3.4-8.3 7.5-8.3s7.5 3.3 7.5 8.3c-1.3.8-2.5-.4-3.7.3-1.3-.8-2.5.4-3.8-.3-1.3.7-2.5-.5-3.8.3-1.2-.7-2.4.5-3.7-.3z"/><path d="M8.5 13.5c0 3-1 4.5 0 7M12 13.5c.5 3.5-.8 5 0 7.5M15.5 13.5c0 3 1 4.5 0 7"/></svg></span><span class="mt"><b>jellyfish</b><small id="jellySub"></small></span></button>
-    <button type="button" class="mrow" id="waterMenuBtn" data-sec="tank"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.9 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 3-7 6-10.9z"/></svg></span><span class="mt"><b>colors</b><small>water, background, gravel, plants</small></span></button>
-    <button type="button" class="mrow" id="lampMenuBtn" data-sec="tank"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l2.2 8H5.8z"/><path d="M12 12v6"/><path d="M8.5 20h7"/></svg></span><span class="mt"><b>night lamp</b><small>the color of the light at night</small></span></button>
+    <button type="button" class="mrow gone" id="waterMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.9 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 3-7 6-10.9z"/></svg></span><span class="mt"><b>colors</b><small>water, background, gravel, plants</small></span></button>
+    <button type="button" class="mrow gone" id="lampMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l2.2 8H5.8z"/><path d="M12 12v6"/><path d="M8.5 20h7"/></svg></span><span class="mt"><b>night lamp</b><small>the color of the light at night</small></span></button>
     <button type="button" class="mrow" id="toyMenuBtn" hidden><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.5c0-3.6 3-6.5 7-6.5s7 2.9 7 6.5c0 2.2-3 3.5-7 3.5s-7-1.3-7-3.5z"/><path d="M9 11.5c1-.8 2.2-1.2 3.5-1.1"/></svg></span><span class="mt"><b>play stone</b><small>what your fish bumps around</small></span></button>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="tankClose">close</button></div>
   </div>
@@ -548,7 +549,8 @@ body.lookdock #viewArrows{display:flex}
 <div id="viewArrows" aria-label="turn your fish"><button type="button" id="viewL" aria-label="turn left"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><button type="button" id="viewR" aria-label="turn right"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
 <div class="sheet dock" id="snailSheet" hidden>
   <div class="card">
-    <h2>snails</h2>
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="false">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="false">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="true">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="false">jellyfish</button></div>
     <p class="small" id="snailNote"></p>
     <div class="shopgrid" id="snailKinds"></div>
     <div id="snailCols" hidden></div>
@@ -557,7 +559,8 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="jellySheet" hidden>
   <div class="card">
-    <h2>jellyfish</h2>
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="false">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="false">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="false">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="true">jellyfish</button></div>
     <p class="small" id="jellyNote"></p>
     <div class="jkinds" id="jellyKinds"></div>
     <input id="jellyName" maxlength="14" aria-label="Jellyfish name" spellcheck="false" autocomplete="off" placeholder="name">
@@ -567,7 +570,8 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="friendsSheet" hidden>
   <div class="card">
-    <h2>friends’ fish</h2>
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="false">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="true">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="false">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="false">jellyfish</button></div>
     <p class="small">tap a fish to show or hide it in your tank</p>
     <div class="lookgrid pat" id="friendList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="friendsClose">back</button></div>
@@ -575,7 +579,7 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="waterMenu" hidden>
   <div class="card">
-    <div class="subtabs" role="tablist"><button type="button" role="tab" data-tt="waterMenu">colors</button><button type="button" role="tab" data-tt="lampMenu">night lamp</button></div>
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="false">pets</button><button type="button" role="tab" data-go="tank" aria-selected="true">tank</button></div>
     <p class="small csec">water</p>
     <div id="waterRow" class="swatch">
     <button type="button" data-w="clear"><i style="--lc:#ffffff"></i><span>clear</span></button>
@@ -585,6 +589,7 @@ body.lookdock #viewArrows{display:flex}
     <p class="small csec">glass</p><div class="swatch crow" data-cset="bg"></div>
     <p class="small csec">gravel</p><div class="swatch crow" data-cset="gravel"></div>
     <p class="small csec">plants</p><div class="swatch crow" data-cset="plant"></div>
+    <p class="small csec">night lamp</p><div id="lampRow" class="swatch"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" data-back>back</button></div>
   </div>
 </div>
@@ -602,7 +607,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <div class="subtabs" role="tablist"><button type="button" role="tab" data-tt="waterMenu">colors</button><button type="button" role="tab" data-tt="lampMenu">night lamp</button></div>
     <p class="small">a mood lamp beside the tank, on from 9 pm to 5 am</p>
-    <div id="lampRow" class="swatch"></div>
+    <div id="lampRowOld" class="swatch" hidden></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="lampClose">back</button></div>
   </div>
 </div>
@@ -617,6 +622,8 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="colors" hidden>
   <div class="card">
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="true">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="false">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="false">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="false">jellyfish</button></div>
     <div class="subtabs" role="tablist"><button type="button" role="tab" data-fk="color">color</button><button type="button" role="tab" data-fk="pattern">pattern</button><button type="button" role="tab" data-fk="fins">fins</button><button type="button" role="tab" data-fk="skin">skin</button></div>
     <div class="lookgrid" id="colorList"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="colorsClose">back</button></div>
@@ -624,6 +631,8 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="finsSheet" hidden>
   <div class="card">
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="true">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="false">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="false">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="false">jellyfish</button></div>
     <div class="subtabs" role="tablist"><button type="button" role="tab" data-fk="color">color</button><button type="button" role="tab" data-fk="pattern">pattern</button><button type="button" role="tab" data-fk="fins">fins</button><button type="button" role="tab" data-fk="skin">skin</button></div>
     <p class="small">the shape of your fish’s tail and fins</p>
     <div class="lookgrid pat" id="finList"></div>
@@ -632,6 +641,8 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="skins" hidden>
   <div class="card">
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="true">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="false">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="false">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="false">jellyfish</button></div>
     <div class="subtabs" role="tablist"><button type="button" role="tab" data-fk="color">color</button><button type="button" role="tab" data-fk="pattern">pattern</button><button type="button" role="tab" data-fk="fins">fins</button><button type="button" role="tab" data-fk="skin">skin</button></div>
     <p class="small">a skin is worn over your color and pattern · tap it again to reshuffle</p>
     <div class="lookgrid pat" id="skinList"></div>
@@ -641,6 +652,8 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="patterns" hidden>
   <div class="card">
+    <div class="navtabs" role="tablist"><button type="button" role="tab" data-go="objects" aria-selected="false">objects</button><button type="button" role="tab" data-go="pets" aria-selected="true">pets</button><button type="button" role="tab" data-go="tank" aria-selected="false">tank</button></div>
+    <div class="subtabs pettabs" role="tablist"><button type="button" role="tab" data-pet="fish" aria-selected="true">my fish</button><button type="button" role="tab" data-pet="friends" aria-selected="false">friends’ fish</button><button type="button" role="tab" data-pet="snails" aria-selected="false">snails</button><button type="button" role="tab" data-pet="jelly" aria-selected="false">jellyfish</button></div>
     <div class="subtabs" role="tablist"><button type="button" role="tab" data-fk="color">color</button><button type="button" role="tab" data-fk="pattern">pattern</button><button type="button" role="tab" data-fk="fins">fins</button><button type="button" role="tab" data-fk="skin">skin</button></div>
     <p class="small">tap a pattern again to reshuffle it</p>
     <div class="lookgrid pat" id="patList"></div>
@@ -1836,9 +1849,19 @@ function updateSay(dt){if(sayT>0){sayT-=dt;if(sayT<=0)sayEl.style.opacity=0;}
 function talk(){if(S.sayCD>0)return;S.sayCD=0.8;say(pick(WORDS));snd.blub();}
 
 /* ================= food & toy ================= */
-function dropFood(p){if(!p||lightsOff||foods.length>8)return;const g=new THREE.Group(),cols=[0xe0502a,0xf2a33a,0xe8c64a,0xd9472f];
-  for(let i=0;i<3;i++){const k=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.045,0.006,9),flatMat({color:cols[(i+foods.length)%4],roughness:0.9}));
-    k.position.set(rnd(-0.1,0.1),rnd(0,0.04),rnd(-0.07,0.07));k.rotation.set(rnd(-0.4,0.4),0,rnd(-0.4,0.4));g.add(k);}
+// flakes: a few shapes made once and shared - ragged little chips with a bit of thickness, gently curled and crinkled,
+// their shading baked in (lighter on the face, darker round the rim) so they read as solid while they tumble
+let FLAKE=null;
+function flakeKit(){if(FLAKE)return FLAKE;const cols=[0xe0502a,0xf2a33a,0xe8c64a,0xd9472f],geos=[];
+  for(let v=0;v<5;v++){const sh=new THREE.Shape(),n=10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd(-0.18,0.18),r=0.036*rnd(0.7,1.04)*(1+0.14*Math.cos(a*2+v*1.3));i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+    const g=new THREE.ExtrudeGeometry(sh,{depth:0.004,bevelEnabled:true,bevelThickness:0.0018,bevelSize:0.0022,bevelSegments:1,curveSegments:1,steps:1});g.rotateX(-Math.PI/2);g.translate(0,-0.002,0);
+    const p=g.attributes.position,cu=rnd(3,7)*(v%2?1:-1),ph=rnd(0,6);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,p.getY(i)+cu*(x*x*0.8+z*z*0.4)+0.0016*Math.sin(x*140+ph)*Math.cos(z*120));}
+    g.computeVertexNormals();const nm=g.attributes.normal,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const up=nm.getY(i),rim=1-Math.abs(up),k=0.8+0.2*Math.max(0,up)-0.16*rim+0.04*Math.sin(p.getX(i)*90);c[i*3]=c[i*3+1]=c[i*3+2]=k;}
+    g.setAttribute('color',new THREE.BufferAttribute(c,3));geos.push(g);}
+  return FLAKE={geos,mats:cols.map(c=>flatMat({color:c,vertexColors:true}))};}
+function dropFood(p){if(!p||lightsOff||foods.length>8)return;const g=new THREE.Group(),K=flakeKit(),n=3+Math.floor(Math.random()*4);
+  for(let i=0;i<n;i++){const k=new THREE.Mesh(K.geos[(Math.random()*K.geos.length)|0],K.mats[(i+foods.length)%4]);k.scale.setScalar(rnd(0.85,1.1));
+    k.position.set(rnd(-0.1,0.1)*(0.8+n*0.06),rnd(0,0.04),rnd(-0.07,0.07));k.rotation.set(rnd(-0.4,0.4),rnd(0,6.3),rnd(-0.4,0.4));g.add(k);}
   g.children.forEach((k,i)=>{k.userData.base=k.position.clone();k.userData.dir=new V3(rnd(-1,1),rnd(-0.3,0.3),rnd(-0.6,0.6)).normalize();k.userData.ph=rnd(0,6);k.userData.fr=rnd(2.2,3.4);});
   g.position.set(clamp(p.x,-B.x,B.x),clamp(p.y,B.floor+0.3,B.surf-0.05),clamp(p.z,-0.2,0.4));g.scale.setScalar(0.01);g.userData.pop=0;world.add(g);foods.push({m:g,pos:g.position,age:0});snd.pop();jellyGrow(1,'food');
 }
@@ -3232,7 +3255,7 @@ $('#bagBtn').onclick=openShop;
 $('#dailyBtn').onclick=()=>openDaily();$('#dailyClose').onclick=()=>{$('#daily').hidden=true;};
 document.querySelectorAll('#dTabs [data-dt]').forEach(b=>b.onclick=()=>{DTAB=b.dataset.dt;renderDaily();});
 $('#dailyBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.dtog)decoToggle(d.dtog);else if(d.don)decoToggle(d.don);else if(d.doff)decoToggle(d.doff);});
-$('#editBtn').onclick=()=>{if(VISIT)return setEdit('arrange');openTank();};// the pencil goes straight into decorating the tank
+$('#editBtn').onclick=()=>{if(VISIT)return setEdit('arrange');openTank('objects');};// the pencil goes straight into decorating the tank
 /* tapping anywhere outside a menu's box closes the menu */
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target!==sh)return;
   if(sh.id==='login'){if(!$('#loginClose').hidden)$('#loginClose').click();return;}
@@ -3263,12 +3286,21 @@ function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=
   row.innerHTML=TCOL[k].map(([n,c])=>'<button type="button" data-c="'+n+'" aria-pressed="'+(n===cur)+'"><i style="--lc:'+(k==='bg'?c:k==='gravel'?mixHex('#d8d8d8',c):mixHex('#a8a8a8',c))+'"></i><span>'+(n==='grey'?'gray':n)+'</span></button>').join('');
   row.querySelectorAll('button').forEach(b=>b.onclick=()=>{save.tank.cols={...(save.tank.cols||{}),[k]:b.dataset.c};ftouch('cols');persist();applyTankCols();glassTint();renderCols();});});}
 function mixHex(a,b){const A=new THREE.Color(a),Bc=new THREE.Color(b);return '#'+A.multiply(Bc).getHexString();}
-function openTank(sec){jellyRow();if(sec)TANKSEC=sec;if(TANKSEC==='fish')TANKSEC='pets';const c=$('#tank .card');
+function openTank(sec){jellyRow();petTabs();if(sec)TANKSEC=sec;if(TANKSEC==='fish')TANKSEC='pets';const c=$('#tank .card');
   for(const el of c.querySelectorAll('.mrow[data-sec]'))el.hidden=el.dataset.sec!==TANKSEC||(el.id==='jellyBtn'&&jellyBtnOff);
   c.querySelectorAll('[data-dt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.dt===TANKSEC));renderTank();$('#tank').hidden=false;}
-document.querySelectorAll('#tank [data-dt]').forEach(b=>b.onclick=()=>openTank(b.dataset.dt));
+document.querySelectorAll('#tank [data-dt]').forEach(b=>b.onclick=()=>goDeco(b.dataset.dt));
+// moving about freely: every sheet under decorations carries the objects / pets / tank row, the pet sheets also the row of pets,
+// so you can hop straight from, say, your fish's fins to the snails or the tank colours without backing out
+const DSHEETS=['colors','patterns','finsSheet','skins','friendsSheet','snailSheet','jellySheet','waterMenu','lampMenu','toyMenu','decorMenu'];
+function decoClose(){if(!$('#waterMenu').hidden){colView(false);setTankView(false);}DSHEETS.forEach(k=>$('#'+k).hidden=true);$('#tank').hidden=true;}
+function goDeco(k){decoClose();if(k==='tank')openSub('waterMenu');else openTank(k);}
+function goPet(k){decoClose();TANKSEC='pets';if(k==='fish')openFishTab('color');else if(k==='friends'){openFriends();$('#friendsSheet').hidden=false;}else if(k==='snails')openSnails();else openJelly();}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true'&&b.dataset.go!=='objects'&&b.closest('#waterMenu,#tank'))return;goDeco(b.dataset.go);});
+document.querySelectorAll('[data-pet]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-selected')==='true'&&b.dataset.pet!=='fish')return;goPet(b.dataset.pet);});
+function petTabs(){const fr=!!(save.friends||[]).length;document.querySelectorAll('[data-pet=friends]').forEach(b=>b.hidden=!fr);document.querySelectorAll('[data-pet=jelly]').forEach(b=>b.hidden=jellyBtnOff);}
 const SUBS=['waterMenu','decorMenu','lampMenu','toyMenu'];
-function openSub(id){$('#tank').hidden=true;$('#more').hidden=true;SUBS.forEach(k=>$('#'+k).hidden=k!==id);renderTank();friendsLabel();if(id==='waterMenu'){renderCols();colView(true);}}
+function openSub(id){$('#tank').hidden=true;$('#more').hidden=true;SUBS.forEach(k=>$('#'+k).hidden=k!==id);renderTank();friendsLabel();if(id==='waterMenu'){renderCols();renderLamps();colView(true);}}
 function colView(on){document.body.classList.toggle('cview',on);if(on){if(!TV.on)setTankView(true);colView.z0=TV.zoom;TV.zoom=0.74;
     requestAnimationFrame(()=>{const card=$('#waterMenu .card').getBoundingClientRect(),sh=innerHeight-card.top;camera.setViewOffset(innerWidth,innerHeight,0,sh*0.56,innerWidth,innerHeight);});}
   else{camera.clearViewOffset();if(colView.z0!=null){TV.zoom=colView.z0;colView.z0=null;}}}
