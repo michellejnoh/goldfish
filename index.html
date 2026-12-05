@@ -564,8 +564,8 @@ body.lookdock #viewArrows{display:flex}
     <p class="small csec">water</p>
     <div id="waterRow" class="swatch">
     <button type="button" data-w="clear"><i style="--lc:#ffffff"></i><span>clear</span></button>
-    <button type="button" data-w="blue"><i style="--lc:#bcd2dc"></i><span>blue</span></button>
-    <button type="button" data-w="green"><i style="--lc:#c8d6bc"></i><span>green</span></button>
+    <button type="button" data-w="blue"><i style="--lc:#bcd2dc"></i><span>sky</span></button>
+    <button type="button" data-w="green"><i style="--lc:#c8d6bc"></i><span>sage</span></button>
     </div>
     <p class="small csec">background</p><div class="swatch crow" data-cset="bg"></div>
     <p class="small csec">gravel</p><div class="swatch crow" data-cset="gravel"></div>
@@ -927,14 +927,15 @@ function finGeo(nu,nv,pf,cf,axis){const pos=[],col=[],flex=[],idx=[],uvs=[];
   g.setIndex(idx);g.computeVertexNormals();g.userData.flex=new Float32Array(flex);return g;}
 
 /* ================= the fish's look: color + pattern ================= */
-const LOOK_COLORS={orange:'#ff7a3c',tangerine:'#ff9a3d',gold:'#f9a62b',yellow:'#ffcf4a',lemon:'#f2e070',cream:'#f0d8a8',
-  peach:'#f6a585',coral:'#ff6f61',salmon:'#ef8a72',red:'#e5412d',crimson:'#c4243a',rose:'#e5728d',pink:'#f3a7c1',lilac:'#bba5da',
-  violet:'#8a78cf',sky:'#82b9e6',blue:'#3554a8',navy:'#26325c',teal:'#2b9a93',mint:'#8fd3b6',olive:'#9b9a4b',chocolate:'#8b4a2b',
-  silver:'#b9bdc2',white:'#f3ede2',black:'#33302e',
-  // muted, toned-down shades
-  'dusty rose':'#c4969a',terracotta:'#b8765c',mustard:'#c4a14f',sage:'#98ab8e',slate:'#76869a',mauve:'#9f86a3',clay:'#a5705d',fog:'#a9a9a3'};
+// one shared set of colours, in hue order (reds and oranges, yellows, pinks and purples, blues, greens, browns, then neutrals);
+// near-duplicates were folded into the plainer neighbour, and older picks map onto it (LOOK_ALIAS)
+const LOOK_COLORS={red:'#e5412d',coral:'#ff6f61',orange:'#ff7a3c',peach:'#f6a585',gold:'#f9a62b',yellow:'#ffcf4a',cream:'#f0d8a8',
+  pink:'#f3a7c1',rose:'#e5728d',lilac:'#bba5da',violet:'#8a78cf',sky:'#82b9e6',blue:'#3554a8',navy:'#26325c',teal:'#2b9a93',
+  mint:'#8fd3b6',sage:'#98ab8e',olive:'#9b9a4b',terracotta:'#b8765c',chocolate:'#8b4a2b',white:'#f3ede2',silver:'#b9bdc2',black:'#33302e'};
+const LOOK_ALIAS={tangerine:'orange',lemon:'yellow',salmon:'peach',crimson:'red','dusty rose':'rose',mauve:'lilac',slate:'sky',clay:'terracotta',fog:'silver',mustard:'gold'};
+const lookCol=k=>LOOK_COLORS[k]?k:LOOK_ALIAS[k]||'orange';
 const LOOK_PATTERNS=['plain','fade','dark fins','patches'];
-const lookOf=()=>{if(VISIT)return VISIT.look;const p=pet();if(!p.look)p.look={c:'orange',p:'plain',seed:Math.floor(Math.random()*1000)};if(!LOOK_PATTERNS.includes(p.look.p))p.look.p='plain';if(!LOOK_COLORS[p.look.c])p.look.c='orange';return p.look;};
+const lookOf=()=>{if(VISIT)return VISIT.look;const p=pet();if(!p.look)p.look={c:'orange',p:'plain',seed:Math.floor(Math.random()*1000)};if(!LOOK_PATTERNS.includes(p.look.p))p.look.p='plain';if(!LOOK_COLORS[p.look.c])p.look.c=lookCol(p.look.c);return p.look;};
 function lookNoise(x,y,z,sd,f){const a=sd*0.37,b=sd*0.71,c=sd*1.13;
   return 0.5*Math.sin(x*f*1.0+y*f*0.6+z*f*0.8+a)+0.35*Math.sin(x*f*1.7-y*f*1.3+z*f*0.5+b)+0.3*Math.sin(y*f*2.1+z*f*1.4-x*f*0.9+c);}
 const _lc=new THREE.Color(),_lw=new THREE.Color('#efe6d5'),_lk=new THREE.Color('#2a2827'),_lm=new THREE.Color();
@@ -969,7 +970,7 @@ function skinColor(x,y,z,fin,lk,v,q){const c=_lc,sd=(lk.seed||0)+500;
   const red=fb(x,y,z,2.6)-0.12*(1-(v||0.5))+(fin?0.04:0),green=fb(x+7,y,z,3.4);
   c.copy(_xw).lerp(_xr,ss(0.44,0.5,red));if(green>0.69)c.lerp(_xg,ss(0.69,0.73,green));
   if(fin)c.lerp(_xw,0.55*ss(0.35,1,q));return c;}
-function lookColor(x,y,z,fin,lk,v,q){if(lk.skin==='christmas')return skinColor(x,y,z,fin,lk,v,q);const main=_lm.set(LOOK_COLORS[lk.c]||LOOK_COLORS.orange),sd=lk.seed||0;main.getHSL(_hsl);
+function lookColor(x,y,z,fin,lk,v,q){if(lk.skin==='christmas')return skinColor(x,y,z,fin,lk,v,q);const main=_lm.set(LOOK_COLORS[lookCol(lk.c)]),sd=lk.seed||0;main.getHSL(_hsl);
   const lightTone=_lt.setHSL(_hsl.h,_hsl.s*0.8,_hsl.l+(1-_hsl.l)*0.62);
   // spots are a deeper shade of the fish's own color; very pale fish get a soft warm charcoal, very dark fish get pale flecks
   const deep=_hsl.l<0.3?_dk.setHSL(_hsl.h,_hsl.s*0.6,0.74):_hsl.l>0.82||_hsl.s<0.12?_dk.set('#4d4441'):_dk.setHSL(_hsl.h,Math.min(1,_hsl.s*1.05),_hsl.l*0.4);
@@ -2544,9 +2545,11 @@ $('#gpCancel').onclick=()=>endGiftPlace(false);
 $('#gpSend').onclick=()=>{if(!GPLACE)return;const {d,it}=GPLACE;if(wallet()<d.price){endGiftPlace(false);return;}const b=$('#gpSend');b.disabled=true;
   sendGift('deco',giftPlaceCode(it),()=>{spendXP(d.price);persist();giftFly('',null,d.name+' sent to @'+VISIT.n+'!');endGiftPlace(true);});setTimeout(()=>{b.disabled=false;},1500);};
 let SNSEL=-1;
-const SN_BODY=[0xf7efe0,0xfbf8f2,0xd9c3a5,0x8a8580,0x3b3735,0x2f2b29],SN_SHELL=[0xf2b544,0xf4cf7a,0xc8804a,0xcc8a52,0x8a5c3a,0xf1e6cc,0xe6a4a4,0x9ccfb5,0x9cbfe0,0xbfa8de];
+// snail colours come from the same shared set as the fish (hue order); older picks are moved to their nearest
+const SN_BODY=[0xf3ede2,0xf0d8a8,0xb9bdc2,0x33302e],SN_SHELL=[0xf9a62b,0xffcf4a,0xf0d8a8,0xf3a7c1,0xbba5da,0x82b9e6,0x8fd3b6,0xb8765c,0x8b4a2b];
+const SN_OLD={0xf7efe0:0xf3ede2,0xfbf8f2:0xf3ede2,0xd9c3a5:0xf0d8a8,0x8a8580:0xb9bdc2,0x3b3735:0x33302e,0x2f2b29:0x33302e,0xf2b544:0xf9a62b,0xf4cf7a:0xffcf4a,0xc8804a:0xb8765c,0xcc8a52:0xb8765c,0x8a5c3a:0x8b4a2b,0xf1e6cc:0xf0d8a8,0xe6a4a4:0xf3a7c1,0x9ccfb5:0x8fd3b6,0x9cbfe0:0x82b9e6,0xbfa8de:0xbba5da};
 // a snail's look: its kind, with the body / shell colour swapped if you picked one (the shell's flames and tip follow the shell colour)
-function snailKind(sn){const b=SNAILK.find(k=>k.id===sn.k);if(!b||(sn.b==null&&sn.s==null))return b;const c=new THREE.Color(sn.s??b.shell);
+function snailKind(sn){if(SN_OLD[sn.b])sn.b=SN_OLD[sn.b];if(SN_OLD[sn.s])sn.s=SN_OLD[sn.s];const b=SNAILK.find(k=>k.id===sn.k);if(!b||(sn.b==null&&sn.s==null))return b;const c=new THREE.Color(sn.s??b.shell);
   return Object.assign({},b,{body:sn.b??b.body,shell:sn.s??b.shell,flame:sn.s!=null?c.clone().multiplyScalar(0.62).getHex():b.flame,apex:sn.s!=null?c.clone().lerp(new THREE.Color(0xffffff),0.55).getHex():b.apex});}
 // the snails sheet: your snails as little pictures (tap one to pick it, ✕ to let it go, + for a new one), and under them the body and shell colours of the one picked
 const SNTHK={};
@@ -2685,11 +2688,11 @@ const ALLDECO=()=>SHOP.concat(RINGS,CRYSTALS,TREASURES,SETREW,GIFTS,monthDefs())
    They glide on a rippling foot, wave their eye stalks, pull the stalks in when a fish swims close or you touch them,
    stop to look around, tuck into the shell to rest (more by day, they're livelier at night), go for food on the sand, and leave a fading slime trail. ---- */
 const SNAILK=[
- {id:'gold',name:'gold shell',body:0xf7efe0,shell:0xf2b544,flame:0xe0912a,apex:0xfbe6b8,stripe:0.35},
- {id:'white',name:'white body',body:0xf8f2e8,shell:0xc8804a,flame:0x7c4528,apex:0xf3d6ae,stripe:0.85},
- {id:'blackwhite',name:'black & brown',body:0x3b3735,shell:0xcc8a52,flame:0x713f22,apex:0xf0d2a8,stripe:0.8},
- {id:'blackgold',name:'black & gold',body:0x363230,shell:0xf4cf7a,flame:0xe0ad55,apex:0xfcefcc,stripe:0.4},
- {id:'black',name:'all black',body:0x2f2b29,shell:0x8a5c3a,flame:0x3c281c,apex:0xe2bf92,stripe:0.9}];
+ {id:'gold',name:'gold shell',body:0xf3ede2,shell:0xf9a62b,flame:0xd98a22,apex:0xf0d8a8,stripe:0.35},
+ {id:'white',name:'white body',body:0xf3ede2,shell:0xb8765c,flame:0x8b4a2b,apex:0xf0d8a8,stripe:0.85},
+ {id:'blackwhite',name:'black & brown',body:0x33302e,shell:0xb8765c,flame:0x8b4a2b,apex:0xf0d8a8,stripe:0.8},
+ {id:'blackgold',name:'black & gold',body:0x33302e,shell:0xf9a62b,flame:0xd98a22,apex:0xf0d8a8,stripe:0.4},
+ {id:'black',name:'all black',body:0x33302e,shell:0x8b4a2b,flame:0x4a2a1a,apex:0xf0d8a8,stripe:0.9}];
 // the shell: grown like a real one, a tube of slowly widening whorls coiled around an axis (each turn ~1.35x the last),
 // so the whorls swell and meet at sunken sutures by themselves; flame streaks follow the growth lines, fine ridges across them
 function shellGeo(k){const NT=150,NA=16,TH=14*Math.PI,T0=-6*Math.PI,bk=Math.log(1.5)/(2*Math.PI),A=0.02,Z=0.105,ar=0.0195,az=0.026;
@@ -3178,14 +3181,15 @@ $('#shopClose').onclick=()=>{$('#shop').hidden=true;};
 let TANKSEC='fish';
 
 // tank colours: the backdrop, the gravel and the plants can each take a soft tint; all are muted and close to the original lightness
-const TCOL={bg:[['grey','#f1f2f3'],['sage','#ebeee6'],['sand','#f1ede5'],['mist','#e9edf0'],['rose','#f0e9ea'],['lilac','#ecebf0']],
-  gravel:[['grey','#ffffff'],['sand','#f2e8d6'],['sage','#e4eadc'],['slate','#dfe5ec'],['clay','#efe0da'],['lilac','#e6e2ec']],
-  plant:[['grey','#ffffff'],['sage','#e0e9d6'],['moss','#e3e7cf'],['teal','#d8e7e4'],['olive','#ebe7d1'],['plum','#e9dde6']]};
-function tcol(k){const v=save.tank&&save.tank.cols&&save.tank.cols[k],L=TCOL[k];return (L.find(x=>x[0]===v)||L[0])[1];}
+const TCOL=(()=>{const tint=(k,a)=>'#'+new THREE.Color('#ffffff').lerp(new THREE.Color(LOOK_COLORS[k]),a).getHexString();
+  const set=(names,a,first)=>[[ 'grey',first]].concat(names.map(n=>[n,tint(n,a)]));
+  return {bg:set(['sage','cream','sky','rose','lilac'],0.1,'#f1f2f3'),gravel:set(['cream','sage','sky','terracotta','lilac'],0.2,'#ffffff'),plant:set(['sage','olive','teal','mint','lilac'],0.28,'#ffffff')};})();
+const TCOL_ALIAS={sand:'cream',mist:'sky',slate:'sky',clay:'terracotta',moss:'olive',plum:'lilac'};
+function tcol(k){let v=save.tank&&save.tank.cols&&save.tank.cols[k];v=TCOL_ALIAS[v]||v;const L=TCOL[k];return (L.find(x=>x[0]===v)||L[0])[1];}
 function applyTankCols(){if(!ENV)return;const g=new THREE.Color(tcol('gravel')),p=new THREE.Color(tcol('plant'));
   ENV.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms){if(!m.color)continue;
     if(m===MAT){m.userData.base=g.clone();}else if(m===MAT_PLANT){m.userData.base=new THREE.Color(0xb9b9b9).multiply(p);}else if(m.userData.plant){m.userData.base=p.clone();}}});applyWater();}
-function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=>{const k=row.dataset.cset,cur=(save.tank.cols&&save.tank.cols[k])||TCOL[k][0][0];
+function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=>{const k=row.dataset.cset,c0=save.tank.cols&&save.tank.cols[k],cur=(TCOL_ALIAS[c0]||c0)||TCOL[k][0][0];
   row.innerHTML=TCOL[k].map(([n,c])=>'<button type="button" data-c="'+n+'" aria-pressed="'+(n===cur)+'"><i style="--lc:'+(k==='bg'?c:k==='gravel'?mixHex('#d8d8d8',c):mixHex('#a8a8a8',c))+'"></i><span>'+n+'</span></button>').join('');
   row.querySelectorAll('button').forEach(b=>b.onclick=()=>{save.tank.cols={...(save.tank.cols||{}),[k]:b.dataset.c};persist();applyTankCols();renderCols();});});}
 function mixHex(a,b){const A=new THREE.Color(a),Bc=new THREE.Color(b);return '#'+A.multiply(Bc).getHexString();}
@@ -3594,7 +3598,7 @@ function openWorry(){$('#more').hidden=true;const W=wLoad();
     $('#worryBody').innerHTML='<div class="wone">'+dollSvg(L,true,96)+'</div><p class="wlead">'+WD_NAME+' has it now</p><p class="wsub">sleep well</p>';setTimeout(()=>{$('#worry').hidden=true;},2200);};
   $('#worry').hidden=false;}
 // drawing hair and clothes onto the doll: a few colours, two brush sizes, an eraser, undo. Kept small (a 120x192 picture) with your tank.
-function wDraw(){const L=wLook(),COLS=['#3b2f27','#8a5a3c','#d9b26a','#c97f78','#8ea2b8','#8fa48a','#f7f4ef'];let col=COLS[0],size=1,erase=false;
+function wDraw(){const L=wLook(),COLS=[LOOK_COLORS.black,LOOK_COLORS.chocolate,LOOK_COLORS.gold,LOOK_COLORS.rose,LOOK_COLORS.sky,LOOK_COLORS.sage,LOOK_COLORS.white];let col=COLS[0],size=1,erase=false;
   $('#worryBody').innerHTML='<div class="wdraw"><div class="wpad">'+dollSvg({},false)+'<canvas id="wCv" width="240" height="384"></canvas></div>'+
     '<div class="wtools"><div class="wcols">'+COLS.map((c,i)=>'<button type="button" class="wc'+(i?'':' on')+'" data-c="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')+'</div>'+
     '<div class="wcols"><button type="button" class="go wsz on" data-s="1">thin</button><button type="button" class="go wsz" data-s="2.4">thick</button><button type="button" class="go" id="wEr">eraser</button><button type="button" class="go" id="wUndo">undo</button><button type="button" class="go" id="wClr">clear</button></div></div>'+
@@ -3678,7 +3682,7 @@ const PAT_CODE={plain:'a',fade:'b','dark fins':'c',patches:'d'};
 function packLook(l,st){const a=[l.c||'orange',PAT_CODE[l.p]||'a',(l.seed||0)%1000,l.skin==='christmas'?'x':l.skin==='cracker'?'k':l.skin==='porcelain'?'p'+(l.pc||'blue')[0]:''];a.push(st!==undefined?Math.round(clamp(st,0,10)):'');const fc=FIN_CODE[l.fin];if(fc)a.push(fc);else if(st===undefined)a.pop();return a.join('.');}
 const FIN_CODE={veil:'v',butterfly:'b',ribbon:'r',halfmoon:'h'};
 const fstage=f=>f&&f.stage!==undefined?f.stage:10,fthumb=(lk,st)=>fishThumb(lk,st,0.6+0.4*st/10),recStage=rec=>{const pr=normProg(rec&&rec.prog);return Math.min(10,Math.max(pr.grow||0,Math.floor(pr.level/5)));};
-function unpackLook(s){const [c,p,sd,sk,st,fc]=String(s||'').split('.'),P=Object.keys(PAT_CODE).find(k=>PAT_CODE[k]===p)||'plain';return {c:LOOK_COLORS[c]?c:'orange',p:P,seed:+sd||0,skin:sk==='x'?'christmas':sk==='k'?'cracker':sk&&sk[0]==='p'?'porcelain':'',pc:sk&&sk[0]==='p'?({b:'blue',g:'green',p:'purple'})[sk[1]]||'blue':undefined,fin:Object.keys(FIN_CODE).find(k=>FIN_CODE[k]===fc)};}
+function unpackLook(s){const [c,p,sd,sk,st,fc]=String(s||'').split('.'),P=Object.keys(PAT_CODE).find(k=>PAT_CODE[k]===p)||'plain';return {c:lookCol(c),p:P,seed:+sd||0,skin:sk==='x'?'christmas':sk==='k'?'cracker':sk&&sk[0]==='p'?'porcelain':'',pc:sk&&sk[0]==='p'?({b:'blue',g:'green',p:'purple'})[sk[1]]||'blue':undefined,fin:Object.keys(FIN_CODE).find(k=>FIN_CODE[k]===fc)};}
 let FRIENDS=[];
 // gifted fish: a fifth of an adult's size, in the sender's colors; they just potter about and can't be played with
 function spawnFriends(){// a respawn (new looks, cloud update) keeps each fish where it was - a cracker that already sank stays down instead of falling again
