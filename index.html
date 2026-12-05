@@ -141,7 +141,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #worry .wone{display:flex;justify-content:center;margin:2px 0 6px}
 #worry textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;line-height:1.35;min-height:78px;padding:10px 12px;border:1.5px solid #d4d4d0;border-radius:12px;background:#fbfaf7;color:#111;resize:none}
 #worry .wact{display:flex;gap:26px;justify-content:center;margin-top:10px}
-#worry .wdraw .wpad{position:relative;width:160px;height:256px;margin:0 auto 8px;background:#f4f3ef;border-radius:14px}#worry .wdraw .wpad svg{position:absolute;inset:0;width:100%;height:100%}#worry .wdraw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#worry .wdraw .wpad{position:relative;width:160px;height:256px;margin:0 auto 8px;background:#cfccc5;border-radius:14px}#worry .wdraw .wpad svg{position:absolute;inset:0;width:100%;height:100%}#worry .wdraw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #worry .wtools{display:flex;flex-direction:column;gap:8px;align-items:center}#worry .wcols{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}#worry .wc{width:26px;height:26px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);padding:0}#worry .wc.on{border-color:#111}#worry .wcols .go{font-size:15px;padding:3px 8px;opacity:.55}#worry .wcols .go.on{opacity:1;text-decoration:underline}
 #worry .wrow{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px}#worry .wrow span{width:56px;font-size:14px;opacity:.6}
 #worry .wopt{background:none;border:1.5px solid transparent;border-radius:12px;padding:3px 9px;cursor:pointer;line-height:0}#worry .wopt[aria-pressed=true]{border-color:currentColor}
@@ -292,7 +292,8 @@ body.visiting .ui,body.visiting #say{display:none}
 .lookgrid button.off img{opacity:.3}
 /* docked menus cover only part of the screen, so a change shows in the tank right away */
 .sheet.dock{background:transparent;align-items:flex-end;padding:0}
-#lampRow,#waterRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}.swatch button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:inherit;opacity:.65}
+#lampRow,#waterRow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 4px}#waterMenu .card{zoom:1!important;gap:2px;max-height:none}#waterMenu #waterRow{margin:2px 0 0}#waterMenu h2{margin-bottom:2px}#waterMenu .csec{margin:4px 0 0;opacity:.6}#waterMenu .swatch{gap:0}#waterMenu .crow{display:flex;justify-content:space-between}#waterMenu .swatch button{padding:3px 0;gap:3px}#waterMenu .swatch button span{font-size:12px}#waterMenu .swatch i{width:26px;height:26px}#waterMenu #waterRow{display:flex;justify-content:space-around}
+.swatch button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:6px 0;font:inherit;font-size:13px;color:inherit;opacity:.65}
 #waterRow{grid-template-columns:repeat(3,1fr)}#toyRow{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:10px 0 4px}#toyRow img{width:44px;height:44px}.swatch button[aria-pressed=true]{opacity:1;font-weight:600}.swatch i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 0 14px 4px var(--lc);background:var(--lc)}.swatch button[aria-pressed=true] i{box-shadow:0 0 0 2px #222,0 0 16px 6px var(--lc)}
 .sheet.dock .card{max-width:none;background:rgba(255,255,255,.97);border-radius:22px 22px 0 0;padding:20px max(24px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));
   max-height:58vh;box-shadow:0 -8px 28px rgba(0,0,0,.07);animation:dockUp .28s ease-out}
@@ -396,10 +397,10 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2>more</h2>
     <div class="mgrid">
-    <button type="button" class="mrow" id="mFish"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12c2.6-3.6 5.6-5 8.6-4.8 3.4.2 5.7 2.3 6.3 4.8-.6 2.5-2.9 4.6-6.3 4.8-3 .2-6-1.2-8.6-4.8z"/><path d="M4.5 12L2 9.6v4.8z"/><path d="M15.6 11h.01"/></svg></span><span class="mt"><b>my fish</b><small>colour, pattern, fins, skin, friends&#8217; fish, snails</small></span></button>
-    <button type="button" class="mrow" id="mTankSet"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 7.2c5.1-.5 10.1-.5 15.2 0 .5 4 .5 8 0 12-5.1.5-10.1.5-15.2 0-.5-4-.5-8 0-12z"/><path d="M4.6 10.2c2.4.8 4.8.8 7.4 0s5 .8 7.4 0"/></svg></span><span class="mt"><b>tank</b><small>water &amp; night lamp</small></span></button>
+    <button type="button" class="mrow" id="mFish"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12c2.6-3.6 5.6-5 8.6-4.8 3.4.2 5.7 2.3 6.3 4.8-.6 2.5-2.9 4.6-6.3 4.8-3 .2-6-1.2-8.6-4.8z"/><path d="M4.5 12L2 9.6v4.8z"/><path d="M15.6 11h.01"/></svg></span><span class="mt"><b>my fish</b><small>colour, pattern, fins, skin, friends&#8217; fish</small></span></button>
+    <button type="button" class="mrow" id="mTankSet"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 7.2c5.1-.5 10.1-.5 15.2 0 .5 4 .5 8 0 12-5.1.5-10.1.5-15.2 0-.5-4-.5-8 0-12z"/><path d="M4.6 10.2c2.4.8 4.8.8 7.4 0s5 .8 7.4 0"/></svg></span><span class="mt"><b>tank</b><small>colours, night lamp, snails, jellyfish</small></span></button>
     
-    <button type="button" class="mrow" id="mWorry"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.6" r="2.4"/><path d="M9.6 9.2h4.8l.6 8.6h-6z"/><path d="M9.8 11.6h4.4M9.6 14h4.8M9.4 16.2h5.2"/><path d="M9.6 9.8l-2.4 3M14.4 9.8l2.4 3M10.8 17.8l-.4 2.6M13.2 17.8l.4 2.6"/></svg></span><span class="mt"><b>worry doll</b><small>tell it a worry before bed</small></span></button>
+    <button type="button" class="mrow" id="mWorry"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.6"/><path d="M8 20.5v-5.2a4 4 0 0 1 8 0v5.2z"/></svg></span><span class="mt"><b>worry doll</b><small>tell it a worry before bed</small></span></button>
     <button type="button" class="mrow" id="mPhoto"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h3.2L8.8 6h6.4l1.6 2.5H20v10H4z"/><circle cx="12" cy="13.2" r="3.3"/></svg></span><span class="mt"><b>photo</b><small>save a picture of your tank</small></span></button>
     <button type="button" class="mrow" id="mSound"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/></svg></span><span class="mt"><b>sound</b><small id="mSoundTxt">on</small></span></button>
     </div>
@@ -520,10 +521,10 @@ body.lookdock #viewArrows{display:flex}
     <button type="button" class="mrow" id="finBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12C9 8 5 5 3 5c1 3 1 11 0 14 2 0 6-3 9-7z"/><path d="M12 12c3-2 6-2 9 0-3 2-6 2-9 0z"/></svg></span><span class="mt"><b>fins</b><small>fantail, veil, butterfly, ribbon, halfmoon</small></span></button>
     <button type="button" class="mrow" id="skinBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 17L3 7.8l5 4.2 4-6.5 4 6.5 5-4.2-1.2 9.2z"/><path d="M4.8 20.2h14.4"/></svg></span><span class="mt"><b>skin</b><small>special looks, like christmas</small></span></button>
     <button type="button" class="mrow" id="friendsBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(-0.5 0.5) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g><g transform="translate(8.2 9.4) scale(0.68)"><path d="M2.5 12c2.6-4 6.2-5.6 9.6-5.6 3.3 0 5.6 1.6 6.9 3.4l2.4-2.1c.5-.4 1.2 0 1 .7l-.8 3.6.8 3.6c.2.7-.5 1.1-1 .7l-2.4-2.1c-1.3 1.8-3.6 3.4-6.9 3.4-3.4 0-7-1.6-9.6-5.6z" fill="currentColor" stroke="none"/><circle cx="7" cy="11.2" r="1" fill="#fff" stroke="none"/></g></svg></span><span class="mt"><b>friends’ fish</b><small id="friendsTxt"></small></span></button>
+    <p class="sec">tank</p>
     <button type="button" class="mrow" id="snailBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.5h15.5c1.5 0 2.5-1 2.5-2.5V13"/><path d="M19.5 13l-1.2-4.5M21 13l.8-4.3"/><circle cx="10.5" cy="12" r="5.2"/><path d="M10.5 12a2 2 0 1 1 2-2"/></svg></span><span class="mt"><b>snails</b><small id="snailSub">up to two for each fish</small></span></button>
     <button type="button" class="mrow" id="jellyBtn" hidden><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5c0-5 3.4-8.3 7.5-8.3s7.5 3.3 7.5 8.3c-1.3.8-2.5-.4-3.7.3-1.3-.8-2.5.4-3.8-.3-1.3.7-2.5-.5-3.8.3-1.2-.7-2.4.5-3.7-.3z"/><path d="M8.5 13.5c0 3-1 4.5 0 7M12 13.5c.5 3.5-.8 5 0 7.5M15.5 13.5c0 3 1 4.5 0 7"/></svg></span><span class="mt"><b>jellyfish</b><small id="jellySub"></small></span></button>
-    <p class="sec">tank</p>
-    <button type="button" class="mrow" id="waterMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.9 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 3-7 6-10.9z"/></svg></span><span class="mt"><b>water</b><small>clear, blue or green</small></span></button>
+    <button type="button" class="mrow" id="waterMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3 3.9 6 7.4 6 10.9a6 6 0 0 1-12 0c0-3.5 3-7 6-10.9z"/></svg></span><span class="mt"><b>colours</b><small>water, background, gravel, plants</small></span></button>
     <button type="button" class="mrow" id="lampMenuBtn"><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8l2.2 8H5.8z"/><path d="M12 12v6"/><path d="M8.5 20h7"/></svg></span><span class="mt"><b>night lamp</b><small>the color of the light at night</small></span></button>
     <button type="button" class="mrow" id="toyMenuBtn" hidden><span class="mi"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14.5c0-3.6 3-6.5 7-6.5s7 2.9 7 6.5c0 2.2-3 3.5-7 3.5s-7-1.3-7-3.5z"/><path d="M9 11.5c1-.8 2.2-1.2 3.5-1.1"/></svg></span><span class="mt"><b>play stone</b><small>what your fish bumps around</small></span></button>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="tankClose">close</button></div>
@@ -559,12 +560,16 @@ body.lookdock #viewArrows{display:flex}
 </div>
 <div class="sheet dock" id="waterMenu" hidden>
   <div class="card">
-    <h2>water</h2>
+    <h2>colours</h2>
+    <p class="small csec">water</p>
     <div id="waterRow" class="swatch">
     <button type="button" data-w="clear"><i style="--lc:#ffffff"></i><span>clear</span></button>
     <button type="button" data-w="blue"><i style="--lc:#bcd2dc"></i><span>blue</span></button>
     <button type="button" data-w="green"><i style="--lc:#c8d6bc"></i><span>green</span></button>
     </div>
+    <p class="small csec">background</p><div class="swatch crow" data-cset="bg"></div>
+    <p class="small csec">gravel</p><div class="swatch crow" data-cset="gravel"></div>
+    <p class="small csec">plants</p><div class="swatch crow" data-cset="plant"></div>
     <div class="row2 topclose"><span></span><button type="button" class="go" data-back>back</button></div>
   </div>
 </div>
@@ -1568,11 +1573,11 @@ const WATER={clear:'#f1f2f3',blue:'#e2eaee',green:'#e5ebe0'};
 const WTINT=new THREE.Color(1,1,1);
 /* the water color tints everything in the tank (floor, stones, plants, decorations) the same way it tints the background,
    so the floor sits in the water instead of standing out as a white strip. The fish keeps its own color. */
-function applyWater(){const c=WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear;document.body.style.background=c;document.documentElement.style.background=c;syncTheme();if(scene.fog)scene.fog.color.set(c);
-  WTINT.set(c);if(ENV)ENV.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
+function applyWater(){const w=WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear,cb=save.tank&&save.tank.cols&&save.tank.cols.bg&&save.tank.cols.bg!=='grey'?tcol('bg'):null,c=cb||w;document.body.style.background=c;document.documentElement.style.background=c;syncTheme();if(scene.fog)scene.fog.color.set(c);
+  WTINT.set(w);if(ENV)ENV.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
     for(const m of ms){if(!m.color)continue;if(!m.userData.base)m.userData.base=m.color.clone();m.color.copy(m.userData.base).multiply(WTINT);}});}
 // the browser's top bar (and the iPhone status bar area) takes this colour, so keep it matching the water, or dark at night
-function syncTheme(){let night=false;try{night=lightsOff;}catch(e){}const c=night?'#0f0f12':syncTheme.over||(WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear);if(syncTheme.c===c)return;syncTheme.c=c;
+function syncTheme(){let night=false;try{night=lightsOff;}catch(e){}const c=night?'#0f0f12':syncTheme.over||(save.tank&&save.tank.cols&&save.tank.cols.bg&&save.tank.cols.bg!=='grey'?tcol('bg'):(WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear));if(syncTheme.c===c)return;syncTheme.c=c;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.setAttribute('content',c));}
 function freeTree(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material)[].concat(m.material).forEach(x=>x.dispose());});}
 // things in the tank rest on whatever is under them - the sand, a rock, another decoration or a ring - like real objects:
@@ -1611,7 +1616,7 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
     const it=g.userData.item;if(sup&&sup.userData.item){it.on=sup.userData.item.id;it.ox=+(g.position.x-sup.position.x).toFixed(3);}else{delete it.on;delete it.ox;}}}
 // where an item sits across the tank: on top of another, it keeps its spot along that one; otherwise its own place, eased in on narrow screens
 function itemX(it,items,n){const p=it.on&&(n||0)<4&&items.find(x=>x.id===it.on&&x!==it);return p&&typeof it.ox==='number'?itemX(p,items,(n||0)+1)+it.ox:mapX(it.x);}
-function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}applyWater();computeObst();applyLook();}
+function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}applyTankCols();computeObst();applyLook();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;}}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
 let BIGROCKS=[],OBST=[];const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
 function computeObst(){OBST=[];if(!ENV)return;world.updateMatrixWorld(true);_wInv.copy(world.matrixWorld).invert();
@@ -1683,7 +1688,7 @@ function buildEnv(){
     g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.userData.base0=g.attributes.position.array.slice();
     const m=new THREE.Mesh(g,MAT_PLANT);m.position.set(cx+rnd(-0.18,0.18),F,cz+rnd(-0.15,0.15));m.rotation.y=rnd(0,6);e.add(m);ribbons.push({g,m,ph:rnd(0,6),H,p:0,pv:0});}});
   // feathery hornwort: tapered stems with soft oval leaves, filled flat like the fish and stones
-  const MAT_FERN=flatMat({vertexColors:true,side:THREE.DoubleSide});
+  const MAT_FERN=flatMat({vertexColors:true,side:THREE.DoubleSide});MAT_FERN.userData.plant=1;
   [[-B.x*0.2,-1.3],[B.x*0.7,-1.35],[-B.x*0.95,-1.25]].forEach(([cx,cz])=>{const grp=new THREE.Group(),P=[],C=[],Hm=hmax*0.85;
     const tri=(a,b,c)=>{for(const q of [a,b,c]){P.push(q.x,q.y,q.z);const g=lerp(0.56,0.74,clamp(q.y/Hm));C.push(g,g,g);}};
     for(let st=0;st<3;st++){const H=rnd(0.6,1)*Hm,bend=rnd(-0.25,0.25),ox=rnd(-0.12,0.12),zz=st*0.004;
@@ -1738,7 +1743,7 @@ function resetState(){S={pos:new V3(0,(B.ymin+B.ymax)/2,0),vel:new V3(),heading:
   asleep:false,swimPh:0,roll:0,pitch:0,rollC:0,catchCD:0,look:null,sayCD:0};CUR={mouth:0,burst:0,gulp:0};S.eatCap=0;S.seeCap=0;}
 function setup(){
   scene.remove(world);world=new THREE.Group();scene.add(world);FX=[];foods=[];toy=null;
-  fit();ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}R=buildFish();world.add(R.g);applyLook();computeObst();setTimeout(spawnFriends,0);
+  fit();ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}try{applyTankCols();}catch(e){console.error(e);}PIP=null;WG=null;R=buildFish();world.add(R.g);applyLook();computeObst();setTimeout(spawnFriends,0);
   if(!S)resetState();else{S.pos.y=clamp(S.pos.y,B.ymin,B.ymax);S.pos.x=clamp(S.pos.x,-B.x,B.x);S.target=null;}
   scene.fog=new THREE.Fog(0xffffff,camera.position.distanceTo(camLook)-1,60);applyWater();
   renderUI();}
@@ -1899,7 +1904,7 @@ cv.addEventListener('pointerup',tpEnd,true);cv.addEventListener('pointercancel',
 cv.addEventListener('wheel',e=>{if(tool!=='arrange')return;setNDC(e);const o=hitItem()||(ITEMS_ON.includes(selItem)?selItem:null);if(!o)return;e.preventDefault();selItem=o;turnItem(o,e.deltaY*0.004);
   clearTimeout(cv._wt);cv._wt=setTimeout(()=>saveItemTurn(o),300);},{passive:false});
 cv.addEventListener('pointerdown',e=>{if(twist)return;snd.ac();if(S)S.lastTouch=T;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.lead=leadPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onJelly=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitJelly();ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
+  ptr.down=true;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t0=performance.now();ptr.moved=0;setNDC(e);ptr.world=worldPoint();ptr.lead=leadPoint();ptr.seen=T;ptr.onPet=hitFish();if(ptr.onPet&&tool==='hand'){const rs=SNAILS.find(q=>q.onFish&&(hitSnail()===q||(()=>{const v=q.g.getWorldPosition(new V3()).project(camera);return Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<34;})()));if(rs)ptr.onPet=null;ptr.rideS=rs;}else ptr.rideS=null;ptr.onFriend=tool==='hand'&&!ptr.onPet?hitFriend():null;ptr.onSnail=ptr.rideS||(tool==='hand'&&!ptr.onPet&&!ptr.onFriend?hitSnail():null);if(ptr.onSnail)ptr.onSnail.lead=true;ptr.onJelly=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitJelly();ptr.onPip=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onJelly&&hitPip();ptr.onBall=tool==='hand'&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&hitBall(e);if(ptr.onBall)BALL.grabT=performance.now();
   if(tool==='toy')startToy();
   if(tool==='arrange'){dragItem=hitItem();if(dragItem){selItem=dragItem;findRiders(dragItem);const fp=floorPoint();dragItem.userData.grab=fp?{x:dragItem.position.x-fp.x,z:dragItem.position.z-fp.z}:{x:0,z:0};}}
   if(tool==='peb')pebbleBrush(true);if(tool==='stk'&&S.stkShape==='erase'){setNDC(e);stkErase();}});
@@ -1925,6 +1930,7 @@ function tap(){
     if(treHit()){pickTreasure();return;}
     if(ptr.onSnail){snailPoke(ptr.onSnail);return;}
     if(ptr.onJelly){jellyPoke();return;}
+    if(ptr.onPip){pipPoke();return;}
     if(ptr.onFriend){const f=ptr.onFriend;if(f.F.cracker&&!VISIT){openPaint(f);return;}const dbl=T-(f.tapT||-9)<0.35;f.tapT=T;if(dbl&&!lightsOff)startDance(f);else friendPoke(f,dbl);return;}
     if(ptr.onPet){if(lightsOff||S.asleep)react('grumpy');else if(T-ptr.lastTapT<0.35&&ptr.lastTapPet)react('trick');else react('hello');ptr.lastTapT=T;ptr.lastTapPet=true;}
     else{ptr.lastTapPet=false;if(lightsOff||!ptr.world)return;
@@ -2489,7 +2495,7 @@ const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 // saving pebbles only touches progress (merged per device), never the save's time of last change: otherwise every open tab or
 // waking phone would claim the newest save and an older copy could replace snails, stickers and the rest from another device
 function pebSave(){persistLocal();cloudDirty=true;clearTimeout(pushT);pushT=setTimeout(()=>cloudPut(),4000);}
-function pebTick(){dailyTick();pebGain();showWelcome();if(wLoad()&&!WG)setTimeout(()=>wGulpStart(),$('#welcome').hidden?600:5600);}
+function pebTick(){dailyTick();pebGain();showWelcome();try{pipSync();}catch(e){}if(wLoad()&&!WG)setTimeout(()=>wGulpStart(),$('#welcome').hidden?600:5600);}
 function pebGain(){if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
   let g;if(el>180){g=Math.min(PEB_CAP,Math.floor(el/PEB_OFF));PROG.pt=g<PEB_CAP?PROG.pt+g*PEB_OFF*1000:now;if(g>0&&el>=3600)WEL.peb+=g;}
   else{g=Math.floor(el/PEB_ON);PROG.pt+=g*PEB_ON*1000;}
@@ -2559,7 +2565,7 @@ function openSnails(){const list=save.snails=save.snails||[],mx=snailMax();if(SN
       const cur=sn[key]??def;cols.forEach(c=>{const w=document.createElement('button');w.type='button';w.className='sw';w.style.background='#'+c.toString(16).padStart(6,'0');w.setAttribute('aria-pressed',cur===c);w.setAttribute('aria-label',lab+' colour');
         w.onclick=()=>{sn[key]=c;ftouch('snails');persist();rebuildTank();openSnails();};row.appendChild(w);});cl.appendChild(row);}}
   $('#tank').hidden=true;$('#snailSheet').hidden=false;}
-$('#snailBtn').onclick=openSnails;$('#jellyBtn').onclick=openJelly;$('#jellyGo').onclick=jellySave;$('#jellyName').onkeydown=e=>{if(e.key==='Enter')jellySave();};$('#jellyClose').onclick=()=>{$('#jellySheet').hidden=true;openTank();};$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;openTank();};
+$('#snailBtn').onclick=openSnails;$('#jellyBtn').onclick=openJelly;$('#jellyGo').onclick=jellySave;$('#jellyName').onkeydown=e=>{if(e.key==='Enter')jellySave();};$('#jellyClose').onclick=()=>{$('#jellySheet').hidden=true;openTank('tank');};$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;openTank();};
 $('#friendsBtn').onclick=()=>{if(!(save.friends||[]).length)return;$('#tank').hidden=true;openFriends();$('#friendsSheet').hidden=false;};
 $('#friendsClose').onclick=()=>{$('#friendsSheet').hidden=true;openTank();};$('#skinsClose').onclick=()=>{$('#skins').hidden=true;openTank();};
 $('#colorBtn').onclick=openColors;$('#patBtn').onclick=openPatterns;
@@ -3170,11 +3176,24 @@ document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{
 $('#shopClose').onclick=()=>{$('#shop').hidden=true;};
 // the fish and tank settings live in the more menu as two pages of one sheet: each shows only its own rows
 let TANKSEC='fish';
+
+// tank colours: the backdrop, the gravel and the plants can each take a soft tint; all are muted and close to the original lightness
+const TCOL={bg:[['grey','#f1f2f3'],['sage','#ebeee6'],['sand','#f1ede5'],['mist','#e9edf0'],['rose','#f0e9ea'],['lilac','#ecebf0']],
+  gravel:[['grey','#ffffff'],['sand','#f2e8d6'],['sage','#e4eadc'],['slate','#dfe5ec'],['clay','#efe0da'],['lilac','#e6e2ec']],
+  plant:[['grey','#ffffff'],['sage','#e0e9d6'],['moss','#e3e7cf'],['teal','#d8e7e4'],['olive','#ebe7d1'],['plum','#e9dde6']]};
+function tcol(k){const v=save.tank&&save.tank.cols&&save.tank.cols[k],L=TCOL[k];return (L.find(x=>x[0]===v)||L[0])[1];}
+function applyTankCols(){if(!ENV)return;const g=new THREE.Color(tcol('gravel')),p=new THREE.Color(tcol('plant'));
+  ENV.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms){if(!m.color)continue;
+    if(m===MAT){m.userData.base=g.clone();}else if(m===MAT_PLANT){m.userData.base=new THREE.Color(0xb9b9b9).multiply(p);}else if(m.userData.plant){m.userData.base=p.clone();}}});applyWater();}
+function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=>{const k=row.dataset.cset,cur=(save.tank.cols&&save.tank.cols[k])||TCOL[k][0][0];
+  row.innerHTML=TCOL[k].map(([n,c])=>'<button type="button" data-c="'+n+'" aria-pressed="'+(n===cur)+'"><i style="--lc:'+(k==='bg'?c:k==='gravel'?mixHex('#d8d8d8',c):mixHex('#a8a8a8',c))+'"></i><span>'+n+'</span></button>').join('');
+  row.querySelectorAll('button').forEach(b=>b.onclick=()=>{save.tank.cols={...(save.tank.cols||{}),[k]:b.dataset.c};persist();applyTankCols();renderCols();});});}
+function mixHex(a,b){const A=new THREE.Color(a),Bc=new THREE.Color(b);return '#'+A.multiply(Bc).getHexString();}
 function openTank(sec){jellyRow();if(sec)TANKSEC=sec;const c=$('#tank .card');let cur=null;
   for(const el of c.children){if(el.matches('p.sec')){cur=/tank/.test(el.textContent)?'tank':'fish';el.hidden=true;continue;}if(cur&&el.classList.contains('mrow')&&el.id!=='decorMenuBtn'&&el.id!=='toyMenuBtn')el.hidden=cur!==TANKSEC;}
   c.querySelector('h2').textContent=TANKSEC==='tank'?'tank':'my fish';renderTank();$('#tank').hidden=false;}
 const SUBS=['waterMenu','decorMenu','lampMenu','toyMenu'];
-function openSub(id){$('#tank').hidden=true;SUBS.forEach(k=>$('#'+k).hidden=k!==id);renderTank();friendsLabel();}
+function openSub(id){$('#tank').hidden=true;SUBS.forEach(k=>$('#'+k).hidden=k!==id);renderTank();friendsLabel();if(id==='waterMenu')renderCols();}
 $('#waterMenuBtn').onclick=()=>openSub('waterMenu');$('#toyMenuBtn').onclick=()=>openSub('toyMenu');
 $('#toyRow').addEventListener('click',e=>{const b=e.target.closest('[data-toy]'),k=b&&b.dataset.toy;if(!k)return;save.tank.toy=k;ftouch('toy');setToy(k);persist();renderTank();});$('#decorMenuBtn').onclick=()=>setEdit('arrange');
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{SUBS.forEach(k=>$('#'+k).hidden=true);openTank();});
@@ -3571,7 +3590,7 @@ function openWorry(){$('#more').hidden=true;const W=wLoad();
     '<textarea id="wText" maxlength="120" placeholder="what’s on your mind?" spellcheck="false"></textarea>'+
     '<div class="wact"><button type="button" class="go" id="wDress">draw hair &amp; clothes</button><button type="button" class="go" id="wGive">give it to '+WD_NAME+'</button></div><div id="wOpts" hidden></div>';
   $('#wDress').onclick=wDraw;
-  $('#wGive').onclick=()=>{const t=$('#wText').value.trim();if(!t){$('#wText').focus();return;}wStore({t:t.slice(0,120),day:dayKey()});
+  $('#wGive').onclick=()=>{const t=$('#wText').value.trim();if(!t){$('#wText').focus();return;}wStore({t:t.slice(0,120),day:dayKey()});pipSync();
     $('#worryBody').innerHTML='<div class="wone">'+dollSvg(L,true,96)+'</div><p class="wlead">'+WD_NAME+' has it now</p><p class="wsub">sleep well</p>';setTimeout(()=>{$('#worry').hidden=true;},2200);};
   $('#worry').hidden=false;}
 // drawing hair and clothes onto the doll: a few colours, two brush sizes, an eraser, undo. Kept small (a 120x192 picture) with your tank.
@@ -3594,31 +3613,46 @@ function wDraw(){const L=wLook(),COLS=['#3b2f27','#8a5a3c','#d9b26a','#c97f78','
   $('#wClr').onclick=()=>{hist.push(cx.getImageData(0,0,240,384));cx.clearRect(0,0,240,384);};
   $('#wDBack').onclick=openWorry;
   $('#wDDone').onclick=()=>{const d=cx.getImageData(0,0,240,384).data;let any=false;for(let k=3;k<d.length;k+=16)if(d[k]){any=true;break;}
-    if(any){const sm=document.createElement('canvas');sm.width=120;sm.height=192;sm.getContext('2d').drawImage(cv,0,0,120,192);save.wdoll={img:sm.toDataURL('image/png')};}else save.wdoll={};persist();openWorry();};}
-// the morning after: the doll drops into the tank, sinks, and your fish comes over and swallows it whole
-let WG=null;
-function wGulpStart(now){const W=wLoad();if(!W||W.day===dayKey()||WG||VISIT||!S||!R||lightsOff)return;
-  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=160;c.height=256;const cx=c.getContext('2d');cx.filter='drop-shadow(0 0 3px rgba(0,0,0,.28))';cx.drawImage(img,0,0,160,256);
-    const tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));
-    const fl=FISHL*FSZ*youth(growStage()).size;sp.scale.set(fl*0.3,fl*0.48,1);const x=(S.pos.x>0?-1:1)*B.x*rnd(0.35,0.6);
-    sp.position.set(x,B.surf+0.5,0.15);world.add(sp);
-    // so it doesn't read as a flat cut-out: a soft shadow on the sand that firms up as it sinks, a ring spreading on the surface where it
-    // lands, a trail of little bubbles, and the doll slowly turning as it drifts down
-    const sh=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthWrite:false,fog:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(fl*0.16,fl*0.09,1);sh.position.set(x,B.floor+0.01,0.15);world.add(sh);
-    const ring=new THREE.Mesh(new THREE.RingGeometry(0.8,1,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.set(x,B.surf+0.01,0.15);world.add(ring);
-    WG={sp,sh,ring,ph:'fall',t:0,vy:-1.6,fl,text:W.t,bt:0,sx:fl*0.3,sy:fl*0.48};snd.pop&&snd.pop();};
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(dollSvg(wLook(),true).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="160" height="256" '));}
-function wgTick(dt){if(!WG)return;const g=WG,p=g.sp.position;g.t+=dt;
-  // the splash ring spreads and fades; the shadow follows underneath, darker and tighter the lower it sinks
-  if(g.splash&&g.ring){g.rt=(g.rt||0)+dt;const k=g.rt/1.4;g.ring.scale.setScalar(0.04+k*0.5);g.ring.material.opacity=Math.max(0,0.55*(1-k));if(k>=1){world.remove(g.ring);g.ring.geometry.dispose();g.ring.material.dispose();g.ring=null;}}
-  if(g.sh){const h=clamp((p.y-B.floor)/(B.surf-B.floor));g.sh.position.x=p.x;g.sh.material.opacity=g.ph==='fall'?0.14*(1-h*0.8):g.sh.material.opacity*Math.max(0,1-dt*6);g.sh.scale.set(g.fl*(0.12+h*0.1),g.fl*(0.06+h*0.05),1);}
-  if(g.ph==='fall'){g.vy-=dt*3;if(p.y<B.surf){if((g.bt-=dt)<=0){g.bt=rnd(0.18,0.4);bubble(p.clone().add(new V3(rnd(-0.03,0.03),g.sy*0.35,0.01)),rnd(0.008,0.02));}
-    g.sp.scale.x=g.sx*(0.72+0.28*Math.abs(Math.cos(g.t*0.9)));if(!g.splash){g.splash=1;for(let i=0;i<10;i++)bubble(p.clone().add(new V3(rnd(-0.12,0.12),rnd(-0.05,0.1),rnd(-0.05,0.05))),rnd(0.015,0.04));snd.blub&&snd.blub();}g.vy=damp(g.vy,-0.05,4,dt);}
-    p.y+=g.vy*dt;p.x+=Math.sin(g.t*1.6)*dt*0.05;g.sp.material.rotation=Math.sin(g.t*1.3)*0.35;if(p.y<B.floor+0.25){p.y=B.floor+0.25;g.vy=0;}}
-  else if(g.ph==='gulp'){const k=clamp(g.gt/0.28);g.gt+=dt;p.lerp(mouthWorld(),Math.min(1,dt*16));g.sp.scale.set(g.sx*(1-k)+0.001,g.sy*(1-k)+0.001,1);
-    if(k>=1){world.remove(g.sp);g.sp.material.map.dispose();g.sp.material.dispose();if(g.ring)world.remove(g.ring);if(g.sh)world.remove(g.sh);WG=null;wStore(null);setTimeout(wgSay,700);}}}
-// the fish's part: once the doll is in the water it goes straight for it and takes it in one bite
-function wgBehave(dt){if(!WG||WG.ph!=='fall'||WG.sp.position.y>B.surf-0.05)return false;const p=WG.sp.position;S.faceT=p;
+    if(any){const sm=document.createElement('canvas');sm.width=120;sm.height=192;sm.getContext('2d').drawImage(cv,0,0,120,192);save.wdoll={img:sm.toDataURL('image/png')};}else save.wdoll={};persist();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;pipSync();}openWorry();};}
+// Pip in the tank: a small 3D doll standing on the sand while it holds your worry. Its body is one soft white shape (head 1 : body 1.5);
+// the face and whatever hair and clothes you drew are laid onto it from the front, so it looks like the doll you made.
+let PIP=null,WG=null;
+function pipTex(){const c=document.createElement('canvas');c.width=240;c.height=384;const x=c.getContext('2d');x.fillStyle='#f7f4ef';x.fillRect(0,0,240,384);
+  x.fillStyle='#3b2f27';x.beginPath();x.arc(16.2*6,21*6,1.35*6,0,7);x.arc(23.8*6,21*6,1.35*6,0,7);x.fill();x.strokeStyle='#3b2f27';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(18.5*6,24.4*6);x.lineTo(21.5*6,24.4*6);x.stroke();
+  const tx=new THREE.CanvasTexture(c);const im=wLook().img;if(im){const g=new Image();g.onload=()=>{x.drawImage(g,0,0,240,384);tx.needsUpdate=true;};g.src=im;}return tx;}
+function pipMesh(){const tex=pipTex(),mat=flatMat({map:tex});mat.defines={FISHLIT:''};const g=new THREE.Group(),Y=y=>64-y;
+  const uv=geo=>{const P=geo.attributes.position,U=new Float32Array(P.count*2);for(let k=0;k<P.count;k++){U[k*2]=(P.getX(k)+20)/40;U[k*2+1]=P.getY(k)/64;}geo.setAttribute('uv',new THREE.BufferAttribute(U,2));return geo;};
+  const head=new THREE.SphereGeometry(10.5,28,20);head.translate(0,Y(19),0);g.add(new THREE.Mesh(uv(head),mat));
+  const prof=[[0.01,Y(26)],[3.6,Y(26.5)],[4.6,Y(30)],[6.6,Y(32.2)],[8.2,Y(33.4)],[8.6,Y(36.5)],[8.6,Y(52)],[8.4,Y(56.4)],[6.5,Y(57.2)],[0.01,Y(57.4)]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const body=new THREE.LatheGeometry(prof,28);body.scale(1,1,0.78);g.add(new THREE.Mesh(uv(body),mat));
+  const limb=(x0,y0,x1,y1,r)=>{const a=new V3(x0,Y(y0),0),b=new V3(x1,Y(y1),0),d=b.clone().sub(a),L=d.length(),c=new THREE.CylinderGeometry(r*0.92,r,L,10,1);
+    const q=new THREE.Quaternion().setFromUnitVectors(new V3(0,1,0),d.normalize());c.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));c.translate((a.x+b.x)/2,(a.y+b.y)/2,0);g.add(new THREE.Mesh(uv(c),mat));
+    for(const p of [a,b]){const s=new THREE.SphereGeometry(r,10,8);s.translate(p.x,p.y,0);g.add(new THREE.Mesh(uv(s),mat));}};
+  limb(-6.8,34.5,-11.6,45,1.8);limb(6.8,34.5,11.6,45,1.8);limb(-4.4,56,-4.8,62.4,1.65);limb(4.4,56,4.8,62.4,1.65);
+  // the folded worry note at its feet
+  const note=new THREE.Mesh(new THREE.BoxGeometry(5,0.4,3.4),flatMat({color:0xfbfaf7}));note.position.set(7.5,0.3,4);note.rotation.y=-0.4;g.add(note);g.userData.note=note;
+  return g;}
+function pipSize(){return FISHL*FSZ*youth(growStage()).size*0.5/64;}
+// show Pip standing on the sand whenever a worry is being kept (made when you hand it over, or when the game opens next)
+function pipSync(){const W=wLoad(),want=!!W&&!VISIT&&!!ENV;if(want&&!PIP){const g=pipMesh(),k=pipSize();g.scale.setScalar(k);
+    const side=(save.tank.pileSide||1)*-1;g.position.set(side*B.x*0.55,B.floor+0.01,0.38);g.rotation.y=-side*0.35;world.add(g);PIP={g,t:Math.random()*6};}
+  else if(!want&&PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;}}
+function pipTick(dt){if(!PIP)return;PIP.t+=dt;if(!WG){const g=PIP.g;g.rotation.z=Math.sin(PIP.t*0.9)*0.035;g.position.y=B.floor+0.01;}}
+function hitPip(){return !!PIP&&ray.intersectObject(PIP.g,true).length>0;}
+function pipPoke(){if(!PIP||WG)return;PIP.t=0;squishPip();toast(WD_NAME+' is keeping your worry till morning',2.4);}
+function squishPip(){if(!PIP)return;PIP.sq=1;}
+// the morning after: Pip lets go of the sand and floats up, turning slowly with a trail of bubbles; your fish swims over and swallows it whole
+function wGulpStart(){const W=wLoad();if(!W||W.day===dayKey()||WG||VISIT||!S||!R||lightsOff)return;pipSync();if(!PIP)return;
+  const g=PIP.g,fl=FISHL*FSZ*youth(growStage()).size;const sh=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.12,depthWrite:false,fog:false}));
+  sh.rotation.x=-Math.PI/2;sh.scale.set(fl*0.14,fl*0.08,1);sh.position.set(g.position.x,B.floor+0.012,g.position.z);world.add(sh);
+  g.userData.note.visible=false;WG={g,sh,ph:'float',t:0,vy:0,fl,bt:0,k0:g.scale.x,text:W.t};}
+function wgTick(dt){pipTick(dt);if(!WG)return;const W=WG,g=W.g,p=g.position;W.t+=dt;
+  if(W.sh){const h=clamp((p.y-B.floor)/(B.surf-B.floor));W.sh.position.x=p.x;W.sh.material.opacity=W.ph==='float'?0.12*(1-h*0.85):W.sh.material.opacity*Math.max(0,1-dt*6);W.sh.scale.set(W.fl*(0.1+h*0.1),W.fl*(0.06+h*0.05),1);}
+  if(W.ph==='float'){const top=Math.min(B.ymax-0.2,B.floor+1.3);W.vy=damp(W.vy,p.y<top?0.22:0,1.5,dt);p.y+=W.vy*dt;p.x+=Math.sin(W.t*0.8)*dt*0.04;g.rotation.y+=dt*0.6;g.rotation.z=Math.sin(W.t*1.2)*0.18;g.rotation.x=Math.sin(W.t*0.9)*0.12;
+    if((W.bt-=dt)<=0){W.bt=rnd(0.2,0.45);bubble(p.clone().add(new V3(rnd(-0.03,0.03),W.k0*60,0.02)),rnd(0.008,0.02));}}
+  else if(W.ph==='gulp'){const k=clamp(W.gt/0.3);W.gt+=dt;p.lerp(mouthWorld(),Math.min(1,dt*16));g.scale.setScalar(W.k0*(1-k)+0.0001);
+    if(k>=1){world.remove(g);freeTree(g);if(W.sh)world.remove(W.sh);PIP=null;WG=null;wStore(null);setTimeout(wgSay,700);}}}
+function wgBehave(dt){if(!WG||WG.ph!=='float'||WG.t<1.2)return false;const p=WG.g.position.clone().add(new V3(0,WG.k0*32,0));S.faceT=p;
   const m=mouthWorld();if(m.distanceTo(p)<0.2+WG.fl*0.06){WG.ph='gulp';WG.gt=0;CUR.mouth=1;CUR.gulp=1;squish(-1.4);snd.blub&&snd.blub();say(pick(['gulp!','nom']),1.2);return true;}
   if(WG.side===undefined)WG.side=Math.sign(S.pos.x-p.x)||1;const q=new V3(p.x+WG.side*R.reach*1.1,p.y-0.02,p.z);move(q.x,q.y,q.z,1.5,dt);CUR.mouth=Math.max(CUR.mouth,m.distanceTo(p)<0.5?0.7:0);return true;}
 function wgSay(){const box=$('#welcome');$('#wSt').hidden=true;$('#wPeb').hidden=true;$('#wMsg').hidden=false;$('#wMsg').textContent=fill('{n} ate your worry overnight!');
