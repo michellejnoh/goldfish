@@ -4366,7 +4366,7 @@ function buildTankBox(){if(TV.box)world.remove(TV.box);const F=B.floor,W=B.hw,y0
   wv.position.set(0,(y0+B.surf)/2,(z0+z1)/2);wv.renderOrder=5;g.add(wv);
   const wl=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new V3(-W,B.surf,z0),new V3(W,B.surf,z0),new V3(W,B.surf,z1),new V3(-W,B.surf,z1)]),new THREE.LineBasicMaterial({color:0x9a9a9a}));wl.visible=false;g.add(wl);// no drawn waterline: the water's surface tint shows where it ends
   const rim=new THREE.Group(),rm=new THREE.MeshBasicMaterial({color:0x8a8a8a}),zc0=(z0+z1)/2,D0=z1-z0;
-  for(const [w,d,x,z] of [[2*W+0.06,0.05,0,z0],[2*W+0.06,0.05,0,z1],[0.05,D0,-W,zc0],[0.05,D0,W,zc0]]){const bar=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),rm);bar.position.set(x,yG,z);rim.add(bar);}g.add(rim);
+  for(const [w,d,x,z] of [[2*W+0.06,0.05,0,z0],[2*W+0.06,0.05,0,z1],[0.05,D0,-W,zc0],[0.05,D0,W,zc0]]){const bar=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),rm);bar.position.set(x,yG,z);rim.add(bar);}rim.visible=false;g.add(rim);
   for(const o of [glass,wv,wl,rim,...rim.children])o.userData.room=1;
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry),new THREE.LineBasicMaterial({color:0x8c8c8c}));edges.position.copy(glass.position);edges.userData.room=1;edges.visible=false;g.add(edges);
   const sub=new THREE.Mesh(new THREE.BoxGeometry(2*W-0.004,F-0.02-y0,z1-z0-0.004),flatMat({color:0xdcdcdc}));TV.sub=sub;sub.position.set(0,(y0+F-0.02)/2,(z0+z1)/2);g.add(sub);
