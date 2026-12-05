@@ -691,7 +691,7 @@ body.lookdock #viewArrows{display:flex}
     <div class="row2 topclose"><span></span><button type="button" class="go" id="misClose">close</button></div>
   </div>
 </div>
-<script>if(/iPhone/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)document.documentElement.style.setProperty('--tx','14px');</script>
+<script>if(/iPhone/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)document.documentElement.style.setProperty('--tx','22px');</script>
 <script>window.GOLDFISH_DB={apiKey:"AIzaSyCQNpsLEEAa2q6woKbcn-HrOUpjk2vd-Dg",projectId:"goldfish-tank-f99a7"};</script>
 <script src="vendor/three.min.js"></script>
 <script>
@@ -3659,7 +3659,11 @@ $('#visitBtn').onclick=openVisit;
 /* iOS (especially the home-screen app) scrolls the whole page up when the keyboard opens and doesn't always scroll it back, so the
    screen creeps upward over time. Put it back whenever the keyboard closes, the viewport changes, or the app comes back. */
 function unshift(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}}
-document.addEventListener('focusout',()=>setTimeout(unshift,60));if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(unshift,60));visualViewport.addEventListener('scroll',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))unshift();});}
+document.addEventListener('focusout',()=>setTimeout(unshift,60));
+// the page must never ride up: snap back whenever iOS scrolls it (address bar, rubber-banding, a stray swipe) unless you're typing
+const typing=()=>document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+window.addEventListener('scroll',()=>{if(!typing())unshift();},{passive:true});setInterval(()=>{if(!typing())unshift();},800);
+document.addEventListener('touchmove',e=>{if(!e.target.closest('.card,.sheet,#inboxList,input,textarea,[data-scroll]'))e.preventDefault();},{passive:false});if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(unshift,60));visualViewport.addEventListener('scroll',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))unshift();});}
 window.addEventListener('scroll',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))unshift();});
 // the page itself must never move or zoom: catch the body/html being scrolled (that doesn't reach window) and block pinch and double-tap zoom,
 // which on iPhone shifts the whole view so the top or bottom bar slides off screen
