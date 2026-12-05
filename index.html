@@ -4285,13 +4285,17 @@ function jellyPoke(){if(!JF)return;JF.quick=1.6;const away=JF.pos.clone().sub(ca
 // lamps and candles in the tank (not the night lamp) keep a soft glow when the lights are off: a warm halo laid over the room's dimming
 // at each one's flame, breathing very slightly
 const LIGHT_IDS={oillamp:1,candelabra:1,set_lantern:1};
+function lightFlames(o){if(o.userData.flames)return o.userData.flames;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),h=b.max.y-b.min.y,F=[];
+  // each little flame (the warm yellow tips) gets its own glow; anything without one glows from near its top
+  o.traverse(m=>{if(m.isMesh&&m.material&&m.material.color&&!m.userData.halo){const c=m.material.userData.base||m.material.color;if(c.r>0.9&&c.g>0.74&&c.g<0.92&&c.b>0.4&&c.b<0.62&&c.r-c.b>0.35)F.push(o.worldToLocal(m.getWorldPosition(new V3())));}});
+  if(!F.length)F.push(o.worldToLocal(new V3((b.min.x+b.max.x)/2,b.max.y-h*0.12,(b.min.z+b.max.z)/2)));
+  o.userData.fsz=h*(F.length>1?0.32:0.5);return o.userData.flames=F;}
 function lightGlowTick(dt){const box=$('#lglow');if(!box)return;const on=typeof lightsOff!=='undefined'&&lightsOff&&!TV.on;lightGlowTick.a=damp(lightGlowTick.a||0,on?1:0,1.5,dt);
-  const a=lightGlowTick.a,L=a>0.02&&ITEMS_ON?ITEMS_ON.filter(o=>o.userData.item&&LIGHT_IDS[o.userData.item.id]):[];
-  while(box.children.length<L.length)box.appendChild(document.createElement('i'));
-  [...box.children].forEach((el,i)=>{const o=L[i];if(!o){if(el.style.opacity!=='0')el.style.opacity='0';return;}
-    if(!o.userData.flame){const b=new THREE.Box3().setFromObject(o),top=o.worldToLocal(new V3((b.min.x+b.max.x)/2,b.max.y-(b.max.y-b.min.y)*0.12,(b.min.z+b.max.z)/2));o.userData.flame=top;o.userData.fsz=b.max.y-b.min.y;}
-    const w=o.localToWorld(o.userData.flame.clone()),e=w.clone().add(new V3(0,o.userData.fsz*0.5,0));w.project(camera);e.project(camera);
-    const x=(w.x+1)/2*innerWidth,y=(1-w.y)/2*innerHeight,r=Math.max(26,Math.abs(e.y-w.y)/2*innerHeight*1.6),g=o.userData.glow||[1,0.9,0.7],col=Math.round(255*g[0])+','+Math.round(235*g[1])+','+Math.round(200*g[2]);
+  const a=lightGlowTick.a,P=[];if(a>0.02&&ITEMS_ON)for(const o of ITEMS_ON)if(o.userData.item&&LIGHT_IDS[o.userData.item.id])for(const f of lightFlames(o))P.push([o,f]);
+  while(box.children.length<P.length)box.appendChild(document.createElement('i'));
+  [...box.children].forEach((el,i)=>{const q=P[i];if(!q){if(el.style.opacity!=='0')el.style.opacity='0';return;}const [o,f]=q;
+    const w=o.localToWorld(f.clone()),e=w.clone().add(new V3(0,o.userData.fsz,0));w.project(camera);e.project(camera);
+    const x=(w.x+1)/2*innerWidth,y=(1-w.y)/2*innerHeight,r=Math.max(18,Math.abs(e.y-w.y)/2*innerHeight*1.6),g=o.userData.glow||[1,0.9,0.7],col=Math.round(255*g[0])+','+Math.round(235*g[1])+','+Math.round(200*g[2]);
     el.style.width=el.style.height=r*2+'px';el.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';el.style.background='radial-gradient(circle,rgba('+col+',.6) 0%,rgba('+col+',.22) 30%,rgba('+col+',0) 68%)';
     el.style.opacity=(a*(0.82+0.12*Math.sin(T*2.1+i*1.7)+0.06*Math.sin(T*5.3+i))).toFixed(3);});}
 function jellyTick(dt){const J=save.jelly;if(!J||VISIT){if(JF)buildJelly();return;}if(!JF){buildJelly();if(!JF)return;}
