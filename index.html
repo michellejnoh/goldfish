@@ -148,10 +148,13 @@ body.visiting .ui,body.visiting #say{display:none}
 #worry .wrow{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:8px}#worry .wrow span{width:56px;font-size:14px;opacity:.6}
 #worry .wopt{background:none;border:1.5px solid transparent;border-radius:12px;padding:3px 9px;cursor:pointer;line-height:0}#worry .wopt[aria-pressed=true]{border-color:currentColor}
 #boot{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#f1f2f3;transition:opacity .6s ease}#boot.gone{opacity:0;pointer-events:none}
-#boot .bt{text-align:center;color:#555}#boot p{margin:2px 0 0;font-size:20px;letter-spacing:.02em;opacity:.7}
-#boot .bfish{transform-origin:60px 60px;animation:bSwim 2.4s ease-in-out infinite}#boot .bb{fill:none;stroke:#9a9a9a;stroke-width:1.2;opacity:0;animation:bBub 2.4s ease-out infinite}#boot .b2{animation-delay:.5s}#boot .b3{animation-delay:1s}
-@keyframes bSwim{0%{transform:translate(-6px,2px) rotate(-4deg)}50%{transform:translate(6px,-3px) rotate(3deg)}100%{transform:translate(-6px,2px) rotate(-4deg)}}
-@keyframes bBub{0%{opacity:0;transform:translateY(0)}20%{opacity:.8}100%{opacity:0;transform:translateY(-26px)}}
+#boot .bt{position:relative;width:190px;height:124px}
+#boot .bfish{position:absolute;inset:0;background:url(bootfish.webp) 0 0/3040px 124px no-repeat;animation:bSwim .66s steps(16) infinite,bBob 2.6s ease-in-out infinite}
+#boot .bb{position:absolute;left:150px;top:50px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ececec,#d9d9d9 60%,#cfcfcf);opacity:0;animation:bBub 2.4s ease-out infinite}
+#boot .b2{width:5px;height:5px;animation-delay:.8s}#boot .b3{width:6px;height:6px;animation-delay:1.6s}
+@keyframes bSwim{to{background-position:-3040px 0}}
+@keyframes bBob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@keyframes bBub{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(4px,-58px) scale(1)}}
 #welcome{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.35)}
 #welcome .wc{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 220' preserveAspectRatio='none'><path d='M14 6 C70 4.5 190 5 246 6.5 C252 6.8 254.5 9 254.6 15 C255.4 70 255 150 254.2 204 C254 210.5 251.5 213.2 245 213.4 C180 214.6 80 214.2 15 213 C8.6 212.8 6 210.4 5.8 204 C5 150 5.3 70 6 15.5 C6.2 9 8.4 6.2 14 6Z' fill='%23000' opacity='.06' transform='translate(1.5 3)'/><path d='M14 6 C70 4.5 190 5 246 6.5 C252 6.8 254.5 9 254.6 15 C255.4 70 255 150 254.2 204 C254 210.5 251.5 213.2 245 213.4 C180 214.6 80 214.2 15 213 C8.6 212.8 6 210.4 5.8 204 C5 150 5.3 70 6 15.5 C6.2 9 8.4 6.2 14 6Z' fill='%23fbfaf7' stroke='%23000' stroke-opacity='.09' stroke-width='.8'/><g stroke='%23000' stroke-opacity='.04' stroke-width='.6' fill='none' stroke-linecap='round'><path d='M30 40 q30 -3 60 1'/><path d='M150 70 q25 2 50 -1'/><path d='M40 150 q20 2 45 0'/><path d='M170 172 q18 -2 40 1'/><path d='M100 112 q14 1 30 -1'/><path d='M200 30 q12 1 26 0'/><path d='M24 96 q10 -1 22 1'/></g><g fill='%23000' fill-opacity='.05'><circle cx='60' cy='60' r='.9'/><circle cx='190' cy='120' r='.8'/><circle cx='120' cy='180' r='1'/><circle cx='220' cy='190' r='.7'/><circle cx='35' cy='190' r='.8'/><circle cx='140' cy='40' r='.7'/></g></svg>") center/100% 100% no-repeat;padding:24px 26px 20px;min-width:min(62vw,240px);max-width:78vw;text-align:center;color:#111}
 #welcome.st .wc{animation:wcIn .4s cubic-bezier(.2,1.3,.4,1) both}
@@ -357,7 +360,7 @@ body.lookdock #viewArrows{display:flex}
 #bagBtn.hudshop b{font-weight:400;font-size:15px;font-family:inherit}</style>
 </head>
 <body>
-<div id="boot" aria-label="loading"><div class="bt"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g class="bfish"><path d="M38 60c8-11 18-15 28-14 11 1 18 7 20 14-2 7-9 13-20 14-10 1-20-3-28-14z" fill="#ff7a3c"/><path d="M38 60l-12-9 3 9-3 9z" fill="#ff8d4f"/><circle cx="76" cy="57" r="2.2" fill="#2a2827"/></g><circle class="bb b1" cx="92" cy="56" r="3"/><circle class="bb b2" cx="96" cy="50" r="2"/><circle class="bb b3" cx="90" cy="46" r="2.4"/></svg><p>goldfish</p></div></div>
+<div id="boot" aria-label="loading"><div class="bt"><i class="bfish"></i><b class="bb b1"></b><b class="bb b2"></b><b class="bb b3"></b></div></div>
 <script>setTimeout(function(){var b=document.getElementById('boot');if(b){b.classList.add('gone');setTimeout(function(){b.remove()},700);}},9000);</script>
 
 <canvas id="c" aria-label="Goldfish tank. Tap, drag and feed to interact."></canvas>
@@ -3190,16 +3193,18 @@ $('#shopClose').onclick=()=>{$('#shop').hidden=true;};
 let TANKSEC='fish';
 
 // tank colours: the backdrop, the gravel and the plants can each take a soft tint; all are muted and close to the original lightness
-const TCOL=(()=>{const tint=(k,a)=>'#'+new THREE.Color('#ffffff').lerp(new THREE.Color(LOOK_COLORS[k]),a).getHexString();
+const tcMute=k=>{const c=new THREE.Color(LOOK_COLORS[k]),h={};c.getHSL(h);return c.setHSL(h.h,h.s*0.6,h.l);};
+const TCOL=(()=>{const tint=(k,a)=>'#'+new THREE.Color('#ffffff').lerp(tcMute(k),a).getHexString();
   const set=(names,a,first)=>[[ 'grey',first]].concat(names.map(n=>[n,tint(n,a)]));
   return {bg:set(['sage','cream','sky','rose','lilac'],0.22,'#f1f2f3'),gravel:set(['cream','sage','sky','terracotta','lilac'],0.34,'#ffffff'),plant:set(['sage','olive','teal','mint','lilac'],0.45,'#ffffff')};})();
 const TCOL_ALIAS={sand:'cream',mist:'sky',slate:'sky',clay:'terracotta',moss:'olive',plum:'lilac'};
 // the glass colour: from inside, the backdrop takes the tint; in tank view the glass panes themselves carry it
-function glassTint(){{const v0=save.tank&&save.tank.cols&&save.tank.cols.bg,k0=TCOL_ALIAS[v0]||v0,d=$('#dark');if(d)d.style.background=k0&&k0!=='grey'&&LOOK_COLORS[k0]?'#'+new THREE.Color('#0c0c0f').lerp(new THREE.Color(LOOK_COLORS[k0]),0.22).getHexString():'';}if(!TV.panes)return;const v=save.tank&&save.tank.cols&&save.tank.cols.bg,k=TCOL_ALIAS[v]||v,on=!!k&&k!=='grey'&&!!LOOK_COLORS[k],hue=on?new THREE.Color(LOOK_COLORS[k]):null;
-  TV.tint=on?new THREE.Color('#ffffff').lerp(hue,0.85):new THREE.Color(0xd6d6d6);TV.tintOp=on?0.34:0.05;
+function glassTint(){{const v0=save.tank&&save.tank.cols&&save.tank.cols.bg,k0=TCOL_ALIAS[v0]||v0,d=$('#dark');if(d)d.style.background=k0&&k0!=='grey'&&LOOK_COLORS[k0]?'#'+new THREE.Color('#0c0c0f').lerp(tcMute(k0),0.16).getHexString():'';}if(!TV.panes)return;const v=save.tank&&save.tank.cols&&save.tank.cols.bg,k=TCOL_ALIAS[v]||v,on=!!k&&k!=='grey'&&!!LOOK_COLORS[k],hue=on?tcMute(k):null;
+  TV.tint=on?new THREE.Color('#ffffff').lerp(hue,0.75):new THREE.Color(0xd6d6d6);TV.tintOp=on?0.28:0.05;
   if(TV.top){TV.top.material.color.copy(on?new THREE.Color('#ffffff').lerp(hue,0.8):new THREE.Color(0xd2d2d2));TV.top.material.opacity=on?0.3:0.08;}
   const edge=on?new THREE.Color(0xa0a0a0).lerp(hue,0.8):new THREE.Color(0x8a8a8a);if(TV.rim)TV.rim.color.copy(edge);if(TV.wl)TV.wl.material.color.copy(edge);if(TV.edges)TV.edges.material.color.copy(edge);
-  if(TV.sub){const gk=save.tank.cols&&save.tank.cols.gravel;TV.sub.material.color.set(0xdcdcdc).multiply(new THREE.Color(tcol('gravel')));}}
+  if(TV.sub){const gv=save.tank.cols&&save.tank.cols.gravel,gk=TCOL_ALIAS[gv]||gv;TV.sub.material.color.set(0xdcdcdc);if(gk&&gk!=='grey'&&LOOK_COLORS[gk])TV.sub.material.color.lerp(tcMute(gk),0.4);}}
+function backCol(){const v=save.tank&&save.tank.cols&&save.tank.cols.bg;return v&&(TCOL_ALIAS[v]||v)!=='grey'?tcol('bg'):(WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear);}
 function tcol(k){let v=save.tank&&save.tank.cols&&save.tank.cols[k];v=TCOL_ALIAS[v]||v;const L=TCOL[k];return (L.find(x=>x[0]===v)||L[0])[1];}
 function applyTankCols(){try{glassTint();}catch(e){}if(!ENV)return;const g=new THREE.Color(tcol('gravel')),p=new THREE.Color(tcol('plant'));
   ENV.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms){if(!m.color)continue;
@@ -4750,10 +4755,10 @@ function nightTick(dt){const lampW=TV.t>0.02?0:!$('#lampMenu').hidden?1:lightsOf
   // the lamp in the room is only on at night (9 pm to 5 am); by day its shade is a plain pale grey
   if(TV.lamp&&TV.lamp.c){const on=nightAmt(),[r,g,b]=TV.lamp.c;TV.lamp.shade.color.setRGB(lerp(0.86,r/255,on),lerp(0.86,g/255,on),lerp(0.86,b/255,on));TV.lamp.glow.color.setRGB(r/255,g/255,b/255);TV.lamp.glow.opacity=0.55*on;}
   const on=N>0.02;document.body.classList.toggle('evening',on);
-  {const w0=WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear;if(scene.fog)scene.fog.color.set(w0).multiplyScalar(1-0.3*N);}// haze matches the dimmer night water, so fish don't fade into a pale glow
-  if(on){const w=WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear,k=1-0.3*N;if(nightTick.w!==w+k.toFixed(2)){nightTick.w=w+k.toFixed(2);const r=document.documentElement.style;
+  {const w0=backCol();if(scene.fog)scene.fog.color.set(w0).multiplyScalar(1-0.3*N);}// haze matches the dimmer night water, so fish don't fade into a pale glow
+  if(on){const w=backCol(),k=1-0.3*N;if(nightTick.w!==w+k.toFixed(2)){nightTick.w=w+k.toFixed(2);const r=document.documentElement.style;
     r.setProperty('--nTop',shade(w,k*0.985));r.setProperty('--nMid',shade(w,k));r.setProperty('--nBot',shade(w,k*0.95));}}
-  {const w=WATER[(save.tank&&save.tank.water)||'clear']||WATER.clear,top=on?shade(w,1-0.3*N):null;if(syncTheme.over!==top){syncTheme.over=top;syncTheme();document.documentElement.style.background=top||w;}}// one flat colour for the page, Safari's top bar and its bottom bar, so nothing shows a seam// Safari's top bar follows the night water
+  {const w=backCol(),top=on?shade(w,1-0.3*N):null;if(syncTheme.over!==top){syncTheme.over=top;syncTheme();document.documentElement.style.background=top||w;}}// one flat colour for the page, Safari's top bar and its bottom bar, so nothing shows a seam// Safari's top bar follows the night water
   if(on)NIGHTU.uNL.value.set(B.x*1.2,B.floor+((B.top||B.surf)-B.floor)*0.42,0.5,2.9);
   lampShadows(NIGHTU.uLm.value,NIGHTU.uLm.value>0.02);ffTick(dt);}
 /* the lamp throws soft, faint shadows across the sand, away from it: under the rocks, decorations and the fish */
