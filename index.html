@@ -1657,11 +1657,11 @@ function buildEnv(){
   const e=new THREE.Group();PEBBLES=[];DECOS=[];ribbons.length=0;ferns.length=0;
   const F=B.floor,span=B.hw+1.6;
   // sand bed with ripples and grain
-  const sg=new THREE.PlaneGeometry(span*2,3.4,90,36);sg.rotateX(-Math.PI/2);const sp=sg.attributes.position;
+  const sg=new THREE.PlaneGeometry(span*2,6.4,90,60);sg.rotateX(-Math.PI/2);const sp=sg.attributes.position;
   for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,0.025*Math.sin(x*5+Math.sin(z*2.2)*2)+0.03*n3(x*1.5,0,z*1.5));}
   sg.computeVertexNormals();const cc=new THREE.Color();
   tint(sg,()=>cc.setRGB(0.93,0.93,0.93));
-  const sand=new THREE.Mesh(sg,MAT);sand.position.set(0,F,-0.3);e.add(sand);addCaustics(sand,span*2,3.4);
+  const sand=new THREE.Mesh(sg,MAT);sand.position.set(0,F,1.2);e.add(sand);addCaustics(sand,span*2,3.4);
   // stones: smooth river pebbles, rough chips and a few large rocks
   // the scattered background stones are remembered (save.tank.deco) so they stay put and can be removed in edit mode
   const addDeco=q=>{const [xn,z,r,flat,rough,seed,rot]=q,s=new THREE.Mesh(stoneGeo(r,seed,!!rough,flat),MAT);s.position.set(xn*B.x,F+r*flat*0.35,z);s.rotation.y=rot;e.add(s);DECOS.push({m:s,q,r});};
@@ -2340,7 +2340,7 @@ function mergeProg(a,b){if(!a)return b;if(!b)return a;a=normProg(JSON.parse(JSON
 // gifted fish are never lost in a sync: the lists from both sides are combined (the newer side's show/hide choice wins)
 function friendKeys(list){const n={};return (list||[]).map(f=>{if(!f)return '';if(f.id)return f.id;const k=f.from||'';n[k]=(n[k]||0)+1;return k+'#'+n[k];});}
 function mergeFriends(win,lose){const out=(win||[]).filter(Boolean),keys=new Set(friendKeys(out)),lk=friendKeys(lose);(lose||[]).forEach((f,i)=>{if(f&&!keys.has(lk[i])){out.push(f);keys.add(lk[i]);}});return out.slice(-6);}
-const FT_KEYS=['toy','water','stk','snails'];
+const FT_KEYS=['toy','water','stk','snails','cols','wdoll','jelly'],FT_TOP={snails:1,wdoll:1,jelly:1};
 function ftouch(k){(save.ft=save.ft||{})[k]=Date.now();}
 function mergeRec(a,b){if(!a)return b;if(!b)return a;const ua=a.changed||a.updated||0,ub=b.changed||b.updated||0,w=ub>ua?b:a,l=ub>ua?a:b;
   let sv=w.save;if(sv&&l.save&&((l.save.friends||[]).length||(sv.friends||[]).length)){sv=Object.assign({},sv,{friends:mergeFriends(sv.friends,l.save.friends)});}
@@ -2361,7 +2361,7 @@ function mergeRec(a,b){if(!a)return b;if(!b)return a;const ua=a.changed||a.updat
   // settings that change on their own (play stone, water, stickers, snails) carry their own time, so the latest choice wins
   // even when the rest of the newer save came from another device
   if(sv&&l.save){const fa=sv.ft||{},fb=l.save.ft||{},ft=Object.assign({},fa);let tk=null;
-    for(const k of FT_KEYS){if((fb[k]||0)>(fa[k]||0)){ft[k]=fb[k];if(k==='snails')sv=Object.assign({},sv,{snails:(l.save.snails||[]).slice()});
+    for(const k of FT_KEYS){if((fb[k]||0)>(fa[k]||0)){ft[k]=fb[k];if(FT_TOP[k])sv=Object.assign({},sv,{[k]:k==='snails'?(l.save.snails||[]).slice():l.save[k]});
       else if(l.save.tank){tk=tk||Object.assign({},sv.tank||{});if(l.save.tank[k]===undefined)delete tk[k];else tk[k]=l.save.tank[k];}}}
     sv=Object.assign({},sv,{ft});if(tk)sv.tank=tk;}
   {const fa=sv&&sv.pets&&sv.pets.fish,fb=l.save&&l.save.pets&&l.save.pets.fish;if(fa&&fb&&fb.look&&(fb.look.t||0)>((fa.look&&fa.look.t)||0))sv=Object.assign({},sv,{pets:Object.assign({},sv.pets,{fish:Object.assign({},fa,{look:fb.look})})});}
@@ -3185,18 +3185,21 @@ let TANKSEC='fish';
 // tank colours: the backdrop, the gravel and the plants can each take a soft tint; all are muted and close to the original lightness
 const TCOL=(()=>{const tint=(k,a)=>'#'+new THREE.Color('#ffffff').lerp(new THREE.Color(LOOK_COLORS[k]),a).getHexString();
   const set=(names,a,first)=>[[ 'grey',first]].concat(names.map(n=>[n,tint(n,a)]));
-  return {bg:set(['sage','cream','sky','rose','lilac'],0.1,'#f1f2f3'),gravel:set(['cream','sage','sky','terracotta','lilac'],0.2,'#ffffff'),plant:set(['sage','olive','teal','mint','lilac'],0.28,'#ffffff')};})();
+  return {bg:set(['sage','cream','sky','rose','lilac'],0.16,'#f1f2f3'),gravel:set(['cream','sage','sky','terracotta','lilac'],0.34,'#ffffff'),plant:set(['sage','olive','teal','mint','lilac'],0.45,'#ffffff')};})();
 const TCOL_ALIAS={sand:'cream',mist:'sky',slate:'sky',clay:'terracotta',moss:'olive',plum:'lilac'};
 // the glass colour: from inside, the backdrop takes the tint; in tank view the glass panes themselves carry it
-function glassTint(){if(!TV.glass)return;const v=save.tank&&save.tank.cols&&save.tank.cols.bg,k=TCOL_ALIAS[v]||v,m=TV.glass.material;
-  if(!k||k==='grey'||!LOOK_COLORS[k]){m.color.set(0xd6d6d6);m.opacity=0.05;}else{m.color.set('#ffffff').lerp(new THREE.Color(LOOK_COLORS[k]),0.55);m.opacity=0.16;}}
+function glassTint(){if(!TV.panes)return;const v=save.tank&&save.tank.cols&&save.tank.cols.bg,k=TCOL_ALIAS[v]||v,on=!!k&&k!=='grey'&&!!LOOK_COLORS[k],hue=on?new THREE.Color(LOOK_COLORS[k]):null;
+  TV.tint=on?new THREE.Color('#ffffff').lerp(hue,0.6):new THREE.Color(0xd6d6d6);TV.tintOp=on?0.26:0.05;
+  if(TV.top){TV.top.material.color.copy(on?new THREE.Color('#ffffff').lerp(hue,0.45):new THREE.Color(0xd2d2d2));TV.top.material.opacity=on?0.22:0.08;}
+  const edge=on?new THREE.Color(0x8a8a8a).lerp(hue,0.45):new THREE.Color(0x8a8a8a);if(TV.rim)TV.rim.color.copy(edge);if(TV.wl)TV.wl.material.color.copy(edge);if(TV.edges)TV.edges.material.color.copy(edge);
+  if(TV.sub){const gk=save.tank.cols&&save.tank.cols.gravel;TV.sub.material.color.set(0xdcdcdc).multiply(new THREE.Color(tcol('gravel')));}}
 function tcol(k){let v=save.tank&&save.tank.cols&&save.tank.cols[k];v=TCOL_ALIAS[v]||v;const L=TCOL[k];return (L.find(x=>x[0]===v)||L[0])[1];}
 function applyTankCols(){if(!ENV)return;const g=new THREE.Color(tcol('gravel')),p=new THREE.Color(tcol('plant'));
   ENV.traverse(o=>{const ms=o.material?[].concat(o.material):[];for(const m of ms){if(!m.color)continue;
     if(m===MAT){m.userData.base=g.clone();}else if(m===MAT_PLANT){m.userData.base=new THREE.Color(0xb9b9b9).multiply(p);}else if(m.userData.plant){m.userData.base=p.clone();}}});applyWater();}
 function renderCols(){document.querySelectorAll('#waterMenu .crow').forEach(row=>{const k=row.dataset.cset,c0=save.tank.cols&&save.tank.cols[k],cur=(TCOL_ALIAS[c0]||c0)||TCOL[k][0][0];
   row.innerHTML=TCOL[k].map(([n,c])=>'<button type="button" data-c="'+n+'" aria-pressed="'+(n===cur)+'"><i style="--lc:'+(k==='bg'?c:k==='gravel'?mixHex('#d8d8d8',c):mixHex('#a8a8a8',c))+'"></i><span>'+(n==='grey'?'gray':n)+'</span></button>').join('');
-  row.querySelectorAll('button').forEach(b=>b.onclick=()=>{save.tank.cols={...(save.tank.cols||{}),[k]:b.dataset.c};persist();applyTankCols();glassTint();renderCols();});});}
+  row.querySelectorAll('button').forEach(b=>b.onclick=()=>{save.tank.cols={...(save.tank.cols||{}),[k]:b.dataset.c};ftouch('cols');persist();applyTankCols();glassTint();renderCols();});});}
 function mixHex(a,b){const A=new THREE.Color(a),Bc=new THREE.Color(b);return '#'+A.multiply(Bc).getHexString();}
 function openTank(sec){jellyRow();if(sec)TANKSEC=sec;const c=$('#tank .card');let cur=null;
   for(const el of c.children){if(el.matches('p.sec')){cur=/tank/.test(el.textContent)?'tank':'fish';el.hidden=true;continue;}if(cur&&el.classList.contains('mrow')&&el.id!=='decorMenuBtn'&&el.id!=='toyMenuBtn')el.hidden=cur!==TANKSEC;}
@@ -3208,7 +3211,7 @@ function colView(on){document.body.classList.toggle('cview',on);if(on){if(!TV.on
   else{camera.clearViewOffset();if(colView.z0!=null){TV.zoom=colView.z0;colView.z0=null;}}}
 $('#waterMenuBtn').onclick=()=>openSub('waterMenu');$('#toyMenuBtn').onclick=()=>openSub('toyMenu');
 $('#toyRow').addEventListener('click',e=>{const b=e.target.closest('[data-toy]'),k=b&&b.dataset.toy;if(!k)return;save.tank.toy=k;ftouch('toy');setToy(k);persist();renderTank();});$('#decorMenuBtn').onclick=()=>setEdit('arrange');
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const wasCol=!$('#waterMenu').hidden;SUBS.forEach(k=>$('#'+k).hidden=true);if(wasCol){colView(false);return;}openTank();});
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{const wasCol=!$('#waterMenu').hidden;SUBS.forEach(k=>$('#'+k).hidden=true);if(wasCol){colView(false);setTankView(false);return;}openTank();});
 $('#tankClose').onclick=()=>{$('#tank').hidden=true;};
 function renderLamps(){const el=$('#lampRow'),cur=save.lamp||'warm';el.textContent='';
   for(const k in LAMPS){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',k===cur);const i=document.createElement('i');i.style.setProperty('--lc','rgb('+LAMPS[k].c+')');
@@ -3625,7 +3628,7 @@ function wDraw(){const L=wLook(),COLS=[LOOK_COLORS.black,LOOK_COLORS.chocolate,L
   $('#wClr').onclick=()=>{hist.push(cx.getImageData(0,0,240,384));cx.clearRect(0,0,240,384);};
   $('#wDBack').onclick=openWorry;
   $('#wDDone').onclick=()=>{const d=cx.getImageData(0,0,240,384).data;let any=false;for(let k=3;k<d.length;k+=16)if(d[k]){any=true;break;}
-    if(any){const sm=document.createElement('canvas');sm.width=120;sm.height=192;sm.getContext('2d').drawImage(cv,0,0,120,192);save.wdoll={img:sm.toDataURL('image/png')};}else save.wdoll={};persist();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;pipSync();}openWorry();};}
+    if(any){const sm=document.createElement('canvas');sm.width=120;sm.height=192;sm.getContext('2d').drawImage(cv,0,0,120,192);save.wdoll={img:sm.toDataURL('image/png')};}else save.wdoll={};ftouch('wdoll');persist();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;pipSync();}openWorry();};}
 // Pip in the tank: a small 3D doll standing on the sand while it holds your worry. Its body is one soft white shape (head 1 : body 1.5);
 // the face and whatever hair and clothes you drew are laid onto it from the front, so it looks like the doll you made.
 let PIP=null,WG=null;
@@ -4276,7 +4279,7 @@ function buildJelly(){if(JF){JF.j.parent&&JF.j.parent.remove(JF.j);JF.j.traverse
 function jellyDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 // growth points: two for each new day it's been with you, one for each feeding (up to six a day)
 function jellyGrow(n,why){const J=save.jelly;if(!J||VISIT)return;const day=jellyDay();if(why==='food'){if(J.fd!==day){J.fd=day;J.fn=0;}if(J.fn>=6)return;J.fn++;}
-  const g0=jellyStage(J);J.gp=(J.gp||0)+n;persist();if(jellyStage(J)!==g0&&JF){const p=JF.pos.clone();buildJelly();JF.quick=2;
+  const g0=jellyStage(J);J.gp=(J.gp||0)+n;ftouch('jelly');persist();if(jellyStage(J)!==g0&&JF){const p=JF.pos.clone();buildJelly();JF.quick=2;
     for(let i=0;i<16;i++)bubble(p.clone().add(new V3(rnd(-0.3,0.3),rnd(-0.2,0.3),rnd(-0.1,0.1))),rnd(0.02,0.05));toast((J.name||'your jellyfish')+' grew!',3);}}
 function hitJelly(){if(!JF)return false;return ray.intersectObject(JF.j,true).length>0;}
 function jellyPoke(){if(!JF)return;JF.quick=1.6;const away=JF.pos.clone().sub(camera.position.clone().applyMatrix4(new THREE.Matrix4().copy(world.matrixWorld).invert()));away.y=Math.abs(away.y)+0.6;
@@ -4335,14 +4338,17 @@ function openJelly(){const J=save.jelly,lv=PROG?PROG.level:0,box=$('#jellyKinds'
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>{JSEL=b.dataset.k;box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});inp.value='';$('#jellyGo').textContent='welcome';}
   else{const g=jellyStage(J);$('#jellyNote').textContent=JNAME[J.k]+' · '+(g<0.25?'young':g<1?'growing':'grown')+(g<1?' · grows a little every day and with each feeding':'');
     box.innerHTML='<div class="jone">'+jellyIcon(J.k)+'</div>';inp.value=J.name||'';$('#jellyGo').textContent='save';}}
-function jellySave(){const nm=$('#jellyName').value.trim().slice(0,14);if(!save.jelly){if(!nm){$('#jellyName').focus();return;}save.jelly={k:JSEL,name:nm,gp:0,seed:1+Math.floor(Math.random()*90),day:jellyDay(),since:Date.now()};buildJelly();
+function jellySave(){const nm=$('#jellyName').value.trim().slice(0,14);if(!save.jelly){if(!nm){$('#jellyName').focus();return;}save.jelly={k:JSEL,name:nm,gp:0,seed:1+Math.floor(Math.random()*90),day:jellyDay(),since:Date.now()};ftouch('jelly');buildJelly();
     if(JF){JF.pos.set(S.pos.x+(S.pos.x>0?-0.6:0.6),Math.min(B.ymax-0.4,S.pos.y+0.3),-0.3);JF.quick=1.5;for(let i=0;i<12;i++)bubble(JF.pos.clone().add(new V3(rnd(-0.2,0.2),rnd(-0.1,0.2),0)),rnd(0.02,0.04));}
-    toast('welcome, '+nm+'!',3);}else if(nm)save.jelly.name=nm;persist();jellyRow();$('#jellySheet').hidden=true;}
+    toast('welcome, '+nm+'!',3);}else if(nm){save.jelly.name=nm;ftouch('jelly');}persist();jellyRow();$('#jellySheet').hidden=true;}
 function jellyRow(){const b=$('#jellyBtn');if(!b)return;const J=save.jelly,on=!!J||(PROG&&PROG.level>=JELLY_LV);b.hidden=!on||!!VISIT;$('#jellySub').textContent=J?(J.name+' · '+JNAME[J.k]):'a new friend for your tank';}
 function buildTankBox(){if(TV.box)world.remove(TV.box);const F=B.floor,W=B.hw,y0=F-0.32,y1=B.surf+0.04,yG=B.surf+0.5,z0=-2.0,z1=1.02,g=new THREE.Group();
   const water=new THREE.Color(getComputedStyle(document.body).backgroundColor);
-  const glass=new THREE.Mesh(new THREE.BoxGeometry(2*W,yG-y0,z1-z0),new THREE.MeshBasicMaterial({color:0xd6d6d6,transparent:true,opacity:0.05,depthWrite:false,side:THREE.DoubleSide}));
-  glass.position.set(0,(y0+yG)/2,(z0+z1)/2);glass.renderOrder=6;g.add(glass);TV.glass=glass;glassTint();
+  const glass=new THREE.Mesh(new THREE.BoxGeometry(2*W,yG-y0,z1-z0),new THREE.MeshBasicMaterial({visible:false}));glass.position.set(0,(y0+yG)/2,(z0+z1)/2);g.add(glass);
+  TV.panes=[];const HG=yG-y0,DZ=z1-z0,cy=(y0+yG)/2,cz=(z0+z1)/2;
+  for(const [w,h,x,z,ry,n] of [[2*W,HG,0,z1,0,[0,0,1]],[2*W,HG,0,z0,Math.PI,[0,0,-1]],[DZ,HG,W,cz,Math.PI/2,[1,0,0]],[DZ,HG,-W,cz,-Math.PI/2,[-1,0,0]]]){
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xd6d6d6,transparent:true,opacity:0.05,depthWrite:false,side:THREE.DoubleSide}));
+    p.position.set(x,cy,z);p.rotation.y=ry;p.renderOrder=6;p.userData.n=new V3(...n);p.userData.room=1;g.add(p);TV.panes.push(p);}
   // the water itself: a faint tint up to the waterline, and the waterline drawn round the glass
   const wv=new THREE.Mesh(new THREE.BoxGeometry(2*W-0.01,B.surf-y0,z1-z0-0.01),new THREE.MeshBasicMaterial({color:0xcfcfcf,transparent:true,opacity:0.05,depthWrite:false,side:THREE.BackSide}));
   wv.position.set(0,(y0+B.surf)/2,(z0+z1)/2);wv.renderOrder=5;g.add(wv);
@@ -4351,9 +4357,9 @@ function buildTankBox(){if(TV.box)world.remove(TV.box);const F=B.floor,W=B.hw,y0
   for(const [w,d,x,z] of [[2*W+0.06,0.05,0,z0],[2*W+0.06,0.05,0,z1],[0.05,D0,-W,zc0],[0.05,D0,W,zc0]]){const bar=new THREE.Mesh(new THREE.BoxGeometry(w,0.05,d),rm);bar.position.set(x,yG,z);rim.add(bar);}g.add(rim);
   for(const o of [glass,wv,wl,rim,...rim.children])o.userData.room=1;
   const edges=new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry),new THREE.LineBasicMaterial({color:0x8c8c8c}));edges.position.copy(glass.position);edges.userData.room=1;g.add(edges);
-  const sub=new THREE.Mesh(new THREE.BoxGeometry(2*W-0.004,F-0.02-y0,z1-z0-0.004),flatMat({color:0xdcdcdc}));sub.position.set(0,(y0+F-0.02)/2,(z0+z1)/2);g.add(sub);
+  const sub=new THREE.Mesh(new THREE.BoxGeometry(2*W-0.004,F-0.02-y0,z1-z0-0.004),flatMat({color:0xdcdcdc}));TV.sub=sub;sub.position.set(0,(y0+F-0.02)/2,(z0+z1)/2);g.add(sub);
   const top=new THREE.Mesh(new THREE.PlaneGeometry(2*W,z1-z0),new THREE.MeshBasicMaterial({color:0xb9c9d0,transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide}));
-  top.material.opacity=0.08;top.material.color.set(0xd2d2d2);top.rotation.x=-Math.PI/2;top.position.set(0,B.surf,(z0+z1)/2);g.add(top);
+  top.material.opacity=0.08;top.material.color.set(0xd2d2d2);top.rotation.x=-Math.PI/2;top.position.set(0,B.surf,(z0+z1)/2);g.add(top);TV.top=top;TV.rim=rm;TV.wl=wl;TV.edges=edges;glassTint();
   g.add(buildRoom(F,W,y0,yG,z0,z1));
   g.visible=false;world.add(g);TV.box=g;world.updateMatrixWorld(true);
   TV.c.set(0,(y0+y1)/2,(z0+z1)/2);world.localToWorld(TV.c);
@@ -4652,6 +4658,7 @@ function tankViewCam(dt){TV.t=clamp(TV.t+(TV.on?1:-1)*dt/0.75);TV.zs=damp(TV.zs,
   const o=new V3(Math.sin(TV.yaw)*Math.cos(TV.pitch),Math.sin(TV.pitch),Math.cos(TV.yaw)*Math.cos(TV.pitch)).multiplyScalar(TV.D*TV.zs).add(TV.c);
   {const nr=lerp(0.1,1.5,e);if(Math.abs(camera.near-nr)>0.01){camera.near=nr;camera.updateProjectionMatrix();}}
   camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,TV.c,e));
+  if(TV.panes&&TV.tint){const c=TV.box.worldToLocal(camera.position.clone());for(const p of TV.panes){const near=c.clone().sub(p.position).dot(p.userData.n)>0;p.material.color.copy(near?new THREE.Color(0xe2e2e2):TV.tint);p.material.opacity=near?0.03:TV.tintOp;}}
   if(TV.walls){const W2=TV.walls,c=W2.root.worldToLocal(camera.position.clone());W2.b.visible=c.z>-W2.hz;W2.f.visible=c.z<W2.hz;W2.l.visible=c.x>-W2.hx;W2.r.visible=c.x<W2.hx;}
   return true;}
 $('#tvBtn').onclick=()=>setTankView(true);$('#viewDone').onclick=()=>{if(!$('#waterMenu').hidden){$('#waterMenu').hidden=true;colView(false);}setTankView(false);};$('#tvCols').onclick=()=>openSub('waterMenu');
