@@ -1290,9 +1290,13 @@ function finMotion(rig,dt,sp,turn){const M=rig.fm||(rig.fm={sp:sp,acc:0,brake:0,
   M.str=damp(M.str,clamp(sp/1.0),4,dt);const tg=clamp(-(turn||0)*0.03,-0.14,0.14);M.sv+=((tg-M.side)*70-M.sv*8)*dt;M.side+=M.sv*dt;
   M.pph+=dt*lerp(6,3,M.str)*(1+0.9*M.brake);return M;}
 // the side and belly fins: they scull to hold the fish in place, tuck in when it speeds up, flare out to brake, and open on the inside of a turn
-function pecFins(rig,turn,lagZ){const M=rig.fm;if(!M)return;const tu=clamp((turn||0)*0.03,-0.22,0.22);rig.fins.forEach((f,i)=>{const s=f.userData.s,main=i<2,str=M.str,ph=M.pph+(s>0?0.35:0)+(main?0:1.1);
-  f.rotation.y=(f.userData.spA||0)+s*(lerp(main?0.44:0.28,main?0.12:0.1,str)+M.brake*(main?0.6:0.3)+(main?0.32:0.15)*(1-0.75*str)*Math.sin(ph))+tu*(main?1:0.5);
-  f.rotation.z=(main?0:-0.35)+(0.05+0.1*(1-str))*Math.sin(ph+1.2)+M.brake*0.22+(lagZ||0);});}
+// each one also bends along its length: the root stays firm, the soft rim trails behind the stroke and cups against the water when braking
+function pecFins(rig,turn,lagZ,dt){const M=rig.fm;if(!M)return;dt=Math.min(dt||0.016,0.05);const tu=clamp((turn||0)*0.03,-0.22,0.22);rig.fins.forEach((f,i)=>{const s=f.userData.s,main=i<2,str=M.str,ph=M.pph+(s>0?0.35:0)+(main?0:1.1),U=f.userData;
+  f.rotation.y=(U.spA||0)+s*(lerp(main?0.44:0.28,main?0.12:0.1,str)+M.brake*(main?0.6:0.3)+(main?0.32:0.15)*(1-0.75*str)*Math.sin(ph))+tu*(main?1:0.5);
+  f.rotation.z=(main?0:-0.35)+(0.05+0.1*(1-str))*Math.sin(ph+1.2)+M.brake*0.22+(lagZ||0);
+  const w=U.ry0===undefined?0:(f.rotation.y-U.ry0)/dt;U.ry0=f.rotation.y;U.bv=(U.bv||0)+((clamp(-w*0.05,-0.35,0.35)-(U.bd||0))*90-(U.bv||0)*10)*dt;U.bd=(U.bd||0)+U.bv*dt;
+  const m=f.children[0],g=m&&m.geometry,fl=g&&g.userData.flex;if(!fl)return;const p=g.attributes.position;if(!g.userData.b0)g.userData.b0=p.array.slice();const b=g.userData.b0,a=p.array,cup=M.brake*0.12,rp=0.035*(1-0.6*str);
+  for(let k=0,n=0;k<a.length;k+=3,n++){const q=fl[n],q2=q*q*(3-2*q),y=b[k+1];a[k+2]=b[k+2]+q2*(U.bd*0.32+cup)+q2*q*rp*Math.sin(ph-0.8-q*3+y*6);}p.needsUpdate=true;});}
 function fishWave(ph,amp,bend,t,spd,lag,lagY,arch,jel,fold,st,foldY,rig,dt,turn){arch=arch||0;jel=jel||0;fold=fold||0;st=st||0;foldY=foldY||0;const XH=0.02,XS=0.45;rig=rig||R;
   const M=finMotion(rig,dt,spd,turn),act=clamp(amp/0.22)*0.8+0.2+M.brake*0.6;
   spineStep(rig,dt||0.016,ph,amp,bend,turn||0,fold);const P=rig.sp,o=[0,0,0];
@@ -1303,8 +1307,8 @@ function fishWave(ph,amp,bend,t,spd,lag,lagY,arch,jel,fold,st,foldY,rig,dt,turn)
   for(const g of rig.wave){const p=g.attributes.position,b=g.userData.base0,f=g.userData.flex,kind=g.userData.kind;const FT=(g.userData.flut||0)*(0.35+0.6*(1-slow)+amp*0.8+M.brake*0.5);
     for(let i=0;i<p.count;i++){const x=b[i*3],y0=b[i*3+1],k=clamp((0.3-x)/2.2),y=y0*(1+jel*Math.sin(x*4.5+t*9)*clamp((0.25-x)/0.6));let z=b[i*3+2];
       if(!f){spineAt(P,x,z*(1+0.018*Math.sin(t*2.1)),o);const hz=hinge(sx(o[0]),y+arch*k*k,o[1]);p.setXYZ(i,hz[0],hz[1],hz[2]);continue;}
-      const q=f[i],q2=q*q;let X=x,Y=y+arch*k*k;
-      z+=q*fa*0.85*Math.sin(ph-0.6-q*2.8+y*1.5)+q2*0.05*act*Math.sin(ph*2-0.9-q*6+y*4)+q2*0.012*Math.sin(t*1.3+y*3+x*2)+lag*q2*1.4+q2*M.side*(kind==='tail'?1.4:0.7)+(kind==='dorsal'?q2*0.05*act*Math.sin(ph-q*3+x*4):0);
+      const q=f[i],q2=q*q,bq=q2*(1.5-0.5*q),fx=1+(g.userData.flut||0)*0.7;let X=x,Y=y+arch*k*k;
+      z+=bq*fa*1.05*Math.sin(ph-0.6-q*2.4*fx+y*1.5)+q2*q*0.05*act*fx*Math.sin(ph*2-0.9-q*6*fx+y*4)+q2*0.012*Math.sin(t*1.3+y*3+x*2)+lag*q2*1.4+q2*M.side*(kind==='tail'?1.4:0.7)+(kind==='dorsal'?q2*0.05*act*Math.sin(ph-q*3+x*4):0);
       // flutter: soft ripples that run from the root out to the rim, quicker and finer toward the edge, stronger while swimming
       if(FT){const q3=q2*q;z+=FT*(q2*0.1*Math.sin(ph*1.5-1.2-q*7+y*3.2)+q3*0.055*Math.sin(ph*2.5-1.8-q*12+y*7.5));Y+=FT*q3*0.07*Math.sin(ph*1.3-1-q*6.5+y*4+z*3);}
       if(kind==='tail'){Y+=q2*(-0.07*slow+lagY*0.6+0.05*M.brake)+q*0.02*act*Math.sin(ph-0.8-q*4.5+z*6);X+=q2*(0.05*(1-slow)+0.09*M.brake);z*=1-0.3*M.str*q;}
@@ -1655,12 +1659,12 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
 function itemX(it,items,n){const p=it.on&&(n||0)<4&&items.find(x=>x.id===it.on&&x!==it);return p&&typeof it.ox==='number'?itemX(p,items,(n||0)+1)+it.ox:mapX(it.x);}
 function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}applyTankCols();computeObst();applyLook();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;}}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
-let BIGROCKS=[],OBST=[];const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
+let BIGROCKS=[],OBST=[],OBSTM=[];const _snRay=new THREE.Raycaster();const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
 function computeObst(){OBST=[];if(!ENV)return;world.updateMatrixWorld(true);_wInv.copy(world.matrixWorld).invert();
   for(const o of [...BIGROCKS,...(ITEMS_ON||[])]){_bx.makeEmpty();o.traverse(c=>{if(!c.isMesh)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();
       _m4.multiplyMatrices(_wInv,c.matrixWorld);const b=c.geometry.boundingBox.clone().applyMatrix4(_m4);_bx.union(b);});
     if(_bx.isEmpty())continue;const c=_bx.getCenter(new V3()),h=_bx.getSize(new V3()).multiplyScalar(0.5*0.85);OBST.push({c,h});}
-  declutter();}
+  OBSTM=[];for(const o of [...BIGROCKS,...(ITEMS_ON||[])])o.traverse(c=>{if(c.isMesh&&c.visible)OBSTM.push(c);});declutter();}
 // keep loose pebbles and the scattered stones from sitting inside decorations or piling into each other
 function declutter(){const inside=(x,z,r)=>OBST.find(o=>Math.abs(x-o.c.x)<o.h.x/0.85+r*0.6&&Math.abs(z-o.c.z)<o.h.z/0.85+r*0.6);
   const kept=[];for(const d of DECOS){const p=d.m.position;let hide=!!inside(p.x,p.z,d.r);
@@ -1669,10 +1673,14 @@ function declutter(){const inside=(x,z,r)=>OBST.find(o=>Math.abs(x-o.c.x)<o.h.x/
     const ex=o.h.x/0.85+pb.r,ez=o.h.z/0.85+pb.r,dx=p.x-o.c.x,dz=p.z-o.c.z;
     if(ex-Math.abs(dx)<ez-Math.abs(dz))p.x=o.c.x+Math.sign(dx||1)*ex;else p.z=o.c.z+Math.sign(dz||1)*ez;
     p.x=clamp(p.x,-B.x*0.95,B.x*0.95);p.z=clamp(p.z,-1.4,0.85);}}
-function avoidObst(){const m=0.09;for(const o of OBST){const rx=o.h.x+m,ry=o.h.y+m,rz=o.h.z+m*0.6;
-    const dx=(S.pos.x-o.c.x)/rx,dy=(S.pos.y-o.c.y)/ry,dz=(S.pos.z-o.c.z)/rz,d=Math.hypot(dx,dy,dz);if(d>=1||d<1e-4)continue;
-    const k=1/d;S.pos.set(o.c.x+dx*k*rx,o.c.y+dy*k*ry,o.c.z+dz*k*rz);
-    const nx=dx/rx,ny=dy/ry,nz=dz/rz,nl=Math.hypot(nx,ny,nz),vn=(S.vel.x*nx+S.vel.y*ny+S.vel.z*nz)/nl;if(vn<0){S.vel.x-=vn*nx/nl;S.vel.y-=vn*ny/nl;S.vel.z-=vn*nz/nl;}}}
+// keep a fish out of rocks and decorations: not just its middle but its snout and the base of its tail too (with a little room
+// for the fins), so heads, tails and fins don't slide into things. A fish settled on a piece of furniture to sleep keeps its spot
+function obstPush(pos,vel,head,hl,mid){const fx=Math.cos(head),fz=-Math.sin(head),pts=mid?[[0,0.09]]:[[0,0.11],[0.85,0.08],[-1.05,0.07]];
+  for(const [k,m] of pts)for(const o of OBST){const rx=o.h.x+m,ry=o.h.y+m,rz=o.h.z+m*0.7,px=pos.x+fx*hl*k,pz=pos.z+fz*hl*k;
+    const dx=(px-o.c.x)/rx,dy=(pos.y-o.c.y)/ry,dz=(pz-o.c.z)/rz,d=Math.hypot(dx,dy,dz);if(d>=1||d<1e-4)continue;
+    const q=1/d;pos.x+=o.c.x+dx*q*rx-px;pos.y=o.c.y+dy*q*ry;pos.z+=o.c.z+dz*q*rz-pz;
+    const nx=dx/rx,ny=dy/ry,nz=dz/rz,nl=Math.hypot(nx,ny,nz),vn=(vel.x*nx+vel.y*ny+vel.z*nz)/nl;if(vn<0){vel.x-=vn*nx/nl;vel.y-=vn*ny/nl;vel.z-=vn*nz/nl;}}}
+function avoidObst(){obstPush(S.pos,S.vel,S.heading||0,(R&&R.reach||0.25),!!S.asleep);}
 /* after the fish is posed, lift it so no part of the body or fins goes under the sand (a little dip into the gravel is fine) */
 function keepAboveFloor(){if(!R.g.visible)return;world.updateMatrixWorld(true);_wInv.copy(world.matrixWorld).invert();let lo=1e9;
   R.g.traverse(c=>{if(!c.isMesh||!c.visible||c.userData.proxy)return;_m4.multiplyMatrices(_wInv,c.matrixWorld);const p=c.geometry.attributes.position,st=p.count>600?3:1;
@@ -2161,7 +2169,7 @@ function animate(dt){CUR.mouth=damp(CUR.mouth,0,8,dt);CUR.burst=damp(CUR.burst,0
   S.arch=damp(S.arch||0,clamp(S.vel.y*0.12,-0.08,0.08),4,dt);
   fishWave(S.swimPh,S.amp,clamp(-S.turnRate*0.02,-0.06,0.06)+sway,T,sp,S.finLag*0.5,S.finLagY,S.arch,clamp((S.sqYV||0)*0.03,-0.2,0.2),S.fold||0,S.sqX||0,S.foldY||0,R,dt,S.turnRate||0);
   {R.fins.forEach(f=>{const bx=f.userData.bx;f.position.x=bx<0.45?0.45+(bx-0.45)*(1+(S.sqX||0)):bx;
-});pecFins(R,S.turnRate||0,S.finLag*0.25);}
+});pecFins(R,S.turnRate||0,S.finLag*0.25,dt);}
   // eyes: tiny darting movements and a glance toward what the fish is watching
   S.eyeT=(S.eyeT||0)-dt;if(S.eyeT<=0){S.eyeT=rnd(1.4,4);S.eyeDX=rnd(-0.8,0.8);S.eyeDY=rnd(-0.4,0.4);}
   {const st=growStage()/10;S.grow=S.grow===undefined?st:damp(S.grow,st,1.2,dt);const y=1-S.grow;
@@ -3044,7 +3052,11 @@ sn.u=nu;sn.v=nv;
       if(k<-0.3&&dp/-k<0.1)cA=Math.max(0.004,dp/-k);else if(k>0.3&&dp/k<0.1)cB=Math.max(0.004,dp/k);}
     u.head.rotation.set(0,sn.hy,sn.hp);u.pose(o,st,sn.ph,sn.mv,dt,sn.trate,kk,cA,cB);
     // eye stalks sway, each a little out of step, and shrink right down when it's startled
-    u.eyes.forEach((e,i)=>{e.scale.y=Math.max(0.05,sn.eyeK*o);e.rotation.x=(i?-0.35:0.35)*(1+hi*0.5)+Math.sin(sn.ph*(1.3+hi*3)+i*1.7)*(0.18+hi*0.2);e.rotation.z=-0.45+Math.sin(sn.ph*0.9+i)*0.15;});
+    // eye stalks pull in where they'd touch a rock or a piece of furniture, the way a real snail's do
+    if(!sn.eyeL)sn.eyeL=[1,1];sn.eyeRT=(sn.eyeRT||Math.random()*0.15)-dt;if(sn.eyeRT<=0&&OBSTM.length){sn.eyeRT=0.15;u.eyes.forEach((e,i)=>{let L=e.userData.len;if(L===undefined){const bb=new THREE.Box3();e.traverse(c=>{if(c.isMesh){if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();bb.union(c.geometry.boundingBox.clone().applyMatrix4(c.matrix));}});L=e.userData.len=bb.isEmpty()?0.1:bb.max.y;}
+      e.updateMatrixWorld(true);const o0=e.getWorldPosition(new V3()),ax=new V3(0,1,0).applyMatrix4(e.matrixWorld).sub(o0),wl=ax.length()/Math.max(0.05,e.scale.y)*L*1.25;_snRay.set(o0,ax.normalize());_snRay.far=wl;
+      const h=_snRay.intersectObjects(OBSTM,false)[0];e.userData.lim=h?clamp(h.distance/wl-0.05,0.08,1):1;});}
+    u.eyes.forEach((e,i)=>{const lm=e.userData.lim===undefined?1:e.userData.lim;sn.eyeL[i]=damp(sn.eyeL[i],lm,lm<sn.eyeL[i]?14:1.5,dt);e.scale.y=Math.max(0.05,sn.eyeK*o*sn.eyeL[i]);e.rotation.x=(i?-0.35:0.35)*(1+hi*0.5)+Math.sin(sn.ph*(1.3+hi*3)+i*1.7)*(0.18+hi*0.2);e.rotation.z=-0.45+Math.sin(sn.ph*0.9+i)*0.15;});
     u.feel.forEach((e,i)=>{e.scale.y=Math.max(0.05,(0.4+0.6*sn.eyeK)*o);e.rotation.x=(i?-0.5:0.5)+Math.sin(sn.ph*2+i)*0.15;});
     // the shell rides on the hump, rocking as the foot moves, wobbling when it ducks in, tipping as the body goes round a corner
     const tl=u.J.tilt||0;u.sh.rotation.z=tl+Math.sin(sn.ph*2.5)*0.03*sn.mv+Math.sin(sn.wob*28)*0.12*sn.wob;u.sh.rotation.x=Math.sin(sn.wob*23)*0.08*sn.wob;
@@ -3685,7 +3697,7 @@ function wDraw(){const L=wLook(),COLS=[LOOK_COLORS.black,LOOK_COLORS.chocolate,L
   $('#wClr').onclick=()=>{hist.push(cx.getImageData(0,0,240,384));cx.clearRect(0,0,240,384);};
   $('#wDBack').onclick=openWorry;
   $('#wDDone').onclick=()=>{const d=cx.getImageData(0,0,240,384).data;let any=false;for(let k=3;k<d.length;k+=16)if(d[k]){any=true;break;}
-    if(any){const sm=document.createElement('canvas');sm.width=120;sm.height=192;sm.getContext('2d').drawImage(cv,0,0,120,192);save.wdoll={img:sm.toDataURL('image/png')};}else save.wdoll={};ftouch('wdoll');persist();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;pipSync();}openWorry();};}
+    if(any){const sm=document.createElement('canvas');sm.width=120;sm.height=192;sm.getContext('2d').drawImage(cv,0,0,120,192);save.wdoll={img:sm.toDataURL('image/png'),pos:save.wdoll&&save.wdoll.pos};}else save.wdoll={pos:save.wdoll&&save.wdoll.pos};ftouch('wdoll');persist();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;pipSync();}openWorry();};}
 // Pip in the tank: a small 3D doll standing on the sand while it holds your worry. Its body is one soft white shape (head 1 : body 1.5);
 // the face and whatever hair and clothes you drew are laid onto it from the front, so it looks like the doll you made.
 let PIP=null,WG=null;
@@ -3709,7 +3721,7 @@ function pipMesh(){const tex=pipTex(),mat=flatMat({map:tex});mat.defines={FISHLI
 function pipSize(){return FISHL*FSZ*youth(growStage()).size*0.5/64;}
 // show Pip standing on the sand whenever a worry is being kept (made when you hand it over, or when the game opens next)
 function pipSync(){const W=wLoad(),want=!!W&&!VISIT&&!!ENV;if(want&&!PIP){const g=pipMesh(),k=pipSize();g.scale.setScalar(k);
-    const side=(save.tank.pileSide||1)*-1;g.position.set(side*B.x*0.55,B.floor+0.01,0.38);g.rotation.y=-side*0.35;world.add(g);PIP={g,t:Math.random()*6};}
+    const side=(save.tank.pileSide||1)*-1,ps=save.wdoll&&save.wdoll.pos;g.position.set(ps?clamp(mapX(ps[0]),-B.x*0.92,B.x*0.92):side*B.x*0.55,B.floor+0.01,0.38);const ry=ps?clamp(-ps[0]*XU*0.25,-0.35,0.35):-side*0.35;g.rotation.y=ry;world.add(g);PIP={g,t:Math.random()*6,ry};}
   else if(!want&&PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;}}
 // hand mode: pick Pip up and carry it about the tank; let go and it drifts back down to the sand, turning a little, with a small bump
 // on landing; a tap makes it hop
@@ -3717,11 +3729,11 @@ const _pipPl=new THREE.Plane(new V3(0,0,1),0);
 function pipTick(dt){if(!PIP)return;PIP.t+=dt;if(WG)return;const g=PIP.g,p=g.position,F=B.floor+0.01;
   if(ptr.down&&ptr.onPip&&ptr.moved>6&&tool==='hand'){_pipPl.constant=-p.z;const q=new V3();if(ray.ray.intersectPlane(_pipPl,q)){q.y-=pipSize()*40;
       q.x=clamp(q.x,-B.x*0.92,B.x*0.92);q.y=clamp(q.y,F,B.ymax-0.25);const vx=(q.x-p.x)/Math.max(dt,1e-3);p.lerp(q,1-Math.exp(-dt*12));
-      PIP.sw=damp(PIP.sw||0,clamp(-vx*0.08,-0.6,0.6),6,dt);g.rotation.z=PIP.sw+Math.sin(PIP.t*3)*0.04;PIP.air=true;PIP.vy=0;
+      PIP.sw=damp(PIP.sw||0,clamp(-vx*0.05,-0.28,0.28),6,dt);g.rotation.z=PIP.sw+Math.sin(PIP.t*3)*0.03;g.rotation.y=damp(g.rotation.y,clamp(-p.x*0.25,-0.35,0.35),5,dt);PIP.air=true;PIP.vy=0;PIP.moved=true;
       if(Math.random()<dt*3)bubble(p.clone().add(new V3(0,pipSize()*50,0.02)),rnd(0.008,0.016));if(S&&S.pos.distanceTo(p)<2)S.faceT=p.clone();}
     return;}
-  if(PIP.air){PIP.vy=damp(PIP.vy||0,-0.35,2.2,dt);p.y+=PIP.vy*dt;PIP.sw=damp(PIP.sw||0,0,2,dt);g.rotation.z=PIP.sw+Math.sin(PIP.t*1.6)*0.12;g.rotation.y+=dt*0.4;
-    if(p.y<=F){p.y=F;if(PIP.vy<-0.12){PIP.vy=-PIP.vy*0.25;}else{PIP.air=false;PIP.vy=0;}}return;}
+  if(PIP.air){PIP.vy=damp(PIP.vy||0,-0.35,2.2,dt);p.y+=PIP.vy*dt;PIP.sw=damp(PIP.sw||0,0,2,dt);g.rotation.z=PIP.sw+Math.sin(PIP.t*1.6)*0.07;g.rotation.y=damp(g.rotation.y,clamp(-p.x*0.25,-0.35,0.35)+0.12*Math.sin(PIP.t*0.8),2,dt);
+    if(p.y<=F){p.y=F;if(PIP.vy<-0.12){PIP.vy=-PIP.vy*0.25;}else{PIP.air=false;PIP.vy=0;if(PIP.moved){PIP.moved=false;save.wdoll={...(save.wdoll||{}),pos:[+(p.x/XU).toFixed(3)]};ftouch('wdoll');persist();}}}return;}
   g.rotation.z=damp(g.rotation.z,Math.sin(PIP.t*0.9)*0.035,4,dt);p.y=F;}
 function hitPip(){return !!PIP&&ray.intersectObject(PIP.g,true).length>0;}
 function pipPoke(){if(!PIP||WG)return;PIP.air=true;PIP.vy=0.55;if(!pipPoke.told){pipPoke.told=1;toast(WD_NAME+' is keeping your worry till morning',2.4);}}
@@ -3855,7 +3867,7 @@ function swimRig(f,F,dt,i,sp,hs,faceT,curl,night,pitchAdd){
      f.g.rotation.set((f.roll||0)+A*0.15*Math.sin(f.ph+0.6),f.head,f.pitch+0.02*Math.sin(T*0.9+i));headYaw(F.inner,-A*0.22*Math.sin(f.ph+0.3)+f.fold*0.15);
      const sway=0.025*Math.sin(T*0.55+i)+0.015*Math.sin(T*1.3+1+i);
      fishWave(f.ph,A,clamp(-tr*0.02,-0.06,0.06)+sway,T,sp,0,0,f.arch,clamp((f.sqYV||0)*0.03,-0.2,0.2),f.fold,0,f.foldY,F,dt,tr||0);
-     pecFins(F,tr||0,0);}}
+     pecFins(F,tr||0,0,dt);}}
 // food your fish leaves (it's full, or it's busy with another piece for a while) gets eaten by the friend fish: each leftover goes to
 // the nearest friend that's free, which swims over and gulps it
 function claimLeftovers(){const full=pet().s.food>=99,mine=nearestFood();FRIENDS.forEach(f=>{if(f.fd&&!foods.includes(f.fd))f.fd=null;});
@@ -3917,7 +3929,7 @@ function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;danceTick(dt);if(DANCE.
     f.flickT=(f.flickT===undefined?rnd(5,12):f.flickT)-dt;
     if(f.flickT<=0){f.flickT=rnd(8,16);if(!night&&!f.rx&&!led&&!it){f.flick=1;f.flickDir=Math.random()<0.5?-1:1;fSquish(f,4.5);const a=f.head+f.flickDir*rnd(0.8,1.5);f.vel.x+=Math.cos(a)*0.7;f.vel.z+=-Math.sin(a)*0.4;f.vel.y+=rnd(-0.15,0.2);f.burst=1;}}
     f.flick=damp(f.flick||0,0,3.2,dt);f.burst=damp(f.burst||0,0,4,dt);const curl=(f.flickDir||1)*0.34*Math.sin(Math.PI*clamp(1-f.flick))*f.flick*2.2;
-    f.pos.addScaledVector(f.vel,dt);f.pos.x=clamp(f.pos.x,-B.x*0.9,B.x*0.9);f.pos.y=clamp(f.pos.y,B.ymin,B.ymax);f.pos.z=clamp(f.pos.z,-1.4,0.7);
+    f.pos.addScaledVector(f.vel,dt);f.pos.x=clamp(f.pos.x,-B.x*0.9,B.x*0.9);f.pos.y=clamp(f.pos.y,B.ymin,B.ymax);f.pos.z=clamp(f.pos.z,-1.4,0.7);if(!night&&!DANCE)obstPush(f.pos,f.vel,f.head||0,(R&&R.reach||0.25)*(f.Y?f.Y.size:1),false);
     const sp=f.vel.length(),hs=Math.hypot(f.vel.x,f.vel.z);
     if(it&&IACT.k==='boop'&&!IACT.done&&L<0.25)faceT=S.pos;
     if(faceT){const fx=faceT.x-f.pos.x,fz=faceT.z-f.pos.z;if(Math.hypot(fx,fz)>0.05)f.wantH=Math.atan2(-fz,fx);}else if(hs>0.12)f.wantH=Math.atan2(-f.vel.z,f.vel.x);
