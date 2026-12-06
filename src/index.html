@@ -1750,7 +1750,7 @@ function keepAboveFloor(){if(!R.g.visible)return;world.updateMatrixWorld(true);_
   if(!touch&&S.onGround)S.leftGround=T;
   S.onGround=touch;S.ground=lerp(S.ground||0,touch?1:0,touch?0.12:0.2);}
 // height of the rippled sand bed at a point (same formula the sand mesh is built from), so things crawling on it ride on top instead of sinking in
-const sandAt=(x,z)=>{const zl=z+0.3;return B.floor+0.025*Math.sin(x*5+Math.sin(zl*2.2)*2)+0.03*n3(x*1.5,0,zl*1.5);};
+const sandAt=(x,z)=>{const zl=z-1.2;/* the sand mesh sits 1.2 forward */return B.floor+0.025*Math.sin(x*5+Math.sin(zl*2.2)*2)+0.03*n3(x*1.5,0,zl*1.5);};
 function buildEnv(){
   const e=new THREE.Group();PEBBLES=[];DECOS=[];ribbons.length=0;ferns.length=0;
   const F=B.floor,span=B.hw+1.6;
@@ -2841,13 +2841,13 @@ function rugTex(kind){const c=document.createElement('canvas');c.width=512;c.hei
     x.lineWidth=1.1;for(let i=0;i<9;i++){const ax=60+i*(W-120)/8;for(const [by,d] of [[H-34,-1],[34,1]]){x.beginPath();x.moveTo(ax-9,by);x.lineTo(ax-9,by+d*10);x.quadraticCurveTo(ax-9,by+d*20,ax,by+d*25);x.quadraticCurveTo(ax+9,by+d*20,ax+9,by+d*10);x.lineTo(ax+9,by);x.stroke();}}
     x.beginPath();x.moveTo(W/2,H/2-22);x.lineTo(W/2+14,H/2);x.lineTo(W/2,H/2+22);x.lineTo(W/2-14,H/2);x.closePath();x.stroke();x.fillStyle='#a68b96';x.beginPath();x.arc(W/2,H/2,2.5,0,7);x.fill();}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
-function rugMake(kind,w,d){const g=new THREE.Group(),top=new THREE.Mesh(kind==='mcm'?new THREE.CircleGeometry(0.5,48,0,Math.PI*2):new THREE.PlaneGeometry(1,1,28,18),flatMat({map:rugTex(kind),transparent:kind==='mcm',alphaTest:kind==='mcm'?0.5:0,side:THREE.DoubleSide}));
+function rugMake(kind,w,d){const g=new THREE.Group(),top=new THREE.Mesh(kind==='mcm'?new THREE.PlaneGeometry(1,1,28,28):new THREE.PlaneGeometry(1,1,28,18),flatMat({map:rugTex(kind),transparent:kind==='mcm',alphaTest:kind==='mcm'?0.5:0,side:THREE.DoubleSide}));
   if(kind==='mcm'){const pg=new THREE.PlaneGeometry(1,1,28,18),t=rugTex('mcm');top.geometry=pg;}
   top.rotation.x=-Math.PI/2;top.scale.set(w,d,1);top.position.y=0.006;top.userData.rugTop=1;top.geometry.userData.p0=top.geometry.attributes.position.array.slice();g.add(top);return g;}
 // a rug follows the sand under it, so the little dunes never poke through it
 function drapeRug(g){const top=g.children.find(c=>c.userData.rugTop);if(!top)return;const fr=g.parent||world;g.updateMatrixWorld(true);fr.updateMatrixWorld(true);
   const P=top.geometry.attributes.position,p0=top.geometry.userData.p0,v=new V3();
-  for(let i=0;i<P.count;i++){v.set(p0[i*3],p0[i*3+1],0);top.localToWorld(v);fr.worldToLocal(v);let y=v.y;try{y=sandAt(v.x,v.z)+0.008;}catch(e){}v.y=y;fr.localToWorld(v);top.worldToLocal(v);P.setXYZ(i,p0[i*3],p0[i*3+1],v.z);}
+  for(let i=0;i<P.count;i++){v.set(p0[i*3],p0[i*3+1],0);top.localToWorld(v);fr.worldToLocal(v);let y=v.y;try{y=sandAt(v.x,v.z)+0.014;}catch(e){}v.y=y;fr.localToWorld(v);top.worldToLocal(v);P.setXYZ(i,p0[i*3],p0[i*3+1],v.z);}
   P.needsUpdate=true;top.geometry.computeBoundingBox();top.geometry.computeBoundingSphere();}
 function decoScale(d,g){const t=DSIZE[d.id]||(d.month&&/gem/.test(d.id)?{h:0.36}:d.month?{w:0.34}:CRYSTALS.includes(d)?{h:0.42}:null);if(!t)return 1.8*(d.sc||1);
   let n=_DNAT[d.id];if(!n){const s0=g.scale.x,p=g.position.clone(),r=g.rotation.clone();g.scale.setScalar(1);g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
