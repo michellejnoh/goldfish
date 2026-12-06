@@ -185,7 +185,13 @@ p.small,.note,.sheet p,#toast,#hint,.tourtip,.gbtn small{text-wrap:balance}
 #polaroid.out .pol{transition:transform .35s,opacity .35s;transform:rotate(-10deg) scale(.7) translateY(-30px);opacity:0}
 #tour{position:fixed;inset:0;z-index:9}#tour.pass{pointer-events:none}#tour.pass .tip{pointer-events:auto}
 #jBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;gap:2px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:8px;padding:3px 6px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-#jBar[hidden],#vJelly[hidden]{display:none}body.viewing #visitBar{display:none}
+#jBar[hidden],#vJelly[hidden]{display:none}
+#jHome[hidden]{display:none}body.jmode .ui.jui{display:flex}body.jmode #viewBar,body.jmode #jBar{display:none}
+.jui{--ink:#efe9df;--dim:#8f98a3;--soft:#c3cad2;color:var(--ink)}
+#jNameH{font:400 40px/1 var(--pt);letter-spacing:0;color:var(--ink);background:transparent;border:0;padding:0;margin:0;width:100%;pointer-events:none}
+#jcap{margin:0;font-size:17px;color:var(--soft)}#jHome .side .icon{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--ink)}
+#jlamp{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity .8s;background:radial-gradient(ellipse 110% 60% at 50% 110%,rgba(var(--lampc,255,236,206),.95),rgba(var(--lampc,255,236,206),.35) 45%,rgba(var(--lampc,255,236,206),0) 100%)}
+#jdark{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:#05070b;transition:opacity .8s}body.jpick #viewBar,body.jpick #jBar,body.jpick #tour{visibility:hidden}body.viewing #visitBar{display:none}
 #vJelly{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;align-items:center;gap:6px;white-space:nowrap;font:inherit;font-size:19px;color:#33302b;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:0;border-radius:8px;padding:7px 16px;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}#jBar button{white-space:nowrap;font:inherit;font-size:19px;color:#33302b;background:none;border:0;padding:6px 14px;cursor:pointer}
 #tour .arrow{position:fixed;left:0;top:0;width:0;height:0;transition:transform .35s ease;pointer-events:none}
 #tour .arrow svg{position:absolute;left:-44px;top:-12px;animation:tourNudge 1s ease-in-out infinite}
@@ -484,6 +490,8 @@ body.lookdock #viewArrows{display:flex}
     <div class="row2"><span></span><button type="button" class="go" id="giftInClose">close</button></div>
   </div>
 </div>
+<div id="jlamp" aria-hidden="true"></div><div id="jdark" aria-hidden="true"></div>
+<div id="jHome" hidden><div class="ui top jui"><div class="who"><input id="jNameH" readonly aria-label="Jellyfish name" tabindex="-1"><p id="jcap"></p></div><div class="side"><button type="button" class="icon" id="jHomeBack" aria-label="Back to the goldfish"><svg viewBox="0 0 26 22" width="28" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 11c2.6-3.8 5.8-5.4 9.3-5.2 3.5.2 5.9 2.3 6.7 5.2-.8 2.9-3.2 5-6.7 5.2-3.5.2-6.7-1.4-9.3-5.2zM7 11L2.6 7.4v7.2z"/></svg><span>goldfish</span></button></div></div><div class="ui bottom jui"><nav class="tools" id="jTools" aria-label="Jellyfish tools"></nav></div></div>
 <button type="button" id="vJelly" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0c-1.2.8-2.3-.3-3.5.4-1.2-.8-2.3.3-3.5-.4-1.2.7-2.3-.4-3.5.4C7.3 11.7 6.2 12.8 5 12z"/><path d="M9 13c0 3-1 4 0 7M12 13c0 3 1 5 0 8M15 13c0 3 1 4 0 7"/></svg><span id="vJellyT">jellyfish</span> ›</button>
 <div id="jBar" hidden><button type="button" id="jGo">jellyfish ›</button><button type="button" id="jBack">‹ goldfish</button><button type="button" id="jFood">food</button><button type="button" id="jPlay">play</button></div>
 <div id="viewBar" hidden><p id="viewHint">drag to turn · pinch to zoom</p><span class="zoombtns"><button type="button" class="icon" id="tvOut" aria-label="Zoom out">−</button><button type="button" class="icon" id="tvIn" aria-label="Zoom in">+</button></span><button type="button" class="go" id="tvCols">colors</button><button type="button" class="go" id="viewDone">close</button></div>
@@ -725,7 +733,7 @@ body.lookdock #viewArrows{display:flex}
 <script>
 /* ================= language: English / 한국어 =================
    The UI is written in English; in Korean mode every text node and label is swapped through this table as it appears. */
-const KO={'your jellyfish has its own tank on the desk · open tank view':'해파리는 책상 위 자기 어항에 살아요 · 어항 보기를 열어요','tap the round tank on the desk':'책상 위 둥근 어항을 탭해요','feed it or play with it · it grows a little every day':'먹이를 주거나 놀아 줘요 · 매일 조금씩 자라요','tap here when done':'다 봤으면 여기를 탭','jellyfish ›':'해파리 ›','‹ goldfish':'‹ 금붕어','play':'놀기','1 / 3':'1 / 3','2 / 3':'2 / 3','small photo frame':'작은 액자','medium photo frame':'중간 액자','large photo frame':'큰 액자','photo frame':'액자','photo frames':'액자','frame borders':'액자 테두리','choose a photo':'사진 고르기','place on the glass':'유리에 걸기','border':'테두리','oak':'오크','gilded':'금박','white':'흰색','ink':'먹색','plain':'기본','owned':'보유','parlor rug':'응접실 러그','oval rug':'타원 러그','cathedral rug':'성당 러그','seasonal':'시즌','event':'이벤트','couldn\u2019t reach the online save · try again':'온라인 저장에 연결 못 했어요 · 다시 시도','pure luck · winner gets a ring':'순전히 운 · 이기면 반지','muted':'음소거','more · alerts, worry doll, photo and sound':'더보기 · 알림, 걱정인형, 사진, 소리','objects':'오브젝트','pets':'동물','pebbles':'자갈','glass':'유리','colors':'색','gray':'회색','water':'물','background':'배경','gravel':'자갈','plants':'수초','color, pattern, fins, skin, friends’ fish':'색, 무늬, 지느러미, 스킨, 친구 물고기','colors, night lamp, snails, jellyfish':'색, 무드등, 달팽이, 해파리','water, background, gravel, plants':'물, 배경, 자갈, 수초','alerts':'알림','daily':'출석','friends':'친구','decorate':'꾸미기','view':'보기','missions':'미션','left':'왼쪽','right':'오른쪽','{n} ate your worry overnight!':'걱정이 밤새 물고기에게 먹혔어요!','worry doll':'걱정인형','dress up':'꾸미기','hair':'머리','clothes':'옷','face':'표정','jellyfish':'해파리','pick one and give it a name':'한 마리 골라서 이름을 지어 주세요','a new friend for your tank':'어항의 새 친구','a jellyfish can join your tank':'이제 해파리를 키울 수 있어요','welcome':'환영해','name':'이름','young':'아기','growing':'자라는 중','grown':'다 컸어요',' · grows a little every day and with each feeding':' · 매일, 먹이를 줄 때마다 조금씩 자라요','pebbles while you were away':'없는 동안 모인 조약돌','my fish':'내 물고기','color, pattern, fins, skin, friends’ fish':'색, 무늬, 지느러미, 스킨, 친구 물고기, 달팽이','water & night lamp':'물 색 · 무드등','already sent':'이미 보냈어요','from friends':'친구에게 받은 것','gifts only · tap one, then place it':'선물 전용 · 고른 뒤 놓아요','message bottle':'편지 병','paper boat':'종이배','coral bouquet':'산호 꽃다발','bead bracelet':'구슬 팔찌','heart stone':'하트 돌','little mailbox':'작은 우체통','little fish':'작은 물고기','snacks & a little fish like yours':'간식 · 나를 닮은 작은 물고기','found':'찾은 것','ruins':'유적','decoration · tap one, then place it in their tank':'장식 · 고른 뒤 친구 어항에 놓아요','furniture':'가구','victorian':'빅토리안','gothic revival':'고딕 리바이벌','velvet chaise':'벨벳 긴의자','parlor table':'응접 탁자','balloon-back chair':'풍선 등받이 의자','oil lamp':'오일 램프','curio cabinet':'진열장','arched high-back chair':'아치 등받이 의자','lancet bookcase':'뾰족창 책장','iron candelabra':'철 촛대','rose window screen':'장미창 가리개','trefoil side table':'세잎 사이드 테이블','feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','ruins':'유적','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','a treasure a day on the sand · a full set earns a prize · repeats +15':'매일 모래 위 보물 하나 · 세트를 다 모으면 선물 · 중복은 +15','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','add your real name · keeps your account yours':'실명도 입력 · 내 계정을 지켜요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
+const KO={'feed it, clean and play, just like your goldfish':'금붕어처럼 먹이 주고, 청소하고, 놀아 줘요','tap the jellyfish to visit its tank':'해파리를 탭해서 어항으로 가요','your jellyfish has its own tank · open more':'해파리는 자기 어항이 있어요 · more를 열어요','drag to lead · tap to poke':'드래그로 이끌기 · 탭해서 톡','tap to drop brine shrimp':'탭해서 먹이 주기','wipe the glass':'유리를 닦아요','tap to stir the water':'탭해서 물 휘젓기','sparkling clean':'반짝반짝','asleep · glowing softly':'자는 중 · 은은하게 빛나요','eating':'먹는 중','spotted food':'먹이를 발견했어요','the glass is smudged · try clean':'유리가 뿌예요 · 청소해 봐요','drifting':'둥실둥실','wake':'깨우기','clean':'청소','sleep':'잠','hand':'손','goldfish':'금붕어','your jellyfish has its own tank on the desk · open tank view':'해파리는 책상 위 자기 어항에 살아요 · 어항 보기를 열어요','tap the round tank on the desk':'책상 위 둥근 어항을 탭해요','feed it or play with it · it grows a little every day':'먹이를 주거나 놀아 줘요 · 매일 조금씩 자라요','tap here when done':'다 봤으면 여기를 탭','jellyfish ›':'해파리 ›','‹ goldfish':'‹ 금붕어','play':'놀기','1 / 3':'1 / 3','2 / 3':'2 / 3','small photo frame':'작은 액자','medium photo frame':'중간 액자','large photo frame':'큰 액자','photo frame':'액자','photo frames':'액자','frame borders':'액자 테두리','choose a photo':'사진 고르기','place on the glass':'유리에 걸기','border':'테두리','oak':'오크','gilded':'금박','white':'흰색','ink':'먹색','plain':'기본','owned':'보유','parlor rug':'응접실 러그','oval rug':'타원 러그','cathedral rug':'성당 러그','seasonal':'시즌','event':'이벤트','couldn\u2019t reach the online save · try again':'온라인 저장에 연결 못 했어요 · 다시 시도','pure luck · winner gets a ring':'순전히 운 · 이기면 반지','muted':'음소거','more · alerts, worry doll, photo and sound':'더보기 · 알림, 걱정인형, 사진, 소리','objects':'오브젝트','pets':'동물','pebbles':'자갈','glass':'유리','colors':'색','gray':'회색','water':'물','background':'배경','gravel':'자갈','plants':'수초','color, pattern, fins, skin, friends’ fish':'색, 무늬, 지느러미, 스킨, 친구 물고기','colors, night lamp, snails, jellyfish':'색, 무드등, 달팽이, 해파리','water, background, gravel, plants':'물, 배경, 자갈, 수초','alerts':'알림','daily':'출석','friends':'친구','decorate':'꾸미기','view':'보기','missions':'미션','left':'왼쪽','right':'오른쪽','{n} ate your worry overnight!':'걱정이 밤새 물고기에게 먹혔어요!','worry doll':'걱정인형','dress up':'꾸미기','hair':'머리','clothes':'옷','face':'표정','jellyfish':'해파리','pick one and give it a name':'한 마리 골라서 이름을 지어 주세요','a new friend for your tank':'어항의 새 친구','a jellyfish can join your tank':'이제 해파리를 키울 수 있어요','welcome':'환영해','name':'이름','young':'아기','growing':'자라는 중','grown':'다 컸어요',' · grows a little every day and with each feeding':' · 매일, 먹이를 줄 때마다 조금씩 자라요','pebbles while you were away':'없는 동안 모인 조약돌','my fish':'내 물고기','color, pattern, fins, skin, friends’ fish':'색, 무늬, 지느러미, 스킨, 친구 물고기, 달팽이','water & night lamp':'물 색 · 무드등','already sent':'이미 보냈어요','from friends':'친구에게 받은 것','gifts only · tap one, then place it':'선물 전용 · 고른 뒤 놓아요','message bottle':'편지 병','paper boat':'종이배','coral bouquet':'산호 꽃다발','bead bracelet':'구슬 팔찌','heart stone':'하트 돌','little mailbox':'작은 우체통','little fish':'작은 물고기','snacks & a little fish like yours':'간식 · 나를 닮은 작은 물고기','found':'찾은 것','ruins':'유적','decoration · tap one, then place it in their tank':'장식 · 고른 뒤 친구 어항에 놓아요','furniture':'가구','victorian':'빅토리안','gothic revival':'고딕 리바이벌','velvet chaise':'벨벳 긴의자','parlor table':'응접 탁자','balloon-back chair':'풍선 등받이 의자','oil lamp':'오일 램프','curio cabinet':'진열장','arched high-back chair':'아치 등받이 의자','lancet bookcase':'뾰족창 책장','iron candelabra':'철 촛대','rose window screen':'장미창 가리개','trefoil side table':'세잎 사이드 테이블','feed':'먹이','wipe glass':'유리 닦기','catch lure':'미끼 잡기','say hi':'인사','lead (s)':'끌고 다니기(초)','tricks':'묘기','stone bumps':'돌 툭툭','heap pebbles':'돌 쌓기','all needs 60+':'모든 상태 60+','nap 1 min':'1분 낮잠','all three':'셋 다','flakes eaten':'먹은 먹이','lure catches':'미끼 잡기','heap size':'돌무더기','smudges wiped':'닦은 얼룩','days in a row':'연속 접속','treasures found':'찾은 보물','Stamps and treasures':'출석과 보물','sweep a finger over stickers to peel them off':'손가락으로 스티커 위를 쓸면 떼어져요','clear all':'모두 떼기','tap again to clear all':'한 번 더 누르면 모두 떼요','eraser':'지우개','january':'1월','february':'2월','march':'3월','april':'4월','may':'5월','june':'6월','july':'7월','august':'8월','september':'9월','october':'10월','november':'11월','december':'12월','stamps & treasures':'출석 · 보물','a stamp each day, a treasure on the sand':'매일 도장 하나, 모래 위 보물 하나','daily':'데일리','stamps':'도장','treasures':'보물','ruins':'유적','sign in to collect stamps and treasures':'로그인하면 도장과 보물을 모을 수 있어요','put away':'치우기','place in tank':'어항에 놓기','gem':'보석','starfish':'불가사리','shells':'조개','sea glass':'바다유리','little lost things':'잃어버린 작은 것들','a treasure a day on the sand · a full set earns a prize · repeats +15':'매일 모래 위 보물 하나 · 세트를 다 모으면 선물 · 중복은 +15','7 stamps · this month’s gem is yours':'도장 7개 · 이번 달 보석을 받았어요','14 stamps · a pouch of 50 pebbles':'도장 14개 · 조약돌 50개','21 stamps · this month’s starfish is yours':'도장 21개 · 이번 달 불가사리를 받았어요','28 stamps · a chest of 100 pebbles':'도장 28개 · 조약돌 100개','stone arch':'돌 아치','old columns':'오래된 기둥','little shipwreck':'작은 난파선','giant clam':'대왕조개','sea glass lantern':'바다유리 랜턴','treasure chest':'보물 상자','scallop':'가리비','spiral shell':'소라','cowrie':'개오지','cone shell':'청자고둥','little clam':'작은 조개','sand dollar':'연잎성게','green sea glass':'초록 바다유리','amber sea glass':'호박색 바다유리','frosted sea glass':'뿌연 바다유리','aqua sea glass':'물빛 바다유리','cobalt sea glass':'코발트 바다유리','lavender sea glass':'라벤더 바다유리','marble':'구슬','button':'단추','old key':'오래된 열쇠','old coin':'옛날 동전','tiny bottle':'작은 병','tiny anchor':'작은 닻','January':'1월','February':'2월','March':'3월','April':'4월','May':'5월','June':'6월','July':'7월','August':'8월','September':'9월','October':'10월','November':'11월','December':'12월','your fish is a cracker right now · crackers can\u2019t duel':'내 물고기는 지금 크래커예요 · 크래커는 결투할 수 없어요','my friends':'내 친구','everyone':'전체','search username':'아이디 검색','admin':'관리자','add':'신청','accept':'수락','requested':'신청함','wants to be friends':'친구 신청','one more thing':'잠깐만요','Please enter your real name. We need it to keep your account secure.':'본명을 입력해 주세요. 계정 보안 강화를 위해 필요해요.','your real name':'본명','only your friends can see it':'친구에게만 보여요','use another account':'다른 계정 사용','please type your real name':'본명을 입력해 주세요','that doesn’t match the name on this account':'이 계정의 본명과 맞지 않아요','add your real name · keeps your account yours':'실명도 입력 · 내 계정을 지켜요','no friends yet · find keepers under “everyone”':'아직 친구가 없어요 · “전체”에서 찾아보세요','no friends match':'맞는 친구가 없어요','no keepers match':'맞는 키퍼가 없어요','loading…':'불러오는 중…','the full list needs the new database rules':'전체 목록을 보려면 새 데이터베이스 규칙이 필요해요','couldn’t load the list of keepers':'키퍼 목록을 불러오지 못했어요','friend requests need the new database rules':'친구 신청에는 새 데이터베이스 규칙이 필요해요','couldn’t send the request':'신청을 보내지 못했어요','leave a note':'쪽지 남기기',
 
 'blub':'뻐끔','blub blub':'뻐끔뻐끔','ok':'응','nom':'냠','nom nom':'냠냠','munch':'오물오물','mm':'음',
 'hand':'손','food':'먹이','wash':'청소','toy':'장난감','sleep':'재우기','wake':'깨우기',
@@ -2340,13 +2348,12 @@ $('#tour').addEventListener('click',e=>{if(tourI<0&&jtutTick.on){if(e.target.id=
 function jtutOn(){return !!(save.jelly&&!VISIT&&USER&&!(save.tut&&save.tut.jelly));}
 function jtutDone(){if(!save.jelly)return;save.tut=save.tut||{};if(!save.tut.jelly){save.tut.jelly=1;persist();}jtutHide();}
 function jtutHide(){if(jtutTick.on){jtutTick.on=0;$('#tour').hidden=true;$('#tour').classList.remove('pass');}}
-function jtutTick(){if(tourI>=0)return;if(!jtutOn()){jtutHide();return;}let r,txt,st;
-  if(!TV.on){const b=$('#tvBtn');if(document.querySelector('.sheet:not([hidden])')||!b||!b.offsetParent||document.body.classList.contains('editing')){jtutHide();return;}st=0;r=b.getBoundingClientRect();txt='your jellyfish has its own tank on the desk · open tank view';}
-  else if(TV.t<1||!TV.jh||!$('#waterMenu').hidden){jtutHide();return;}
-  else if(!TV.jon){if(!jtutTick.turned){jtutTick.turned=1;const c0=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c0);TV.yawGo=Math.atan2(f.x,f.z)-0.35;TV.pitchGo=0.3;}
-    if(TV.yawGo!=null){jtutHide();return;}const c=TV.jh.getWorldPosition(new V3()),e=TV.jh.localToWorld(new V3(TV.jh.userData.R,0,0));c.project(camera);e.project(camera);if(c.z>1){jtutHide();return;}
-    const x=(c.x+1)/2*innerWidth,y=(1-c.y)/2*innerHeight,rr=Math.max(14,Math.hypot((e.x-c.x)/2*innerWidth,(e.y-c.y)/2*innerHeight));r={left:x-rr,top:y-rr,width:2*rr,height:2*rr,right:x+rr,bottom:y+rr};st=1;txt='tap the round tank on the desk';}
-  else{if(TV.jf<1){jtutHide();return;}st=2;r=$('#jFood').getBoundingClientRect();txt='feed it or play with it · it grows a little every day';}
+function jtutTick(){if(tourI>=0)return;if(!jtutOn()){jtutHide();return;}let r,txt,st;const vis=el=>el&&el.offsetParent;
+  if(JM.on){const b=$('#jTools button:nth-child(2)');if(TV.t<1||!vis(b)){jtutHide();return;}st=2;r=b.getBoundingClientRect();txt='feed it, clean and play, just like your goldfish';}
+  else if(TV.on||document.querySelector('.sheet:not([hidden])')||document.body.classList.contains('editing')){jtutHide();return;}
+  else if($('#moreDrop').classList.contains('open')&&vis($('#dJelly'))){st=1;r=$('#dJelly').getBoundingClientRect();txt='tap the jellyfish to visit its tank';}
+  else if(vis($('#moreBtn'))){st=0;r=$('#moreBtn').getBoundingClientRect();txt='your jellyfish has its own tank · open more';}
+  else{jtutHide();return;}
   jtutTick.on=1;jtutTick.step=st;const T0=$('#tour');if(T0.hidden){T0.hidden=false;T0.classList.add('pass');}tourAt(r,txt,st===2?'tap here when done':(st+1)+' / 3');}
 addEventListener('resize',()=>{if(tourI>=0)tourShow();});
 let rsz=0;window.addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(setup,150);});
@@ -2706,7 +2713,7 @@ function openSnails(){const list=save.snails=save.snails||[],mx=snailMax();if(SN
       const cur=sn[key]??def;cols.forEach(c=>{const w=document.createElement('button');w.type='button';w.className='sw';w.style.background='#'+c.toString(16).padStart(6,'0');w.setAttribute('aria-pressed',cur===c);w.setAttribute('aria-label',lab+' color');
         w.onclick=()=>{sn[key]=c;ftouch('snails');persist();rebuildTank();openSnails();};row.appendChild(w);});cl.appendChild(row);}}
   $('#tank').hidden=true;$('#snailSheet').hidden=false;}
-$('#snailBtn').onclick=openSnails;$('#jellyBtn').onclick=openJelly;$('#jellyGo').onclick=jellySave;$('#jellyName').onkeydown=e=>{if(e.key==='Enter')jellySave();};$('#jellyClose').onclick=()=>{$('#jellySheet').hidden=true;};$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;};
+$('#snailBtn').onclick=openSnails;$('#jellyBtn').onclick=openJelly;$('#jellyGo').onclick=jellySave;$('#jellyName').onkeydown=e=>{if(e.key==='Enter')jellySave();};$('#jellyClose').onclick=()=>{$('#jellySheet').hidden=true;jpickEnd(!save.jelly);};$('#snailClose').onclick=()=>{$('#snailSheet').hidden=true;};
 $('#friendsBtn').onclick=()=>{if(!(save.friends||[]).length)return;$('#tank').hidden=true;openFriends();$('#friendsSheet').hidden=false;};
 $('#friendsClose').onclick=()=>{$('#friendsSheet').hidden=true;};$('#skinsClose').onclick=()=>{$('#skins').hidden=true;};
 $('#colorBtn').onclick=openColors;$('#patBtn').onclick=openPatterns;
@@ -3951,7 +3958,7 @@ function wgSay(){const box=$('#welcome');$('#wSt').hidden=true;$('#wPeb').hidden
   box.classList.remove('both','st','out');box.hidden=false;clearTimeout(showWelcome.t);const close=()=>{box.hidden=true;};box.onclick=close;showWelcome.t=setTimeout(close,3800);}
 function moreSync(){jellyRow();$('#dJelly').hidden=jellyBtnOff;const d=$('#moreDrop'),o=d.classList.contains('open');$('#moreBtn').setAttribute('aria-expanded',o);$('#dSound').classList.toggle('off',!save.sound);$('#dSound .il').textContent=save.sound?'sound':'muted';bellDot();}
 function openMore(){$('#moreDrop').classList.toggle('open');moreSync();}
-$('#dWorry').onclick=openWorry;$('#dJelly').onclick=()=>{decoClose();openJelly();};$('#dPhoto').onclick=()=>$('#captureBtn').click();$('#dSound').onclick=()=>{$('#snd').click();moreSync();};
+$('#dWorry').onclick=openWorry;$('#dJelly').onclick=()=>{decoClose();if(save.jelly)jmOpen();else openJelly();};$('#dPhoto').onclick=()=>$('#captureBtn').click();$('#dSound').onclick=()=>{$('#snd').click();moreSync();};
 $('#moreBtn').onclick=openMore;$('#moreClose').onclick=()=>{$('#more').hidden=true;};
 $('#mWorry').onclick=openWorry;$('#worryClose').onclick=()=>{$('#worry').hidden=true;};
 $('#mPhoto').onclick=()=>{$('#more').hidden=true;$('#captureBtn').click();};
@@ -4418,7 +4425,7 @@ setInterval(()=>{if(!document.hidden)checkGifts();},240000);document.addEventLis
 
 /* ---- tank view: pull back to see the whole tank as a small glass box in the middle, and turn it by dragging ---- */
 const TVCLIP=[];
-const TV={jon:false,jf:0,jD:1,jt:null,jh:null,yawGo:null,pitchGo:0,on:false,t:0,yaw:0.6,pitch:0.32,zoom:1,zs:1,pts:new Map(),pinch:0,box:null,c:new V3(),D:6,fogN:0,fogF:0,drag:null};
+const TV={jfull:false,jon:false,jf:0,jD:1,jt:null,jh:null,yawGo:null,pitchGo:0,on:false,t:0,yaw:0.6,pitch:0.32,zoom:1,zs:1,pts:new Map(),pinch:0,box:null,c:new V3(),D:6,fogN:0,fogF:0,drag:null};
 // Jellyfish: see-through bodies drawn with soft-edged shaders. JELLY.make(key, g) builds one at growth g (0 young .. 1 adult);
 // JELLY.tick(j, dt, t) beats its bell and returns the push the beat gives it. Sizes are in "bell radii" of 0.62 at adult.
 (function(){
@@ -4570,17 +4577,58 @@ function lightGlowTick(dt){const box=$('#lglow');if(!box)return;const on=typeof 
     const x=(w.x+1)/2*innerWidth,y=(1-w.y)/2*innerHeight,r=Math.max(18,Math.abs(e.y-w.y)/2*innerHeight*1.6),g=o.userData.glow||[1,0.9,0.7],col=Math.round(255*g[0])+','+Math.round(235*g[1])+','+Math.round(200*g[2]);
     el.style.width=el.style.height=r*2+'px';el.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';el.style.background='radial-gradient(circle,rgba('+col+',.6) 0%,rgba('+col+',.22) 30%,rgba('+col+',0) 68%)';
     el.style.opacity=(a*(0.82+0.12*Math.sin(T*2.1+i*1.7)+0.06*Math.sin(T*5.3+i))).toFixed(3);});}
-const JFOOD=[];
+const JFOOD=[],JM={tool:'hand',sleep:false,on:false,wipe:null,cap:''};
+function jmOpen(){if(!myJelly())return;JM.on=true;JM.tool='hand';JM.sleep=false;TV.jfull=true;if(!TV.on)setTankView(true);TV.jon=true;TV.jf=1;document.body.classList.add('jmode');$('#jHome').hidden=false;jmUI();jbSync();jsmSync(true);}
+function jmEnd(){if(!JM.on)return;JM.on=false;TV.jfull=false;JM.sleep=false;document.body.classList.remove('jmode');$('#jHome').hidden=true;$('#jlamp').style.opacity=0;$('#jdark').style.opacity=0;jbSync();}
+function jmUI(){const J=myJelly();if(!J)return;$('#jNameH').value=J.name||'';const tl=$('#jTools');tl.innerHTML='';
+  const T=VISIT?['hand','food','toy']:['hand','food','clean','toy','sleep'];
+  T.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t==='sleep'&&JM.sleep?'wake':t;b.setAttribute('aria-pressed',t==='sleep'?JM.sleep:t===JM.tool);
+    b.onclick=()=>{snd.ac&&snd.ac();if(t==='sleep'){JM.sleep=!JM.sleep;jmUI();return;}if(t==='toy'){jellyPlay();}JM.tool=t;JM.hintT=3.5;jmUI();};tl.appendChild(b);});}
+$('#jHomeBack').onclick=()=>setTankView(false);
+// where a finger is, on the drum's middle plane (the jelly tank's own centimetres)
+function jmPoint(e){setNDC(e);const o=TV.jh.worldToLocal(ray.ray.origin.clone()),d=TV.jh.worldToLocal(ray.ray.origin.clone().add(ray.ray.direction)).sub(o);if(Math.abs(d.z)<1e-6)return null;const t=-o.z/d.z;return o.add(d.multiplyScalar(t));}
+function jmPtr(e,ty){if(!JF||!TV.jh)return;S.lastTouch=T;const tl=JM.tool;
+  if(ty==='down'){JM.dn={x:e.clientX,y:e.clientY,t:performance.now()};JM.drag=true;}
+  if(ty==='up'){const tap=JM.dn&&Math.hypot(e.clientX-JM.dn.x,e.clientY-JM.dn.y)<10&&performance.now()-JM.dn.t<450;JM.drag=false;JM.dn=null;if(tl==='clean')jsmCheck();
+    if(!tap)return;setNDC(e);const hit=ray.intersectObject(JF.j,true).length>0,p=jmPoint(e);
+    if(tl==='hand'){if(hit)jellyPoke();else if(p){JF.lead=p;JF.leadT=3;}}
+    else if(tl==='food'){if(p){p.y=Math.max(p.y,0);jellyFeed(p);}}
+    else if(tl==='toy')jellyPlay();
+    return;}
+  if(!JM.drag)return;
+  if(tl==='hand'){const p=jmPoint(e);if(p){JF.lead=p;JF.leadT=1.5;}}
+  else if(tl==='clean'&&!VISIT&&TV.jsm){setNDC(e);const h=ray.intersectObject(TV.jsm.m,false)[0];if(h&&h.uv){const x=TV.jsm.c.getContext('2d');x.save();x.globalCompositeOperation='destination-out';x.beginPath();x.arc(h.uv.x*256,(1-h.uv.y)*256,22,0,7);x.fill();x.restore();TV.jsm.t.needsUpdate=true;JM.wiped=1;}}
+  else if(tl==='toy'){if(JF&&JM.dn){const dx=e.clientX-JM.dn.x;JF.vel.x+=Math.sign(dx)*0.02;}}}
+// the glass gets a little smudged over the days (a quarter a day); wiping it off with clean resets it
+function jDirt(){const J=save.jelly;if(!J||VISIT)return 0;if(!J.cl){J.cl=Date.now();persist();}return clamp((Date.now()-J.cl)/864e5*25,0,100);}
+function jsmSync(force){const M=TV.jsm;if(!M)return;const lv=Math.round(jDirt()/10);if(!force&&M.lvl===lv)return;M.lvl=lv;const x=M.c.getContext('2d');x.clearRect(0,0,256,256);
+  let sd=(save.jelly&&save.jelly.seed||5)*977+lv;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<lv*3;i++){const cx=30+r()*196,cy=30+r()*196,rr=10+r()*26,g=x.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(236,230,214,.32)');g.addColorStop(1,'rgba(236,230,214,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill();}
+  M.t.needsUpdate=true;}
+function jsmCheck(){const M=TV.jsm;if(!M||!JM.wiped)return;JM.wiped=0;const d=M.c.getContext('2d').getImageData(0,0,256,256).data;let a=0;for(let i=3;i<d.length;i+=64)a+=d[i];
+  if(a/(d.length/64)<6){save.jelly.cl=Date.now();ftouch('jelly');persist();M.lvl=-1;jsmSync(true);JM.capT=3;JM.capS='sparkling clean';snd.pop&&snd.pop();jtutDone();}}
+function jmTick(dt,F){const lampOn=JM.on?Math.max(JM.sleep?1:0,nightAmt()):nightAmt(),L=$('#jlamp');
+  if(TV.jlampS){const lc=(LAMPS[VISIT?VISIT.lamp:save.lamp]||LAMPS.warm).c.split(',').map(Number);TV.jlampS.material.color.setRGB(lc[0]/255,lc[1]/255,lc[2]/255);TV.jlampS.material.opacity=0.6*lampOn;}
+  if(!JM.on)return;L.style.opacity=(0.85*lampOn).toFixed(3);$('#jdark').style.opacity=JM.sleep?0.55:0;jsmSync(false);
+  JM.hintT=Math.max(0,(JM.hintT||0)-dt);JM.capT=Math.max(0,(JM.capT||0)-dt);
+  const H={hand:'drag to lead · tap to poke',food:'tap to drop brine shrimp',clean:'wipe the glass',toy:'tap to stir the water'};
+  const c=JM.capT>0?JM.capS:JM.sleep?'asleep · glowing softly':JM.hintT>0?H[JM.tool]:F.eating>0||F.gulp>0?'eating':JFOOD.length?'spotted food':!VISIT&&jDirt()>=50?'the glass is smudged · try clean':'drifting';
+  if(c!==JM.cap){JM.cap=c;$('#jcap').textContent=c;}}
 function jellyTick(dt){const J=myJelly(),gl=$('#jglow'),off=()=>{if(gl.style.opacity!=='0')gl.style.opacity='0';};
   if(!J||(JF&&JF.who!==jWho())){if(JF)buildJelly();if(!J){off();return;}}
   if(!VISIT&&J.day!==jellyDay()){const first=!J.day;J.day=jellyDay();if(!first)jellyGrow(2,'day');else persist();}
   if(!TV.jh||!TV.box||!TV.box.visible){off();return;}if(!JF){buildJelly();if(!JF)return;}
-  const F=JF,j=F.j,Rw=TV.jh.userData.R,dz=TV.jh.userData.dz,sc=jellyScale(F.g);F.t+=dt;F.glow=damp(F.glow,lightsOff?1:nightAmt()>0.5?0.45:0,1.5,dt);F.quick=Math.max(0,F.quick-dt);F.swirl=Math.max(0,F.swirl-dt);
+  const F=JF,j=F.j,Rw=TV.jh.userData.R,dz=TV.jh.userData.dz,sc=jellyScale(F.g);F.t+=dt;F.glow=damp(F.glow,lightsOff||JM.sleep?1:nightAmt()>0.5?0.45:0,1.5,dt);F.quick=Math.max(0,F.quick-dt);F.swirl=Math.max(0,F.swirl-dt);
   // brine shrimp sink slowly and ride the current; the jelly drifts toward the nearest and eats what it touches
   let tgt=null,bd=1e9;for(let i=JFOOD.length-1;i>=0;i--){const f=JFOOD[i];f.t+=dt;const p=f.m.position,c=new V3(-p.y,p.x,0).normalize();p.addScaledVector(c,dt*(F.swirl>0?6:1.2));p.y-=dt*0.6;
     p.x+=Math.sin(f.t*2+i)*dt*0.4;const r=Math.hypot(p.x,p.y);if(r>Rw-1){p.x*=(Rw-1)/r;p.y*=(Rw-1)/r;}
-    const d=p.distanceTo(F.pos);if(d<sc*1.1||f.t>30){TV.jh.remove(f.m);f.m.geometry.dispose();JFOOD.splice(i,1);if(f.t<=30){F.quick=Math.max(F.quick,0.8);if(!JFOOD.fedNow){JFOOD.fedNow=1;jellyGrow(1,'food');}}continue;}
-    if(d<bd){bd=d;tgt=p;}}
+    if(f.c!==undefined){f.c+=dt/1.3;const mouth=TV.jh.worldToLocal(j.localToWorld(new V3(0,0.05,0)));p.lerp(mouth,Math.min(1,dt*3+f.c*0.2));f.m.scale.setScalar(Math.max(0.05,1-f.c));
+      if(f.c>=1){TV.jh.remove(f.m);f.m.geometry.dispose();JFOOD.splice(i,1);F.gulp=1;F.quick=Math.max(F.quick,0.9);if(!JFOOD.fedNow){JFOOD.fedNow=1;jellyGrow(1,'food');}}continue;}
+    // touched by the arms or tentacles (below the bell) or the bell itself: caught
+    const lp=j.worldToLocal(TV.jh.localToWorld(p.clone())),reach=lp.y<0.3&&lp.y>-1.9&&Math.hypot(lp.x,lp.z)<0.75||lp.length()<0.75;
+    if(reach){f.c=0;F.eating=2;continue;}if(f.t>30){TV.jh.remove(f.m);f.m.geometry.dispose();JFOOD.splice(i,1);continue;}
+    const d=p.distanceTo(F.pos);if(d<bd){bd=d;tgt=p;}}
+  F.eating=Math.max(0,(F.eating||0)-dt);F.gulp=Math.max(0,(F.gulp||0)-dt*1.6);if(F.lead&&(F.leadT-=dt)<=0)F.lead=null;if(!tgt&&F.lead)tgt=F.lead;
   if(!JFOOD.length)JFOOD.fedNow=0;
   if((F.wtT-=dt)<=0||!F.wt){F.wtT=rnd(6,11);const a=rnd(0,Math.PI*2),r=rnd(0,Rw*0.4);F.wt=new V3(Math.cos(a)*r,Math.sin(a)*r+Rw*0.15,rnd(-1.5,1.5));}
   const to=(tgt||F.wt).clone().sub(F.pos),hd=new V3(to.x,0,to.z),want=new V3(0,1,0);if(to.length()<1)hd.set(0,0,0);
@@ -4593,28 +4641,41 @@ function jellyTick(dt){const J=myJelly(),gl=$('#jglow'),off=()=>{if(gl.style.opa
   {const lim=Math.max(1,Rw-sc*1.5),r=Math.hypot(F.pos.x,F.pos.y);if(r>lim){F.pos.x*=lim/r;F.pos.y*=lim/r;const n=new V3(F.pos.x,F.pos.y,0).normalize(),vn=F.vel.dot(n);if(vn>0)F.vel.addScaledVector(n,-vn);}
    F.pos.z=clamp(F.pos.z,-dz,dz);}
   j.position.copy(F.pos);j.quaternion.setFromUnitVectors(new V3(0,1,0),F.axis);if(F.g<0.25)j.rotateX(0.85);j.rotateY(F.t*(F.swirl>0?0.8:0.06));
+  {const k=jellyScale(F.g)*(1+0.07*Math.sin(F.gulp*Math.PI*3)*F.gulp);j.scale.set(k,k*(1-0.05*F.gulp),k);}
+  jmTick(dt,F);
   if(F.glow>0.02){const c=JF.j.getWorldPosition(new V3()),e=JF.j.localToWorld(new V3(0,0.62*1.4,0));c.project(camera);e.project(camera);
     const x=(c.x+1)/2*innerWidth,y=(1-c.y)/2*innerHeight,r=Math.max(24,Math.hypot((e.x-c.x)/2*innerWidth,(e.y-c.y)/2*innerHeight)*2.2),col=J.k==='nettle'?'255,214,150':'170,210,255';
     gl.style.width=gl.style.height=r*2+'px';gl.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';gl.style.background='radial-gradient(circle,rgba('+col+',.55) 0%,rgba('+col+',.18) 38%,rgba('+col+',0) 70%)';gl.style.opacity=(F.glow*(0.75+0.25*Math.sin(F.t*1.3))).toFixed(3);}
   else off();}
-function jellyFeed(){if(!JF||!TV.jh)return;const Rw=TV.jh.userData.R,G=jellyFeed.g||(jellyFeed.g=new THREE.SphereGeometry(0.35,6,4));
-  for(let i=0;i<8;i++){const m=new THREE.Mesh(G.clone(),new THREE.MeshBasicMaterial({color:0xd98a6a}));m.userData.room=1;m.position.set(rnd(-Rw*0.5,Rw*0.5),Rw*0.6+rnd(0,2),rnd(-2,2));TV.jh.add(m);JFOOD.push({m,t:rnd(0,0.5)});}
-  snd.pop&&snd.pop();jtutDone();}
-function jellyPlay(){if(!JF)return;JF.swirl=5;JF.quick=2;snd.pop&&snd.pop();jtutDone();}
+function jellyFeed(at){if(!JF||!TV.jh)return;const Rw=TV.jh.userData.R,G=jellyFeed.g||(jellyFeed.g=new THREE.SphereGeometry(0.2,6,4)),n=at?4:8;
+  for(let i=0;i<n;i++){const m=new THREE.Mesh(G.clone(),new THREE.MeshBasicMaterial({color:0xe0906a}));m.userData.room=1;if(at)m.position.set(at.x+rnd(-1.5,1.5),at.y+rnd(-1,1),rnd(-1.5,1.5));else m.position.set(rnd(-Rw*0.5,Rw*0.5),Rw*0.6+rnd(0,2),rnd(-2,2));TV.jh.add(m);JFOOD.push({m,t:rnd(0,0.5)});}
+  snd.pop&&snd.pop();}
+function jellyPlay(){if(!JF)return;JF.swirl=5;JF.quick=2;snd.pop&&snd.pop();}
 // tank view: tap the round tank on the desk (or the bar at the bottom) and the camera glides over to it; the bar then has food and play
-function jellyView(on){if(on&&(!TV.jh||!myJelly()))return;TV.jon=on;TV.zoom=on?1:0.85;if(on){const c=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z);TV.pitchGo=0.3;}else{TV.yawGo=null;
+function jellyView(on,force){if(on&&(!TV.jh||!(myJelly()||force)))return;TV.jon=on;TV.zoom=on?1:0.85;if(on){const c=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z);TV.pitchGo=0.3;}else{TV.yawGo=null;
   for(const f of JFOOD){f.m.parent&&f.m.parent.remove(f.m);}JFOOD.length=0;}jbSync();}
+function jpickEnd(close){if(!document.body.classList.contains('jpick'))return;document.body.classList.remove('jpick');if(close&&openJelly.tv)setTankView(false);openJelly.tv=0;jbSync();}
 function jbSync(){const b=$('#jBar');if(!b)return;const vj=$('#vJelly');if(vj){vj.hidden=!(VISIT&&VISIT.jelly&&!TV.on);if(!vj.hidden)$('#vJellyT').textContent=VISIT.jelly.name||'jellyfish';}
-  const show=TV.on&&!!myJelly()&&!!TV.jh;b.hidden=!show;if(!show)return;
+  const show=TV.on&&!!myJelly()&&!!TV.jh&&!TV.jfull;b.hidden=!show;if(!show)return;
   $('#jGo').hidden=!!TV.jon;$('#jFood').hidden=$('#jPlay').hidden=$('#jBack').hidden=!TV.jon;$('#tvCols').hidden=!!TV.jon;}
 // the sheet: choose a kind and a name the first time; after that, rename and see how it's growing
 let JSEL='nettle';
-function jellyIcon(k){const c=k==='nettle'?['#e6c27f','#9a6a3a','#9a5246','#efe6d8']:['#dbe7ef','#6a8fab','#92b0c8','#9db2d4'];
-  return '<svg viewBox="0 0 60 60" width="64" height="64" aria-hidden="true"><path d="M10 30c0-13 9-21 20-21s20 8 20 21c-3 2-6-1-10 1-3-2-7 1-10-1-3 2-7-1-10 1-4-2-7 1-10-1z" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="1.6" stroke-linejoin="round"/>'+
-    (k==='nettle'?'<path d="M24 32c0 8-3 12-1 20M30 32c1 9-2 14 0 22M36 32c0 8 3 12 1 19" stroke="'+c[3]+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 31c-1 8 2 14-1 22M46 31c1 8-2 14 1 22M20 32c0 7-2 12 0 19M40 32c0 7 2 12 0 19" stroke="'+c[2]+'" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
-     :'<g fill="'+c[3]+'"><ellipse cx="25" cy="20" rx="4.5" ry="2.6" transform="rotate(-35 25 20)"/><ellipse cx="35" cy="20" rx="4.5" ry="2.6" transform="rotate(35 35 20)"/><ellipse cx="25" cy="25" rx="4.5" ry="2.6" transform="rotate(35 25 25)"/><ellipse cx="35" cy="25" rx="4.5" ry="2.6" transform="rotate(-35 35 25)"/></g><path d="M13 31v5M17 32v6M21 32v5M25 32v6M29 32v5M33 32v6M37 32v5M41 32v6M45 32v5M48 31v4" stroke="'+c[2]+'" stroke-width="1.3" stroke-linecap="round"/>')+'</svg>';}
+function jellyIcon(k){const id='jg'+k+(jellyIcon.n=(jellyIcon.n||0)+1);
+  if(k==='nettle')return '<svg viewBox="0 0 60 72" width="64" height="76" aria-hidden="true"><defs><radialGradient id="'+id+'" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#f2d9a6"/><stop offset=".55" stop-color="#e2b877" stop-opacity=".92"/><stop offset="1" stop-color="#c98f52" stop-opacity=".55"/></radialGradient></defs>'+
+    '<g fill="none" stroke-linecap="round"><path d="M15 27c-1 9 3 15-1 25s1 14-2 19" stroke="#a5574a" stroke-width=".9" opacity=".7"/><path d="M20 28c1 8-2 13 1 21s-1 13 1 18" stroke="#a5574a" stroke-width=".8" opacity=".6"/><path d="M41 28c-1 9 2 14 0 22s2 12 0 17" stroke="#a5574a" stroke-width=".8" opacity=".6"/><path d="M46 27c1 8-3 15 1 24s-1 13 2 19" stroke="#a5574a" stroke-width=".9" opacity=".7"/></g>'+
+    '<path d="M25 28c-2 7 2 11-1 18-2 6 2 10 0 16 3-3 5-9 4-15-1-6 2-11 1-18zM33 28c1 8-3 12 0 19 2 7-2 12 1 18-3-2-6-8-5-15 1-6-1-12-1-21z" fill="#f4ebdc" opacity=".88"/><path d="M28 28c0 9 3 14 1 22-1 6 1 9 0 13 2-3 3-8 3-13 0-7-2-12-1-22z" fill="#ead8bf" opacity=".8"/>'+
+    '<path d="M9 28C8 15 17 6 30 6s22 9 21 22c-2 1.6-3.6-.6-5.4.6-1.8-1.3-3.5.5-5.3-.4-1.8 1-3.6-.7-5.4.2-1.8-.8-3.6.8-5.4 0-1.8.8-3.6-.8-5.3.1-1.8-.9-3.5.8-5.3-.5C12.5 29.2 11 30 9 28z" fill="url(#'+id+')"/>'+
+    '<path d="M30 7c-1 6-1 14 0 21M21 9c1 6 2 12 1 19M39 9c-1 6-2 12-1 19M14 15c2 4 3 9 3 13M46 15c-2 4-3 9-3 13" stroke="#c9924f" stroke-width=".7" fill="none" opacity=".55"/><path d="M17 12c3-3 8-5 13-5" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 60 72" width="64" height="76" aria-hidden="true"><defs><radialGradient id="'+id+'" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#eef4f8"/><stop offset=".6" stop-color="#d6e4ee" stop-opacity=".85"/><stop offset="1" stop-color="#a9c2d6" stop-opacity=".5"/></radialGradient></defs>'+
+    '<path d="M24 27c-1 5 2 8 0 12-1 3 1 5 0 8 2-2 4-5 3-9 0-4 1-7 0-11zM35 27c1 5-2 8 0 12 1 3-1 5 0 8-2-2-4-5-3-9 0-4-1-7 0-11z" fill="#c9d8e6" opacity=".8"/>'+
+    '<g stroke="#9bb5cb" stroke-width=".55" fill="none" stroke-linecap="round" opacity=".75"><path d="M7 27c0 3-1 5 0 7M10 28c0 3 1 5 0 7M13 28.5c0 3-1 5 0 7.5M16 29c0 3 1 5 0 7M19 29c0 3-1 5 0 7M41 29c0 3 1 5 0 7M44 29c0 3-1 5 0 7M47 28.5c0 3 1 5 0 7.5M50 28c0 3-1 5 0 7M53 27c0 3 1 5 0 7M22 29c0 2 1 4 0 6M38 29c0 2-1 4 0 6"/></g>'+
+    '<path d="M5 26.5C6 15 17 9 30 9s24 6 25 17.5c-3 1.5-6 2.5-10 2.6-5 .2-10 .4-15 .4s-10-.2-15-.4c-4-.1-7-1.1-10-2.6z" fill="url(#'+id+')"/>'+
+    '<g stroke="#9fb7cc" stroke-width=".5" fill="none" opacity=".55"><path d="M30 10v18M22 11c1 6 2 11 2 17M38 11c-1 6-2 11-2 17M14 14c3 5 4 9 5 14M46 14c-3 5-4 9-5 14M9 19c3 3 5 6 6 9M51 19c-3 3-5 6-6 9"/></g>'+
+    '<g fill="none" stroke="#aaa3d2" stroke-width="1.5" stroke-linecap="round" opacity=".7"><path d="M17.5 21.5c.3-2.6 3.4-3.2 4.6-1.2.7 1.2.2 2.6-.8 3.1"/><path d="M24.8 20.2c.6-2.4 3.8-2.6 4.6-.5.5 1.3-.2 2.5-1.2 2.9"/><path d="M31.2 19.8c.9-2.1 4-1.8 4.4.4.3 1.4-.6 2.4-1.7 2.6"/><path d="M38 21.2c1.1-2 4-1.2 4.1 1 .1 1.3-.9 2.2-2 2.2"/></g>'+
+    '<path d="M15 14c4-3 9-4 15-4" stroke="#fff" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round"/></svg>';}
 function openJelly(){const J=save.jelly,lv=PROG?PROG.level:0,box=$('#jellyKinds'),inp=$('#jellyName');
   $('#tank').hidden=true;$('#jellySheet').hidden=false;
+  if(!document.body.classList.contains('editing')&&!VISIT){openJelly.tv=!TV.on;document.body.classList.add('jpick');if(!TV.on)setTankView(true);jellyView(true,1);}
   if(!J&&lv<JELLY_LV){$('#jellyNote').textContent='a jellyfish can join your tank at level '+JELLY_LV;box.innerHTML='';inp.hidden=true;$('#jellyGo').hidden=true;return;}
   inp.hidden=false;$('#jellyGo').hidden=false;
   if(!J){$('#jellyNote').textContent='pick one and give it a name';box.innerHTML=['nettle','aurella'].map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===JSEL)+'">'+jellyIcon(k)+'<b>'+JNAME[k]+'</b></button>').join('');
@@ -4622,9 +4683,9 @@ function openJelly(){const J=save.jelly,lv=PROG?PROG.level:0,box=$('#jellyKinds'
   else{const g=jellyStage(J);$('#jellyNote').textContent=JNAME[J.k]+' · '+(g<0.25?'young':g<1?'growing':'grown')+(g<1?' · grows a little every day and with each feeding':'');
     box.innerHTML='<div class="jone">'+jellyIcon(J.k)+'</div>';inp.value=J.name||'';$('#jellyGo').textContent='save';}}
 function jellySave(){const nm=$('#jellyName').value.trim().slice(0,14);if(!save.jelly){if(!nm){$('#jellyName').focus();return;}save.jelly={k:JSEL,name:nm,gp:0,seed:1+Math.floor(Math.random()*90),day:jellyDay(),since:Date.now()};ftouch('jelly');buildJelly();
-    toast('welcome, '+nm+'!',3);}else if(nm){save.jelly.name=nm;ftouch('jelly');}persist();jellyRow();$('#jellySheet').hidden=true;}
+    toast('welcome, '+nm+'!',3);}else if(nm){save.jelly.name=nm;ftouch('jelly');}persist();jellyRow();$('#jellySheet').hidden=true;const was=document.body.classList.contains('jpick');jpickEnd(false);if(was&&TV.on)jmOpen();}
 let jellyBtnOff=true;function jellyRow(){const b=$('#jellyBtn');if(!b)return;const J=save.jelly,on=!!J||(PROG&&PROG.level>=JELLY_LV);jellyBtnOff=!on||!!VISIT;b.hidden=jellyBtnOff||TANKSEC!=='pets';$('#jellySub').textContent=J?(J.name+' · '+JNAME[J.k]):'a new friend for your tank';}
-function buildTankBox(){if(TV.box)world.remove(TV.box);TV.jt=TV.jh=null;const F=B.floor,W=B.hw,y0=F-0.32,y1=B.surf+0.04,yG=B.surf+0.5,z0=-2.0,z1=1.02,g=new THREE.Group();
+function buildTankBox(){if(TV.box)world.remove(TV.box);TV.jt=TV.jh=TV.jsm=TV.jlampS=null;const F=B.floor,W=B.hw,y0=F-0.32,y1=B.surf+0.04,yG=B.surf+0.5,z0=-2.0,z1=1.02,g=new THREE.Group();
   const water=new THREE.Color(getComputedStyle(document.body).backgroundColor);
   const glass=new THREE.Mesh(new THREE.BoxGeometry(2*W,yG-y0,z1-z0),new THREE.MeshBasicMaterial({visible:false}));glass.position.set(0,(y0+yG)/2,(z0+z1)/2);g.add(glass);
   TV.panes=[];const HG=yG-y0,DZ=z1-z0,cy=(y0+yG)/2,cz=(z0+z1)/2;
@@ -4808,6 +4869,9 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
       mk(new THREE.CylinderGeometry(R,R,DZ,56,1,true),K(0xe8eef0,{transparent:true,opacity:0.12,depthWrite:false,side:THREE.DoubleSide}),JT,0,cy0,0).rotation.x=Math.PI/2;
       const wt=mk(new THREE.CylinderGeometry(R-0.7,R-0.7,DZ-0.6,56),K(0xb8cdd6,{transparent:true,opacity:0.16,depthWrite:false}),JT,0,cy0,0);wt.rotation.x=Math.PI/2;wt.renderOrder=1;
       const fg=mk(new THREE.CircleGeometry(R-0.4,56),K(0xffffff,{transparent:true,opacity:0.07,depthWrite:false}),JT,0,cy0,DZ/2);fg.renderOrder=3;
+      {const c=document.createElement('canvas');c.width=c.height=256;const t=new THREE.CanvasTexture(c),sm=mk(new THREE.CircleGeometry(R-0.4,56),K(0xffffff,{map:t,transparent:true,depthWrite:false}),JT,0,cy0,DZ/2+0.08);sm.renderOrder=4;TV.jsm={m:sm,c,t,lvl:-1};}
+      {const gc=document.createElement('canvas');gc.width=gc.height=64;const x=gc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.4,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),color:0xffecc8,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sp.position.set(0,6,0);sp.scale.set(30,22,1);JT.add(sp);TV.jlampS=sp;}
       const JH=grp(JT,0,cy0,0);JH.userData.R=R-1;JH.userData.dz=DZ/2-2.2;TV.jh=JH;}
     // portable CD player with headphones resting on the desk
     const cdp=rcg(grp(D,-28,75,8),'discman');cyl(cdp,7,7,2,0xb8b8b8,0,1,0,32);mk(new THREE.CircleGeometry(5.5,32),0xcdcdcd,cdp,0,2.05,0).rotation.x=-Math.PI/2;mk(new THREE.CircleGeometry(1.2,16),0x888888,cdp,0,2.1,0).rotation.x=-Math.PI/2;
@@ -5013,13 +5077,15 @@ function roomSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,day=clamp
   const warm=1-alt;ROOMU.uSun.value.setRGB(lerp(1,1.0+0.06*alt+0.04*warm,n),lerp(1,1.0+0.04*alt-0.03*warm,n),lerp(1,1.0+0.02*alt-0.08*warm,n));}
 function setTankView(on){if(on===TV.on)return;TV.on=on;if(on){TV.zoom=TV.zs=0.85;if(toy)endToy(true);buildTankBox();TV.box.visible=true;clipTank(true);TV.fogN=scene.fog.near;TV.fogF=scene.fog.far;
     document.body.classList.add('viewing');$('#viewBar').hidden=false;say('');}
-  else{document.body.classList.remove('viewing');$('#viewBar').hidden=true;TV.pts.clear();if(TV.jon)jellyView(false);}jbSync();S.lastTouch=T;}
+  else{document.body.classList.remove('viewing');$('#viewBar').hidden=true;TV.pts.clear();if(TV.jon)jellyView(false);jmEnd();}jbSync();S.lastTouch=T;}
 function tankViewCam(dt){TV.t=clamp(TV.t+(TV.on?1:-1)*dt/0.75);TV.zs=damp(TV.zs,TV.zoom,10,dt);const e=TV.t*TV.t*(3-2*TV.t);
   if(TV.t<=0&&!TV.on){if(TV.box&&TV.box.visible){TV.box.visible=false;clipTank(false);camera.near=0.1;camera.updateProjectionMatrix();scene.fog.near=TV.fogN;}return false;}
   scene.fog.near=lerp(TV.fogN,200,e);scene.fog.far=lerp(TV.fogF,400,e);
-  TV.jf=clamp(TV.jf+((TV.jon&&TV.jh)?1:-1)*dt/1.1);const q=TV.jf*TV.jf*(3-2*TV.jf);
+  TV.jf=TV.jfull&&TV.jh?1:clamp(TV.jf+((TV.jon&&TV.jh)?1:-1)*dt/1.1);if(TV.jfull&&TV.jt){const c0=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c0);TV.yaw=Math.atan2(f.x,f.z);TV.pitch=0;TV.zs=1;}const q=TV.jf*TV.jf*(3-2*TV.jf);
   if(TV.yawGo!=null){let d=TV.yawGo-TV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));TV.yaw+=d*(1-Math.pow(0.02,dt));TV.pitch=damp(TV.pitch,TV.pitchGo,4,dt);if(Math.abs(d)<0.003)TV.yawGo=null;}
-  let C=TV.c,DD=TV.D;if(q>0&&TV.jh){C=TV.c.clone().lerp(TV.jh.getWorldPosition(new V3()),q);DD=lerp(TV.D,TV.jD,q);}
+  TV.jl=damp(TV.jl||0,document.body.classList.contains('jpick')?1:0,5,dt);
+  let C=TV.c,DD=TV.D;if(q>0&&TV.jh){C=TV.c.clone().lerp(TV.jh.getWorldPosition(new V3()),q);DD=lerp(TV.D,TV.jD,q);const sc=new V3();TV.jh.getWorldScale(sc);if(TV.jl>0.001){C.y-=TV.jl*q*22*sc.x;}
+    if(TV.jfull){const fv=camera.fov*Math.PI/180,x=12.5*sc.x/(Math.tan(fv/2)*Math.hypot(1,camera.aspect));DD=(x+5.6*sc.x)/TV.zs;}}
   const o=new V3(Math.sin(TV.yaw)*Math.cos(TV.pitch),Math.sin(TV.pitch),Math.cos(TV.yaw)*Math.cos(TV.pitch)).multiplyScalar(DD*TV.zs).add(C);
   {const nr=lerp(0.1,lerp(1.5,0.2,q),e);if(Math.abs(camera.near-nr)>0.01){camera.near=nr;camera.updateProjectionMatrix();}}
   camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,C,e));
@@ -5029,17 +5095,17 @@ function tankViewCam(dt){TV.t=clamp(TV.t+(TV.on?1:-1)*dt/0.75);TV.zs=damp(TV.zs,
 $('#tvBtn').onclick=()=>setTankView(true);$('#viewDone').onclick=()=>{if(!$('#waterMenu').hidden){$('#waterMenu').hidden=true;colView(false);}setTankView(false);};$('#tvCols').onclick=()=>openSub('waterMenu');
 // one finger turns the tank; two fingers pinch to zoom; on a computer, scroll to zoom
 const tvZoom=z=>{TV.zoom=clamp(z,0.28,5.5);S.lastTouch=T;};
-cv.addEventListener('pointerdown',e=>{if(!TV.on)return;TV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+cv.addEventListener('pointerdown',e=>{if(!TV.on)return;if(TV.jfull){jmPtr(e,'down');e.stopImmediatePropagation();return;}TV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(TV.pts.size===2){const [a,b]=[...TV.pts.values()];TV.pinch=Math.hypot(a.x-b.x,a.y-b.y);TV.drag=null;TV.dn=null;}else{TV.drag={x:e.clientX,y:e.clientY};TV.dn={x:e.clientX,y:e.clientY,t:performance.now()};}TV.yawGo=null;S.lastTouch=T;e.stopImmediatePropagation();},true);
-cv.addEventListener('pointermove',e=>{if(!TV.on)return;e.stopImmediatePropagation();if(!TV.pts.has(e.pointerId))return;TV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});S.lastTouch=T;
+cv.addEventListener('pointermove',e=>{if(!TV.on)return;e.stopImmediatePropagation();if(TV.jfull){jmPtr(e,'move');return;}if(!TV.pts.has(e.pointerId))return;TV.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});S.lastTouch=T;
   if(TV.pts.size>=2){const [a,b]=[...TV.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(TV.pinch>0)tvZoom(TV.zoom*TV.pinch/d);TV.pinch=d;return;}
   if(!TV.drag)return;TV.yaw-=(e.clientX-TV.drag.x)*0.009;TV.pitch=clamp(TV.pitch+(e.clientY-TV.drag.y)*0.007,-0.35,1.35);TV.drag={x:e.clientX,y:e.clientY};},true);
-['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(!TV.on)return;TV.pts.delete(e.pointerId);TV.pinch=0;
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(!TV.on)return;if(TV.jfull){jmPtr(e,'up');e.stopImmediatePropagation();return;}TV.pts.delete(e.pointerId);TV.pinch=0;
   if(t==='pointerup'&&TV.dn&&!TV.pts.size&&Math.hypot(e.clientX-TV.dn.x,e.clientY-TV.dn.y)<10&&performance.now()-TV.dn.t<450&&TV.jt&&myJelly()){setNDC(e);
     if(TV.jon){if(JF&&ray.intersectObject(JF.j,true).length)jellyPoke();}else if(ray.intersectObject(TV.jt,true).length)jellyView(true);}TV.dn=null;
   const r=[...TV.pts.values()][0];TV.drag=r?{x:r.x,y:r.y}:null;e.stopImmediatePropagation();},true));
-cv.addEventListener('wheel',e=>{if(!TV.on)return;e.preventDefault();tvZoom(TV.zoom*Math.exp(e.deltaY*0.0015));},{passive:false});
-$('#vJelly').onclick=()=>{setTankView(true);jellyView(true);};$('#jGo').onclick=()=>jellyView(true);$('#jBack').onclick=()=>jellyView(false);$('#jFood').onclick=jellyFeed;$('#jPlay').onclick=jellyPlay;
+cv.addEventListener('wheel',e=>{if(!TV.on||TV.jfull)return;e.preventDefault();tvZoom(TV.zoom*Math.exp(e.deltaY*0.0015));},{passive:false});
+$('#vJelly').onclick=()=>jmOpen();$('#jGo').onclick=()=>jellyView(true);$('#jBack').onclick=()=>jellyView(false);$('#jFood').onclick=jellyFeed;$('#jPlay').onclick=jellyPlay;
 $('#tvIn').onclick=()=>tvZoom(TV.zoom/1.35);$('#tvOut').onclick=()=>tvZoom(TV.zoom*1.35);
 /* sunlight, after the look of sun through clear sea water. The sun sits off-screen above the tank (to the left in the morning, overhead at noon,
    to the right in the evening). A few broad beams come down through the water, the tank around them dims a little so they stand out, each beam
@@ -5120,7 +5186,7 @@ function nightTick(dt){const lampW=TV.t>0.02?0:!$('#lampMenu').hidden?1:lightsOf
    // the page colour behind everything: Safari shows it in its bars, so it's the water's; opened from the home screen it only shows
    // along the very bottom edge, below a softly wavy end of the sand
    // in tank view the page behind the room takes the room's own warm beige, between the walls and the floor
-   let pb=top||w;if(TV.t>0){const c=new THREE.Color(pb).lerp(new THREE.Color(0xdedad0),TV.t*TV.t*(3-2*TV.t));pb='#'+c.getHexString();}if(lightsOff){const c=new THREE.Color(pb).lerp(new THREE.Color(0x0c0c0f),0.55);pb='#'+c.getHexString();}if(nightTick.pb!==pb){nightTick.pb=pb;document.documentElement.style.background=pb;document.documentElement.style.setProperty('--pageBg',pb);}}// one flat colour for the page, Safari's top bar and its bottom bar, so nothing shows a seam// Safari's top bar follows the night water
+   let pb=top||w;if(TV.t>0){const c=new THREE.Color(pb).lerp(new THREE.Color(TV.jfull?0x232b36:0xdedad0),TV.t*TV.t*(3-2*TV.t));pb='#'+c.getHexString();}if(lightsOff){const c=new THREE.Color(pb).lerp(new THREE.Color(0x0c0c0f),0.55);pb='#'+c.getHexString();}if(nightTick.pb!==pb){nightTick.pb=pb;document.documentElement.style.background=pb;document.documentElement.style.setProperty('--pageBg',pb);}}// one flat colour for the page, Safari's top bar and its bottom bar, so nothing shows a seam// Safari's top bar follows the night water
   if(on)NIGHTU.uNL.value.set(B.x*1.2,B.floor+((B.top||B.surf)-B.floor)*0.42,0.5,2.9);
   lampShadows(NIGHTU.uLm.value,NIGHTU.uLm.value>0.02);ffTick(dt);}
 /* the lamp throws soft, faint shadows across the sand, away from it: under the rocks, decorations and the fish */
