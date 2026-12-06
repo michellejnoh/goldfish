@@ -3363,8 +3363,7 @@ function renderShop(){const t=save.tank,th=Object.assign({},makeThumbs());for(co
     :SHOPPG===1?sec('winter',SHOP.filter(d=>!d.furn&&!d.stk&&!d.grand))
     :sec('photo frames',FRAMES)+sec('frame borders',BORDERS.filter(b=>!b.free))+sec('glow',SHOP.filter(d=>d.stk))+sec('crystals',CRYSTALS)+sec('ruins',SHOP.filter(d=>d.grand))+rings();}
 document.querySelectorAll('.shoptabs [data-pg]').forEach(b=>b.onclick=()=>{SHOPPG=+b.dataset.pg;renderShop();});
-// a sideways swipe flips tabs; a scroll that drifts a little sideways must not
-{let sx=null,sy=0;const el=$('#shopList');el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});el.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>70&&Math.abs(dx)>2.5*Math.abs(dy)){const p=clamp(SHOPPG+(dx<0?1:-1),0,2);if(p!==SHOPPG){SHOPPG=p;renderShop();}}},{passive:true});}
+// shop categories change by their tabs only; a sideways swipe turns the pages inside one (see pager)
 function openShop(){if(VISIT)return;renderShop();$('#tank').hidden=true;$('#decorMenu').hidden=true;$('#shop').hidden=false;}
 $('#bagBtn').onclick=openShop;
 
