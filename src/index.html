@@ -1695,12 +1695,14 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
       const fa=furn(a),fb=furn(b);if(fa!==fb)return fb-fa;const A=area(a),Bb=area(b);if(A>Bb*2.5)return -1;if(Bb>A*2.5)return 1;return ka-kb;});
   for(const g of list){g.rotation.order='YXZ';g.rotation.x=g.rotation.z=0;g.position.y=F;g.updateMatrixWorld(true);const lb=itemBox(g);if(!lb){done.push(g);continue;}
     const sc=g.scale.x,yaw=g.rotation.y,cy=Math.cos(yaw),sy=Math.sin(yaw),cx=(lb.min.x+lb.max.x)/2,cz=(lb.min.z+lb.max.z)/2,
-      toE=(lx,lz)=>[g.position.x+(lx*cy+lz*sy)*sc,g.position.z+(-lx*sy+lz*cy)*sc],C=toE(cx,cz),P=[],H=[];let sup=null,supY=F+0.02;
+      toE=(lx,lz)=>[g.position.x+(lx*cy+lz*sy)*sc,g.position.z+(-lx*sy+lz*cy)*sc],C=toE(cx,cz),P=[],H=[];let sup=null,supY=F+0.02,onRug=false,onOther=false;
     for(let a=0;a<4;a++)for(let b=0;b<4;b++){const lx=lerp(lb.min.x,lb.max.x,0.08+0.84*a/3),lz=lerp(lb.min.z,lb.max.z,0.08+0.84*b/3),[x,z]=toE(lx,lz);
       o.set(x,B.top||B.surf+1,z);e.localToWorld(o);rc.set(o,down);const h=isRug(g)?null:rc.intersectObjects(done,true).find(h=>!h.object.userData.fx);// rugs always lie flat on the sand, everything else may rest on them
       const hy=h?Math.max(F,e.worldToLocal(h.point.clone()).y-0.004):F;P.push([x-C[0],z-C[1]]);H.push(hy);
+      if(h){let so=h.object;while(so&&!so.userData.item)so=so.parent;if(so&&isRug(so))onRug=true;else onOther=true;}
       if(h&&hy>supY+1e-4){let so=h.object;while(so&&!so.userData.item)so=so.parent;supY=hy;sup=so||null;}}
-    const pl=restPlane(P,H),nE=new V3(-pl.bx,1,-pl.bz).normalize(),nl=new V3(nE.x*cy-nE.z*sy,nE.y,nE.x*sy+nE.z*cy);// into the item's turned frame
+    // standing on a rug (which follows the sand's ripples): stay upright, on its highest point
+    const pl=onRug&&!onOther?{a:Math.max(...H),bx:0,bz:0}:restPlane(P,H),nE=new V3(-pl.bx,1,-pl.bz).normalize(),nl=new V3(nE.x*cy-nE.z*sy,nE.y,nE.x*sy+nE.z*cy);// into the item's turned frame
     g.rotation.z=Math.asin(clamp(-nl.x,-1,1));g.rotation.x=Math.atan2(nl.z,nl.y);g.updateMatrix();
     // put the foot of the thing (its own ground level, so things meant to sink a little into the sand still do) on the plane
     const bot=new V3(cx,0,cz).multiplyScalar(sc).applyQuaternion(q.setFromEuler(g.rotation));g.position.y=pl.a-bot.y;
