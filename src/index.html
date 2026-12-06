@@ -144,7 +144,7 @@ body.visiting .ui,body.visiting #say{display:none}
 #jellySheet input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:8px 12px;border:1.5px solid #ccc;border-radius:12px;margin:4px 0 10px;background:#fff;color:#33302b}
 #jellySheet .wide{display:block;width:100%}
 #worry .wlead{text-align:center;font-size:17px;margin:2px 0 4px}#worry .wsub{text-align:center;font-size:14px;opacity:.55;margin:0 0 8px}
-#worry .wone{display:flex;justify-content:center;margin:2px 0 6px}
+#worry .wone{display:flex;justify-content:center;margin:2px 0 6px}#worry .card:focus-within .wone{display:none}
 #worry textarea{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;line-height:1.35;min-height:78px;padding:10px 12px;border:1.5px solid #d4d4d0;border-radius:12px;background:#fbfaf7;color:#33302b;resize:none}
 #worry .wact{display:flex;gap:26px;justify-content:center;margin-top:10px}
 #worry .wdraw .wpad{position:relative;width:160px;height:256px;margin:0 auto 8px;background:#cfccc5;border-radius:14px}#worry .wdraw .wpad svg{position:absolute;inset:0;width:100%;height:100%}#worry .wdraw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -3830,10 +3830,14 @@ $('#visitBtn').onclick=()=>{if(!$('#visitAsk').hidden){$('#visitAsk').hidden=tru
    screen creeps upward over time. Put it back whenever the keyboard closes, the viewport changes, or the app comes back. */
 function unshift(){if(window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}}
 document.addEventListener('focusout',()=>setTimeout(unshift,60));
+function kbLift(){const el=document.activeElement,ok=el&&/INPUT|TEXTAREA/.test(el.tagName);document.querySelectorAll('[data-kb]').forEach(c=>{if(!ok||!c.contains(el)){c.style.transform='';delete c.dataset.kb;}});
+  if(!ok||!window.visualViewport)return;const card=el.closest('.card')||el.closest('.sheet');if(!card)return;const cur=+card.dataset.kb||0,r=el.getBoundingClientRect(),vb=visualViewport.offsetTop+visualViewport.height,need=Math.max(0,r.bottom+cur+14-vb);
+  card.dataset.kb=need;card.style.transform=need?'translateY('+(-need)+'px)':'';}
+document.addEventListener('focusin',()=>{setTimeout(kbLift,320);setTimeout(kbLift,700);});document.addEventListener('focusout',()=>setTimeout(kbLift,80));
 // the page must never ride up: snap back whenever iOS scrolls it (address bar, rubber-banding, a stray swipe) unless you're typing
 const typing=()=>document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
 window.addEventListener('scroll',()=>{if(!typing())unshift();},{passive:true});setInterval(()=>{if(!typing())unshift();},800);
-document.addEventListener('touchmove',e=>{if(!e.target.closest('.card,.sheet,#inboxList,input,textarea,[data-scroll]'))e.preventDefault();},{passive:false});if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(unshift,60));visualViewport.addEventListener('scroll',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))unshift();});}
+document.addEventListener('touchmove',e=>{if(!e.target.closest('.card,.sheet,#inboxList,input,textarea,[data-scroll]'))e.preventDefault();},{passive:false});if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(()=>{if(!typing())unshift();kbLift();},60));visualViewport.addEventListener('scroll',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))unshift();});}
 window.addEventListener('scroll',()=>{if(!document.activeElement||!/INPUT|TEXTAREA/.test(document.activeElement.tagName))unshift();});
 // the page itself must never move or zoom: catch the body/html being scrolled (that doesn't reach window) and block pinch and double-tap zoom,
 // which on iPhone shifts the whole view so the top or bottom bar slides off screen
@@ -4578,6 +4582,8 @@ function lightGlowTick(dt){const box=$('#lglow');if(!box)return;const on=typeof 
     el.style.width=el.style.height=r*2+'px';el.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';el.style.background='radial-gradient(circle,rgba('+col+',.6) 0%,rgba('+col+',.22) 30%,rgba('+col+',0) 68%)';
     el.style.opacity=(a*(0.82+0.12*Math.sin(T*2.1+i*1.7)+0.06*Math.sin(T*5.3+i))).toFixed(3);});}
 const JFOOD=[],JM={tool:'hand',sleep:false,on:false,wipe:null,cap:''};
+// the part of the drum the full view shows, less the name at the top and the tools at the bottom, so the jelly stays in sight
+function jmBox(sc){const v=TV.jvis;return {x0:-v.hw+sc*0.8,x1:v.hw-sc*0.8,y0:-v.hh*0.62+sc*0.5,y1:v.hh*0.72-sc*0.55};}
 function jmOpen(){if(!myJelly())return;JM.on=true;JM.tool='hand';JM.sleep=false;TV.jfull=true;if(!TV.on)setTankView(true);TV.jon=true;TV.jf=1;document.body.classList.add('jmode');$('#jHome').hidden=false;jmUI();jbSync();jsmSync(true);}
 function jmEnd(){if(!JM.on)return;JM.on=false;TV.jfull=false;JM.sleep=false;document.body.classList.remove('jmode');$('#jHome').hidden=true;$('#jlamp').style.opacity=0;$('#jdark').style.opacity=0;jbSync();}
 function jmUI(){const J=myJelly();if(!J)return;$('#jNameH').value=J.name||'';const tl=$('#jTools');tl.innerHTML='';
@@ -4603,10 +4609,14 @@ function jmPtr(e,ty){if(!JF||!TV.jh)return;S.lastTouch=T;const tl=JM.tool;
 function jDirt(){const J=save.jelly;if(!J||VISIT)return 0;if(!J.cl){J.cl=Date.now();persist();}return clamp((Date.now()-J.cl)/864e5*25,0,100);}
 function jsmSync(force){const M=TV.jsm;if(!M)return;const lv=Math.round(jDirt()/10);if(!force&&M.lvl===lv)return;M.lvl=lv;const x=M.c.getContext('2d');x.clearRect(0,0,256,256);
   let sd=(save.jelly&&save.jelly.seed||5)*977+lv;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let i=0;i<lv*3;i++){const cx=30+r()*196,cy=30+r()*196,rr=10+r()*26,g=x.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(236,230,214,.32)');g.addColorStop(1,'rgba(236,230,214,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,rr,0,7);x.fill();}
+  x.lineCap='round';for(let i=0;i<lv*2;i++){const cx=40+r()*176,cy=40+r()*176,a=r()*Math.PI,l=20+r()*40,bend=(r()-0.5)*30;
+    for(let k=0;k<3;k++){x.strokeStyle='rgba(150,155,150,'+(0.035+r()*0.035).toFixed(3)+')';x.lineWidth=2+r()*4;x.beginPath();const ox=Math.cos(a+1.57)*k*4,oy=Math.sin(a+1.57)*k*4;
+      x.moveTo(cx-Math.cos(a)*l+ox,cy-Math.sin(a)*l+oy);x.quadraticCurveTo(cx+bend*Math.sin(a)+ox,cy-bend*Math.cos(a)+oy,cx+Math.cos(a)*l+ox,cy+Math.sin(a)*l+oy);x.stroke();}}
+  M.a0=jsmSum(M);
   M.t.needsUpdate=true;}
-function jsmCheck(){const M=TV.jsm;if(!M||!JM.wiped)return;JM.wiped=0;const d=M.c.getContext('2d').getImageData(0,0,256,256).data;let a=0;for(let i=3;i<d.length;i+=64)a+=d[i];
-  if(a/(d.length/64)<6){save.jelly.cl=Date.now();ftouch('jelly');persist();M.lvl=-1;jsmSync(true);JM.capT=3;JM.capS='sparkling clean';snd.pop&&snd.pop();jtutDone();}}
+function jsmSum(M){const d=M.c.getContext('2d').getImageData(0,0,256,256).data;let a=0;for(let i=3;i<d.length;i+=32)a+=d[i];return a;}
+function jsmCheck(){const M=TV.jsm;if(!M||!JM.wiped)return;JM.wiped=0;const a=jsmSum(M);
+  if(a<=(M.a0||0)*0.2){save.jelly.cl=Date.now();ftouch('jelly');persist();M.lvl=-1;jsmSync(true);JM.capT=3;JM.capS='sparkling clean';snd.pop&&snd.pop();jtutDone();}}
 function jmTick(dt,F){const lampOn=JM.on?Math.max(JM.sleep?1:0,nightAmt()):nightAmt(),L=$('#jlamp');
   if(TV.jlampS){const lc=(LAMPS[VISIT?VISIT.lamp:save.lamp]||LAMPS.warm).c.split(',').map(Number);TV.jlampS.material.color.setRGB(lc[0]/255,lc[1]/255,lc[2]/255);TV.jlampS.material.opacity=0.6*lampOn;}
   if(!JM.on)return;L.style.opacity=(0.85*lampOn).toFixed(3);$('#jdark').style.opacity=JM.sleep?0.55:0;jsmSync(false);
@@ -4630,7 +4640,7 @@ function jellyTick(dt){const J=myJelly(),gl=$('#jglow'),off=()=>{if(gl.style.opa
     const d=p.distanceTo(F.pos);if(d<bd){bd=d;tgt=p;}}
   F.eating=Math.max(0,(F.eating||0)-dt);F.gulp=Math.max(0,(F.gulp||0)-dt*1.6);if(F.lead&&(F.leadT-=dt)<=0)F.lead=null;if(!tgt&&F.lead)tgt=F.lead;
   if(!JFOOD.length)JFOOD.fedNow=0;
-  if((F.wtT-=dt)<=0||!F.wt){F.wtT=rnd(6,11);const a=rnd(0,Math.PI*2),r=rnd(0,Rw*0.4);F.wt=new V3(Math.cos(a)*r,Math.sin(a)*r+Rw*0.15,rnd(-1.5,1.5));}
+  if((F.wtT-=dt)<=0||!F.wt){F.wtT=rnd(6,11);const a=rnd(0,Math.PI*2),r=rnd(0,Rw*0.4);F.wt=new V3(Math.cos(a)*r,Math.sin(a)*r+Rw*0.15,rnd(-1.5,1.5));if(JM.on&&TV.jvis){const b=jmBox(sc);F.wt.set(rnd(b.x0,b.x1),rnd(b.y0,b.y1),rnd(-1.5,1.5));}}
   const to=(tgt||F.wt).clone().sub(F.pos),hd=new V3(to.x,0,to.z),want=new V3(0,1,0);if(to.length()<1)hd.set(0,0,0);
   want.addScaledVector(hd.normalize(),tgt?0.7:0.4);if(to.y<-2)want.y=0.5;want.normalize();F.axis.lerp(want,1-Math.pow(0.5,dt*(tgt?1.4:0.8))).normalize();
   const push=JELLY.tick(j,dt,F.t,F.quick>0||F.swirl>0?2.1:1,F.glow);
@@ -4639,7 +4649,8 @@ function jellyTick(dt){const J=myJelly(),gl=$('#jglow'),off=()=>{if(gl.style.opa
   {const c=new V3(-F.pos.y,F.pos.x,0),cl=c.length();if(cl>0.01)F.vel.addScaledVector(c.multiplyScalar(1/cl),dt*(F.swirl>0?1.3:0.18));}
   F.vel.multiplyScalar(Math.pow(0.4,dt));F.pos.addScaledVector(F.vel,dt*sc/0.42*0.9);
   {const lim=Math.max(1,Rw-sc*1.5),r=Math.hypot(F.pos.x,F.pos.y);if(r>lim){F.pos.x*=lim/r;F.pos.y*=lim/r;const n=new V3(F.pos.x,F.pos.y,0).normalize(),vn=F.vel.dot(n);if(vn>0)F.vel.addScaledVector(n,-vn);}
-   F.pos.z=clamp(F.pos.z,-dz,dz);}
+   F.pos.z=clamp(F.pos.z,-dz,dz);
+   if(JM.on&&TV.jvis){const b=jmBox(sc);if(F.pos.x<b.x0||F.pos.x>b.x1){F.pos.x=clamp(F.pos.x,b.x0,b.x1);F.vel.x*=-0.3;}if(F.pos.y<b.y0||F.pos.y>b.y1){F.pos.y=clamp(F.pos.y,b.y0,b.y1);F.vel.y*=-0.3;}}}
   j.position.copy(F.pos);j.quaternion.setFromUnitVectors(new V3(0,1,0),F.axis);if(F.g<0.25)j.rotateX(0.85);j.rotateY(F.t*(F.swirl>0?0.8:0.06));
   {const k=jellyScale(F.g)*(1+0.07*Math.sin(F.gulp*Math.PI*3)*F.gulp);j.scale.set(k,k*(1-0.05*F.gulp),k);}
   jmTick(dt,F);
@@ -5085,7 +5096,7 @@ function tankViewCam(dt){TV.t=clamp(TV.t+(TV.on?1:-1)*dt/0.75);TV.zs=damp(TV.zs,
   if(TV.yawGo!=null){let d=TV.yawGo-TV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));TV.yaw+=d*(1-Math.pow(0.02,dt));TV.pitch=damp(TV.pitch,TV.pitchGo,4,dt);if(Math.abs(d)<0.003)TV.yawGo=null;}
   TV.jl=damp(TV.jl||0,document.body.classList.contains('jpick')?1:0,5,dt);
   let C=TV.c,DD=TV.D;if(q>0&&TV.jh){C=TV.c.clone().lerp(TV.jh.getWorldPosition(new V3()),q);DD=lerp(TV.D,TV.jD,q);const sc=new V3();TV.jh.getWorldScale(sc);if(TV.jl>0.001){C.y-=TV.jl*q*22*sc.x;}
-    if(TV.jfull){const fv=camera.fov*Math.PI/180,x=12.5*sc.x/(Math.tan(fv/2)*Math.hypot(1,camera.aspect));DD=(x+5.6*sc.x)/TV.zs;}}
+    if(TV.jfull){const fv=camera.fov*Math.PI/180,tn=Math.tan(fv/2),x=11.8*sc.x/(tn*Math.hypot(1,camera.aspect));DD=(x+5.6*sc.x)/TV.zs;const hh=(x/sc.x+5.6-3.5)*tn;TV.jvis={hh,hw:hh*camera.aspect};}}
   const o=new V3(Math.sin(TV.yaw)*Math.cos(TV.pitch),Math.sin(TV.pitch),Math.cos(TV.yaw)*Math.cos(TV.pitch)).multiplyScalar(DD*TV.zs).add(C);
   {const nr=lerp(0.1,lerp(1.5,0.2,q),e);if(Math.abs(camera.near-nr)>0.01){camera.near=nr;camera.updateProjectionMatrix();}}
   camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,C,e));
