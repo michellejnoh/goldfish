@@ -4732,14 +4732,14 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
   P.show=show;
   const lay=()=>{const card=wrap.closest('.card');if(!card||!card.offsetParent)return;wrap.style.height='';grid.style.transition='none';grid.style.transform='';grid.style.clipPath='';grid.style.opacity=1;wrap.querySelectorAll(':scope>[aria-hidden]').forEach(c=>c.remove());
     const over=card.scrollHeight-card.clientHeight,gh=grid.offsetHeight;if(over<=4||gh<80){dots.hidden=true;P.starts=[0];P.i=0;wrap.style.height='';return;}
-    const kids=[...grid.children].filter(c=>c.offsetParent),heads=kids.filter(c=>c.offsetWidth>grid.clientWidth*0.6);
+    const kids=[...grid.children].filter(c=>c.offsetParent),isHead=c=>c.offsetWidth>grid.clientWidth*0.6&&c.offsetHeight<48&&!c.querySelector('img'),heads=kids.filter(isHead);
     // with headings: one page per kind (a page may scroll a little); without: pages a bit taller than the window
     if(heads.length>1){const st=heads.map(h=>h.offsetTop);st[0]=0;P.starts=st;P.sec=1;dots.innerHTML=st.map(()=>'<i></i>').join('');dots.hidden=false;show(Math.min(P.i,st.length-1),0);return;}
     P.sec=0;const H=Math.max(60,(gh-over-22)*1.3),st=[0];let s0=0;
-    for(let k=0;k<kids.length;k++){const c=kids[k],t=c.offsetTop,b=t+c.offsetHeight;if(b-s0>H&&t>s0){let ns=t;const prev=kids[k-1];if(prev&&prev.offsetWidth>grid.clientWidth*0.6&&prev.offsetTop>s0)ns=prev.offsetTop;/* a heading goes with the row after it */st.push(ns);s0=ns;}}
+    for(let k=0;k<kids.length;k++){const c=kids[k],t=c.offsetTop,b=t+c.offsetHeight;if(b-s0>H&&t>s0){let ns=t;const prev=kids[k-1];if(prev&&isHead(prev)&&prev.offsetTop>s0)ns=prev.offsetTop;/* a heading goes with the row after it */st.push(ns);s0=ns;}}
     P.starts=st;P.H=H;wrap.style.height=H+'px';dots.innerHTML=st.map(()=>'<i></i>').join('');dots.hidden=st.length<2;show(Math.min(P.i,st.length-1),0);};
   P.lay=lay;let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lay();});};
-  new MutationObserver(later).observe(grid,{childList:true});const sh=wrap.closest('.sheet');if(sh)new MutationObserver(()=>{if(!sh.hidden){P.i=0;later();setTimeout(later,320);}}).observe(sh,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',later);
+  new MutationObserver(later).observe(grid,{childList:true});grid.addEventListener('load',later,true);/* pictures arriving change the rows' heights */if(window.ResizeObserver){let lw=0,lh=0;new ResizeObserver(()=>{const w=grid.offsetWidth,h=grid.offsetHeight;if(w!==lw||h!==lh){lw=w;lh=h;later();}}).observe(grid);}const sh=wrap.closest('.sheet');if(sh)new MutationObserver(()=>{if(!sh.hidden){P.i=0;later();setTimeout(later,320);}}).observe(sh,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',later);
   let d0=null,moved=false,pk=null;const dropPk=()=>{if(pk){pk.c.remove();pk=null;}};
   wrap.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY};moved=false;});
   wrap.addEventListener('pointermove',e=>{if(!d0||P.starts.length<2)return;const dx=e.clientX-d0.x,dy=e.clientY-d0.y;if(!moved&&!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)))return;moved=true;
