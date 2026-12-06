@@ -3884,7 +3884,8 @@ function pipMesh(){const tex=pipTex(),mat=flatMat({map:tex});mat.defines={FISHLI
   // the folded worry note at its feet
   const note=new THREE.Mesh(new THREE.BoxGeometry(5,0.4,3.4),flatMat({color:0xfbfaf7}));note.position.set(7.5,0.3,4);note.rotation.y=-0.4;g.add(note);g.userData.note=note;
   return g;}
-function pipSize(){return FISHL*FSZ*youth(growStage()).size*0.5/64;}
+// Pip grows with your fish, but never gets too small to pick up (about two thirds of full size at the youngest)
+function pipSize(){return FISHL*FSZ*(0.55+0.45*youth(growStage()).size)*0.5/64;}
 // show Pip standing on the sand whenever a worry is being kept (made when you hand it over, or when the game opens next)
 function pipSync(){const W=wLoad(),want=!!W&&!VISIT&&!!ENV;if(want&&!PIP){const g=pipMesh(),k=pipSize();g.scale.setScalar(k);
     const side=(save.tank.pileSide||1)*-1,ps=save.wdoll&&save.wdoll.pos;g.position.set(ps?clamp(mapX(ps[0]),-B.x*0.92,B.x*0.92):side*B.x*0.55,B.floor+0.01,0.38);const ry=ps?clamp(-ps[0]*XU*0.25,-0.35,0.35):-side*0.35;g.rotation.y=ry;world.add(g);PIP={g,t:Math.random()*6,ry};pipClear();}
@@ -3903,7 +3904,9 @@ function pipTick(dt){if(!PIP)return;PIP.t+=dt;if(WG)return;const g=PIP.g,p=g.pos
   g.rotation.z=damp(g.rotation.z,Math.sin(PIP.t*0.9)*0.035,4,dt);p.y=F;}
 function pipClear(){if(!PIP)return;const p=PIP.g.position,r=pipSize()*18;for(let it=0;it<3;it++)for(const o of OBST){if(o.c.y-o.h.y/0.85>B.floor+0.2)continue;const ex=o.h.x/0.85+r,ez=o.h.z/0.85+r,dx=p.x-o.c.x,dz=p.z-o.c.z;
   if(Math.abs(dx)<ex&&Math.abs(dz)<ez){const nx=o.c.x+Math.sign(dx||1)*ex;p.x=Math.abs(nx)<B.x*0.92?nx:o.c.x-Math.sign(dx||1)*ex;}}p.x=clamp(p.x,-B.x*0.92,B.x*0.92);}
-function hitPip(){return !!PIP&&ray.intersectObject(PIP.g,true).length>0;}
+function hitPip(){if(!PIP)return false;if(ray.intersectObject(PIP.g,true).length>0)return true;
+  // a forgiving grab: a touch within a finger's width of Pip counts too
+  const c=PIP.g.localToWorld(new V3(0,32,0)).project(camera),r=renderer.domElement.getBoundingClientRect(),x=(c.x+1)/2*r.width+r.left,y=(1-c.y)/2*r.height+r.top;return Math.hypot(x-ptr.x,y-ptr.y)<34;}
 function pipPoke(){if(!PIP||WG)return;PIP.air=true;PIP.vy=0.55;if(!pipPoke.told){pipPoke.told=1;toast(WD_NAME+' is keeping your worry till morning',2.4);}}
 function squishPip(){if(!PIP)return;PIP.sq=1;}
 // the morning after: Pip lets go of the sand and floats up, turning slowly with a trail of bubbles; your fish swims over and swallows it whole
