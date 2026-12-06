@@ -184,7 +184,7 @@ p.small,.note,.sheet p,#toast,#hint,.tourtip,.gbtn small{text-wrap:balance}
 @keyframes polIn{from{transform:rotate(8deg) scale(.4) translateY(40px);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
 #polaroid.out .pol{transition:transform .35s,opacity .35s;transform:rotate(-10deg) scale(.7) translateY(-30px);opacity:0}
 #tour{position:fixed;inset:0;z-index:9}#tour.pass{pointer-events:none}#tour.pass .tip{pointer-events:auto}
-#jBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;gap:2px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:8px;padding:3px 6px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+#jBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;gap:2px;background:none;padding:3px 6px}
 #jBar[hidden],#vJelly[hidden]{display:none}
 #jHome[hidden]{display:none}#jFade{display:none}body.jmode #jFade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 44px);background:linear-gradient(rgba(0,0,0,0),var(--pageBg,#232b36));pointer-events:none;z-index:2}body.jmode .ui.jui{display:flex}body.jmode #viewBar,body.jmode #jBar,body.jmode .sheet.bubble,body.jmode #topWave,body.jmode #botFade{display:none!important}
 .jui{--ink:#efe9df;--dim:#8f98a3;--soft:#c3cad2;color:var(--ink)}
@@ -4675,7 +4675,7 @@ function jellyView(on,force){if(on&&(!TV.jh||!(myJelly()||force)))return;TV.jon=
 function jpickEnd(close){if(!document.body.classList.contains('jpick'))return;document.body.classList.remove('jpick');if(close&&openJelly.tv)setTankView(false);openJelly.tv=0;jbSync();}
 function jbSync(){const b=$('#jBar');if(!b)return;const vj=$('#vJelly');if(vj){vj.hidden=!(VISIT&&VISIT.jelly&&!TV.on);if(!vj.hidden)$('#vJellyT').textContent=VISIT.jelly.name||'jellyfish';}
   const show=TV.on&&!!myJelly()&&!!TV.jh&&!TV.jfull;b.hidden=!show;if(!show)return;
-  $('#jGo').hidden=!!TV.jon;$('#jFood').hidden=$('#jPlay').hidden=$('#jBack').hidden=!TV.jon;$('#tvCols').hidden=!!TV.jon;}
+  $('#jGo').hidden=!!TV.jon;$('#jFood').hidden=$('#jPlay').hidden=true;$('#jBack').hidden=!TV.jon;$('#tvCols').hidden=!!TV.jon;}
 // the sheet: choose a kind and a name the first time; after that, rename and see how it's growing
 let JSEL='nettle';
 function jellyIcon(k){const id='jg'+k+(jellyIcon.n=(jellyIcon.n||0)+1);
@@ -5079,6 +5079,14 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
     const wl=Object.values(wall);TV.shadows=[];for(const c of root.children){if(!c.isGroup||wl.includes(c))continue;const bb=new THREE.Box3().setFromObject(c),sz=bb.getSize(new V3()),ce=bb.getCenter(new V3());if(bb.min.y>3||sz.y<12||sz.x>200)continue;
       const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:shT,color:0x000000,transparent:true,opacity:0,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.renderOrder=-1;root.add(m);
       TV.shadows.push({m,cx:ce.x,cz:ce.z,w:sz.x*0.95,d:sz.z*0.95,h:Math.min(sz.y,120)});}}
+  // light flowing in, as in the tank: by day broad soft beams from the window along the sun's direction, at night cones of lamplight
+  // from the torchiere (up to the ceiling and down to the floor) and the mood lamp. Each is a flat ray turned on its axis to face the camera.
+  {TV.rroot=root;TV.rays=[];const rt=rayTex(),G=new THREE.BufferGeometry(),geo=top=>{const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-top/2,0.5,0,top/2,0.5,0,0.5,-0.5,0,-0.5,-0.5,0]),3));
+      g2.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,1,1,1,1,0,0,0]),2));g2.setIndex([0,3,2,0,2,1]);return g2;};
+    const add=(kind,top,w,extra)=>{const m=new THREE.Mesh(geo(top),LIGHT_MAT({map:rt,color:0xfff3df,side:THREE.DoubleSide}));m.material.userData.keep=1;m.matrixAutoUpdate=false;m.frustumCulled=false;root.add(m);
+      TV.rays.push(Object.assign({m,kind,w,ph:Math.random()*6,A:new V3(),B:new V3()},extra||{}));};
+    for(const [ox,oy,w] of [[-38,18,22],[-13,-8,30],[12,24,20],[36,-2,26]])add('sun',0.7,w,{ox,oy});
+    {const lx=-hx+26,lz=-hz+26;add('lamp',0.35,150,{A0:new V3(lx,127,lz),B0:new V3(lx,0,lz),k:0.5});add('lamp',0.4,190,{A0:new V3(lx,187,lz),B0:new V3(lx,RH-1,lz),k:0.35});}}
   root.traverse(o=>{o.userData.room=1;});const g=new THREE.Group();g.add(root);g.userData.room=1;TV.walls=walls;return g;}
 const ROOMU={uSun:{value:new THREE.Color(1,1,1)}};
 function roomSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,day=clamp((h-6)/12),alt=Math.max(0,Math.sin(Math.PI*day)),n=1-nightAmt(),I=Math.pow(alt,0.6)*n;
@@ -5092,6 +5100,15 @@ function roomSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,day=clamp
   // soft shadows of the floor furniture, falling away from the window, longer when the sun is low
   if(TV.shadows){const L=1/Math.tan(th),dx=sx,dz=sz,dl=Math.hypot(dx,dz)||1;for(const S2 of TV.shadows){const len=S2.h*L*0.55,m=S2.m;m.position.set(S2.cx+dx/dl*len*0.5,0.5,S2.cz+dz/dl*len*0.5);m.rotation.z=-Math.atan2(dx,dz);m.scale.set(S2.w,S2.d+len,1);m.material.opacity=0.22*I;}}
   TV.beams[0].opacity=1.0*I;TV.beams[1].opacity=0.85*I;if(TV.beams[2])TV.beams[2].opacity=0.9*I;
+  if(TV.rays&&TV.rroot){const t=performance.now()/1000,cam=TV.rroot.worldToLocal(camera.position.clone()),on=nightAmt(),lc=TV.lamp&&TV.lamp.c||[255,226,180],dirS=new V3(sx,-sy,sz);
+    const [wx,wy,ww,wh,wz]=TV.shaft?TV.shaft.win:[0,0,0,0,0],hzL=TV.shaft?TV.shaft.hz:999,X=new V3(),Y=new V3(),Z=new V3(),Cn=new V3(),M4=new THREE.Matrix4();
+    for(const R of TV.rays){let op;
+      if(R.kind==='sun'){R.A.set(wx+R.ox,wy+R.oy,wz);const tt=R.A.y/Math.max(0.05,sy);R.B.copy(R.A).addScaledVector(new V3(sx,-sy,sz),tt);if(R.B.z>hzL-8){const k=(hzL-8-wz)/(R.B.z-wz);R.B.lerpVectors(R.A,R.B,k);}
+        op=0.42*I*(0.75+0.25*Math.sin(t*0.35+R.ph));R.m.material.color.setRGB(1,0.97-0.06*(1-alt),0.9-0.14*(1-alt));}
+      else{R.A.copy(R.A0);R.B.copy(R.B0);op=R.k*on*(0.85+0.15*Math.sin(t*0.5+R.ph));R.m.material.color.setRGB(lc[0]/255,lc[1]/255,lc[2]/255);}
+      R.m.material.opacity=op;R.m.visible=op>0.003;if(!R.m.visible)continue;
+      Y.subVectors(R.A,R.B);const len=Y.length();Y.multiplyScalar(1/len);Cn.addVectors(R.A,R.B).multiplyScalar(0.5);Z.subVectors(cam,Cn);X.crossVectors(Y,Z).normalize();Z.crossVectors(X,Y).normalize();
+      const w=R.w*(1+0.1*Math.sin(t*0.4+R.ph*1.7));M4.makeBasis(X.multiplyScalar(w),Y.multiplyScalar(len),Z);M4.setPosition(Cn);R.m.matrix.copy(M4);R.m.matrixWorldNeedsUpdate=true;}}
   const warm=1-alt;ROOMU.uSun.value.setRGB(lerp(1,1.0+0.06*alt+0.04*warm,n),lerp(1,1.0+0.04*alt-0.03*warm,n),lerp(1,1.0+0.02*alt-0.08*warm,n));}
 function setTankView(on){if(on===TV.on)return;TV.on=on;if(on){TV.zoom=TV.zs=0.85;if(toy)endToy(true);buildTankBox();TV.box.visible=true;clipTank(true);TV.fogN=scene.fog.near;TV.fogF=scene.fog.far;
     document.body.classList.add('viewing');$('#viewBar').hidden=false;say('');}
@@ -5120,7 +5137,7 @@ cv.addEventListener('pointermove',e=>{if(!TV.on)return;e.stopImmediatePropagatio
   if(!TV.drag)return;TV.yaw-=(e.clientX-TV.drag.x)*0.009;TV.pitch=clamp(TV.pitch+(e.clientY-TV.drag.y)*0.007,-0.35,1.35);TV.drag={x:e.clientX,y:e.clientY};},true);
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(!TV.on)return;if(TV.jfull){jmPtr(e,'up');e.stopImmediatePropagation();return;}TV.pts.delete(e.pointerId);TV.pinch=0;
   if(t==='pointerup'&&TV.dn&&!TV.pts.size&&Math.hypot(e.clientX-TV.dn.x,e.clientY-TV.dn.y)<10&&performance.now()-TV.dn.t<450&&TV.jt&&myJelly()){setNDC(e);
-    if(TV.jon){if(JF&&ray.intersectObject(JF.j,true).length)jellyPoke();}else if(ray.intersectObject(TV.jt,true).length)jellyView(true);}TV.dn=null;
+    if(!TV.jon&&ray.intersectObject(TV.jt,true).length)jellyView(true);}TV.dn=null;
   const r=[...TV.pts.values()][0];TV.drag=r?{x:r.x,y:r.y}:null;e.stopImmediatePropagation();},true));
 cv.addEventListener('wheel',e=>{if(!TV.on||TV.jfull)return;e.preventDefault();tvZoom(TV.zoom*Math.exp(e.deltaY*0.0015));},{passive:false});
 $('#vJelly').onclick=()=>jmOpen();$('#jGo').onclick=()=>jellyView(true);$('#jBack').onclick=()=>jellyView(false);$('#jFood').onclick=jellyFeed;$('#jPlay').onclick=jellyPlay;
