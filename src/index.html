@@ -310,7 +310,9 @@ body.night .sheet.bubble>.card,body.night .sheet.bubble::before{background:rgba(
 .row2 .link[aria-pressed="true"]{color:#33302b;text-decoration-thickness:2px}
 .mis .done{color:#a3a3a3;text-decoration:line-through}
 .small{font-size:14px;color:#8a8a8a}
-.shopgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px}.shopgrid .shophead{grid-column:1/-1;margin:10px 0 0}.shoppg{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 8px}.shoppg button{background:none;border:0;font:inherit;font-size:26px;line-height:1;padding:2px 12px;color:inherit}.shoppg button:disabled{opacity:.2}.shoppg b{font-weight:400;font-size:17px;min-width:90px;text-align:center}
+.shopgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px}
+.pview{position:relative;overflow:hidden;touch-action:pan-y;flex:none}.pview>*{transition:transform .2s ease,opacity .2s ease;will-change:transform}
+.pdots{display:flex;justify-content:center;gap:7px;padding:6px 0 0;flex:none}.pdots[hidden]{display:none}.pdots i{width:6px;height:6px;border-radius:50%;background:var(--dim);opacity:.35}.pdots i.on{opacity:.95;background:var(--ink)}.shopgrid .shophead{grid-column:1/-1;margin:10px 0 0}.shoppg{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 8px}.shoppg button{background:none;border:0;font:inherit;font-size:26px;line-height:1;padding:2px 12px;color:inherit}.shoppg button:disabled{opacity:.2}.shoppg b{font-weight:400;font-size:17px;min-width:90px;text-align:center}
 #shop .card{max-width:440px}
 @media (max-height:700px){.shopgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .item{display:flex;flex-direction:column;gap:1px;min-width:0;align-items:center;text-align:center}
@@ -4675,6 +4677,27 @@ function jellyPlay(){if(!JF)return;JF.swirl=5;JF.quick=2;snd.pop&&snd.pop();}
 function jellyView(on,force){if(on&&(!TV.jh||!(myJelly()||force)))return;TV.jon=on;TV.zoom=on?1:0.85;if(on){const c=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z);TV.pitchGo=0.3;}else{TV.yawGo=null;
   for(const f of JFOOD){f.m.parent&&f.m.parent.remove(f.m);}JFOOD.length=0;}jbSync();}
 function jpickEnd(close){if(!document.body.classList.contains('jpick'))return;document.body.classList.remove('jpick');if(close&&openJelly.tv)setTankView(false);openJelly.tv=0;jbSync();}
+// long lists in the shop and the decorating sheets: instead of a long scroll, pages you slide left and right (rows are never cut)
+function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wrap=document.createElement('div');wrap.className='pview';grid.parentNode.insertBefore(wrap,grid);wrap.appendChild(grid);
+  const dots=document.createElement('div');dots.className='pdots';dots.hidden=true;wrap.after(dots);const P={i:0,starts:[0],H:0};grid._pg=P;
+  const put=(x,i,op)=>{grid.style.transform='translate('+x+'px,'+(-P.starts[i])+'px)';grid.style.opacity=op;const nx=P.starts[i+1];grid.style.clipPath=nx!=null?'inset('+P.starts[i]+'px -20px '+Math.max(0,grid.offsetHeight-nx+2)+'px -20px)':'inset('+P.starts[i]+'px -20px 0 -20px)';};
+  const show=(i,dir)=>{i=clamp(i,0,P.starts.length-1);const old=P.i;P.i=i;[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    if(!dir||i===old){grid.style.transition=dir?'':'none';put(0,i,1);return;}
+    grid.style.transition='';put(-dir*28,old,0);setTimeout(()=>{grid.style.transition='none';put(dir*28,i,0);grid.offsetWidth;grid.style.transition='';put(0,i,1);},170);};
+  P.show=show;
+  const lay=()=>{const card=wrap.closest('.card');if(!card||!card.offsetParent)return;wrap.style.height='';grid.style.transition='none';grid.style.transform='';grid.style.clipPath='';grid.style.opacity=1;
+    const over=card.scrollHeight-card.clientHeight,gh=grid.offsetHeight;if(over<=4||gh<80){dots.hidden=true;P.starts=[0];P.i=0;wrap.style.height='';return;}
+    const H=Math.max(60,gh-over-22),kids=[...grid.children].filter(c=>c.offsetParent);const st=[0];let s0=0;
+    for(let k=0;k<kids.length;k++){const c=kids[k],t=c.offsetTop,b=t+c.offsetHeight;if(b-s0>H&&t>s0){let ns=t;const prev=kids[k-1];if(prev&&prev.offsetWidth>grid.clientWidth*0.6&&prev.offsetTop>s0)ns=prev.offsetTop;/* a heading goes with the row after it */st.push(ns);s0=ns;}}
+    P.starts=st;P.H=H;wrap.style.height=H+'px';dots.innerHTML=st.map(()=>'<i></i>').join('');dots.hidden=st.length<2;show(Math.min(P.i,st.length-1),0);};
+  P.lay=lay;let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lay();});};
+  new MutationObserver(later).observe(grid,{childList:true});const sh=wrap.closest('.sheet');if(sh)new MutationObserver(()=>{if(!sh.hidden){P.i=0;later();setTimeout(later,320);}}).observe(sh,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',later);
+  let d0=null,moved=false;wrap.addEventListener('pointerdown',e=>{d0={x:e.clientX,y:e.clientY};moved=false;});
+  wrap.addEventListener('pointermove',e=>{if(!d0||P.starts.length<2)return;const dx=e.clientX-d0.x,dy=e.clientY-d0.y;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){moved=true;grid.style.transition='none';grid.style.transform='translate('+dx*0.5+'px,'+(-P.starts[P.i])+'px)';}});
+  const end=e=>{if(!d0)return;const dx=e.clientX-d0.x;d0=null;if(!moved)return;grid.style.transition='';if(dx<-40&&P.i<P.starts.length-1)show(P.i+1,1);else if(dx>40&&P.i>0)show(P.i-1,-1);else show(P.i,0);};
+  wrap.addEventListener('pointerup',end);wrap.addEventListener('pointercancel',end);wrap.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+  dots.addEventListener('click',e=>{const k=[...dots.children].indexOf(e.target);if(k>=0&&k!==P.i)show(k,k>P.i?1:-1);});}
+['#shopList','#ownGrid','#colorList','#finList','#skinList','#patList','#snailKinds'].forEach(id=>{try{pager($(id));}catch(e){console.error(e);}});
 function jbSync(){const b=$('#jBar');if(!b)return;const vj=$('#vJelly');if(vj){vj.hidden=!(VISIT&&VISIT.jelly&&!TV.on);if(!vj.hidden)$('#vJellyT').textContent=VISIT.jelly.name||'jellyfish';}
   const show=TV.on&&!!myJelly()&&!!TV.jh&&!TV.jfull;b.hidden=!show;if(!show)return;
   $('#jGo').hidden=!!TV.jon;$('#jFood').hidden=$('#jPlay').hidden=true;$('#jBack').hidden=!TV.jon;$('#tvCols').hidden=!!TV.jon;}

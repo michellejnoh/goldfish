@@ -1,6 +1,6 @@
 // offline cache: the app files are kept on the phone. The page and ko.js are fetched fresh when online (falling back to the copy),
 // everything else is served from the cache. Firestore and other sites are never touched.
-const C='goldfish-20261206232306',CORE=['./','index.html','ko.js','vendor/three.min.js','bootfish.webp','manifest.webmanifest','fonts/nanum-pen-script.css','fonts/caveat-latin-400-normal.woff2','fonts/caveat-latin-500-normal.woff2','fonts/point.css'];
+const C='goldfish-20261206233520',CORE=['./','index.html','ko.js','vendor/three.min.js','bootfish.webp','manifest.webmanifest','fonts/nanum-pen-script.css','fonts/caveat-latin-400-normal.woff2','fonts/caveat-latin-500-normal.woff2','fonts/point.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('version.json'))return;
