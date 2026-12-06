@@ -186,7 +186,7 @@ p.small,.note,.sheet p,#toast,#hint,.tourtip,.gbtn small{text-wrap:balance}
 #tour{position:fixed;inset:0;z-index:9}#tour.pass{pointer-events:none}#tour.pass .tip{pointer-events:auto}
 #jBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;gap:2px;background:none;padding:3px 6px}
 #jBar[hidden],#vJelly[hidden]{display:none}
-#jHome[hidden]{display:none}#jFade{display:none}body.jmode #jFade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 44px);background:linear-gradient(rgba(0,0,0,0),var(--pageBg,#232b36));pointer-events:none;z-index:2}body.jmode .ui.jui{display:flex}body.jmode #viewBar,body.jmode #jBar,body.jmode .sheet.bubble,body.jmode #topWave,body.jmode #botFade{display:none!important}
+#jHome[hidden]{display:none}body.tvdark #viewBar,body.tvdark #viewBar *,body.tvdark #jBar button{color:#efe9df!important;--ink:#efe9df;--dim:#b9b3a9;--soft:#d8d2c8}#jFade{display:none}body.jmode #jFade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 44px);background:linear-gradient(rgba(0,0,0,0),var(--pageBg,#232b36));pointer-events:none;z-index:2}body.jmode .ui.jui{display:flex}body.jmode #viewBar,body.jmode #jBar,body.jmode .sheet.bubble,body.jmode #topWave,body.jmode #botFade{display:none!important}
 .jui{--ink:#efe9df;--dim:#8f98a3;--soft:#c3cad2;color:var(--ink)}
 #jNameH{font:400 40px/1 var(--pt);letter-spacing:0;color:var(--ink);background:transparent;border:0;padding:0;margin:0;width:100%;pointer-events:none}
 #jcap{margin:0;font-size:17px;color:var(--soft)}#jHome .side .icon{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--ink)}
@@ -943,8 +943,8 @@ float sunMask(vec3 p){float m=0.;
 const GLOWU={uGP:{value:Array.from({length:10},()=>new THREE.Vector4(0,-99,0,0.5))},uGC:{value:Array.from({length:10},()=>new THREE.Vector3())}};
 // light and shade by face: each side of a piece of furniture (or of the room) is lighter or darker depending on which way it faces
 function shadeMat(m){if(!m||m.userData.shaded||m.vertexColors||m.map)return;m.userData.shaded=1;m.defines=Object.assign({},m.defines,{SHADE:''});m.needsUpdate=true;}
-function shadeRoomPatch(sh){sh.uniforms.uSun=ROOMU.uSun;sh.vertexShader='varying vec3 vRN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader='uniform vec3 uSun;varying vec3 vRN;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=uSun;{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}\n#include <tonemapping_fragment>');}
+function shadeRoomPatch(sh){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=ROOMU.uDim;sh.vertexShader='varying vec3 vRN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;');
+  sh.fragmentShader='uniform vec3 uSun;uniform vec3 uDim;varying vec3 vRN;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=uSun*uDim;{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}\n#include <tonemapping_fragment>');}
 function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU);
   sh.vertexShader='varying vec3 vSunP;varying vec3 vSunN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSunP=(modelMatrix*vec4(transformed,1.0)).xyz;vSunN=mat3(modelMatrix)*normal;');
   sh.fragmentShader=SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`#ifdef SHADE
@@ -3603,7 +3603,7 @@ function pebbleBrush(start){const fp=floorPoint();if(!fp)return;
   else if(!left()&&start&&!pebbleBrush.told){pebbleBrush.told=1;toast('at least 20 stones stay in the tank',2.6);}}
 var dragItem=null,RIDERS=[];
 // things sitting on top of the one being dragged (a vase on a credenza) ride along with it and stay on top
-function findRiders(d){RIDERS=[];world.updateMatrixWorld(true);const db=new THREE.Box3().setFromObject(d),h=db.max.y-db.min.y;
+function findRiders(d){RIDERS=[];if(d.userData.item&&/^rug_/.test(d.userData.item.id))return;/* a rug slides out from under what stands on it */world.updateMatrixWorld(true);const db=new THREE.Box3().setFromObject(d),h=db.max.y-db.min.y;
   const up=[d];let grew=true;while(grew){grew=false;for(const o of ITEMS_ON){if(up.includes(o))continue;const ob=new THREE.Box3().setFromObject(o),cx=(ob.min.x+ob.max.x)/2,cz=(ob.min.z+ob.max.z)/2;
     for(const u of up){const ub=new THREE.Box3().setFromObject(u);if(ob.min.y>ub.min.y+(ub.max.y-ub.min.y)*0.35&&cx>ub.min.x&&cx<ub.max.x&&cz>ub.min.z-0.02&&cz<ub.max.z+0.02){up.push(o);grew=true;break;}}}}
   RIDERS=up.slice(1).map(o=>({o,dx:o.position.x-d.position.x,dz:o.position.z-d.position.z}));}
@@ -5087,8 +5087,13 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
       TV.rays.push(Object.assign({m,kind,w,ph:Math.random()*6,A:new V3(),B:new V3()},extra||{}));};
     for(const [ox,oy,w] of [[-38,18,22],[-13,-8,30],[12,24,20],[36,-2,26]])add('sun',0.7,w,{ox,oy});
     {const lx=-hx+26,lz=-hz+26;add('lamp',0.35,150,{A0:new V3(lx,127,lz),B0:new V3(lx,0,lz),k:0.5});add('lamp',0.4,190,{A0:new V3(lx,187,lz),B0:new V3(lx,RH-1,lz),k:0.35});}}
+  {const lit=new Set();if(TV.lamp)for(const k of ['shade','glow','pool'])lit.add(TV.lamp[k]);if(TV.flamp){lit.add(TV.flamp.shade);lit.add(TV.flamp.glow);}if(TV.jlampS)lit.add(TV.jlampS.material);
+   root.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m||lit.has(m)||m.isShaderMaterial||m.blending===THREE.AdditiveBlending||m.onBeforeCompile===shadeRoomPatch||m.userData.dimmed)continue;
+     m.userData.dimmed=1;m.onBeforeCompile=dimPatch;m.customProgramCacheKey=()=>'dim';m.needsUpdate=true;}});}
   root.traverse(o=>{o.userData.room=1;});const g=new THREE.Group();g.add(root);g.userData.room=1;TV.walls=walls;return g;}
-const ROOMU={uSun:{value:new THREE.Color(1,1,1)}};
+const ROOMU={uSun:{value:new THREE.Color(1,1,1)},uDim:{value:new THREE.Color(1,1,1)}};
+// night: the whole room (walls, floor, every object) dims to a cool blue-grey; lamps, their glow and the light beams stay as they are
+function dimPatch(sh){sh.uniforms.uDim=ROOMU.uDim;sh.fragmentShader='uniform vec3 uDim;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=uDim;\n#include <tonemapping_fragment>');}
 function roomSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,day=clamp((h-6)/12),alt=Math.max(0,Math.sin(Math.PI*day)),n=1-nightAmt(),I=Math.pow(alt,0.6)*n;
   const side=(day-0.5)*2,th=0.28+0.95*alt,sx=-side*0.55,sy=Math.sin(th),sz=Math.cos(th);// morning light from the left, evening from the right; lower sun reaches deeper
   if(TV.shaft){const [wx,wy,ww,wh,wz]=TV.shaft.win,{hx,hz}=TV.shaft,P=TV.shaft.m.geometry.attributes.position,c=[[wx-ww,wy+wh],[wx+ww,wy+wh],[wx+ww,wy-wh],[wx-ww,wy-wh]];
@@ -5109,6 +5114,7 @@ function roomSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,day=clamp
       R.m.material.opacity=op;R.m.visible=op>0.003;if(!R.m.visible)continue;
       Y.subVectors(R.A,R.B);const len=Y.length();Y.multiplyScalar(1/len);Cn.addVectors(R.A,R.B).multiplyScalar(0.5);Z.subVectors(cam,Cn);X.crossVectors(Y,Z).normalize();Z.crossVectors(X,Y).normalize();
       const w=R.w*(1+0.1*Math.sin(t*0.4+R.ph*1.7));M4.makeBasis(X.multiplyScalar(w),Y.multiplyScalar(len),Z);M4.setPosition(Cn);R.m.matrix.copy(M4);R.m.matrixWorldNeedsUpdate=true;}}
+  {const nt=nightAmt(),off=lightsOff?1:0,k=lerp(1,lerp(0.52,0.34,off),nt);ROOMU.uDim.value.setRGB(k*lerp(1,0.9,nt),k*lerp(1,0.94,nt),k*lerp(1,1.12,nt));}
   const warm=1-alt;ROOMU.uSun.value.setRGB(lerp(1,1.0+0.06*alt+0.04*warm,n),lerp(1,1.0+0.04*alt-0.03*warm,n),lerp(1,1.0+0.02*alt-0.08*warm,n));}
 function setTankView(on){if(on===TV.on)return;TV.on=on;if(on){TV.zoom=TV.zs=0.85;if(toy)endToy(true);buildTankBox();TV.box.visible=true;clipTank(true);TV.fogN=scene.fog.near;TV.fogF=scene.fog.far;
     document.body.classList.add('viewing');$('#viewBar').hidden=false;say('');}
@@ -5221,7 +5227,7 @@ function nightTick(dt){const lampW=TV.t>0.02?0:!$('#lampMenu').hidden?1:lightsOf
    // the page colour behind everything: Safari shows it in its bars, so it's the water's; opened from the home screen it only shows
    // along the very bottom edge, below a softly wavy end of the sand
    // in tank view the page behind the room takes the room's own warm beige, between the walls and the floor
-   let pb=top||w;if(TV.t>0){const c=new THREE.Color(pb).lerp(new THREE.Color(TV.jfull?0x232b36:0xdedad0),TV.t*TV.t*(3-2*TV.t));pb='#'+c.getHexString();}if(nightTick.wb!==pb){nightTick.wb=pb;document.documentElement.style.setProperty('--wakeBg',pb);}if(lightsOff&&!JM.on){const c=new THREE.Color(pb).lerp(new THREE.Color(0x0c0c0f),0.55);pb='#'+c.getHexString();}if(JM.on&&JM.sleep){const c=new THREE.Color(pb).lerp(new THREE.Color(0x05070b),0.55);pb='#'+c.getHexString();}
+   let pb=top||w;if(TV.t>0){const c=new THREE.Color(pb).lerp((TV.jfull?new THREE.Color(0x232b36):new THREE.Color(0xdedad0).lerp(new THREE.Color(0x2c2e35),nightAmt()*0.85)),TV.t*TV.t*(3-2*TV.t));pb='#'+c.getHexString();}document.body.classList.toggle('tvdark',TV.on&&!TV.jfull&&nightAmt()>0.5);if(nightTick.wb!==pb){nightTick.wb=pb;document.documentElement.style.setProperty('--wakeBg',pb);}if(lightsOff&&!JM.on){const c=new THREE.Color(pb).lerp(new THREE.Color(0x0c0c0f),0.55);pb='#'+c.getHexString();}if(JM.on&&JM.sleep){const c=new THREE.Color(pb).lerp(new THREE.Color(0x05070b),0.55);pb='#'+c.getHexString();}
    // the body too (the home-screen app shows it in the top and bottom bars), so asleep the bars match the dimmed water
    if(nightTick.pb!==pb){nightTick.pb=pb;document.documentElement.style.background=pb;document.body.style.background=pb;document.documentElement.style.setProperty('--pageBg',pb);}}// one flat colour for the page, Safari's top bar and its bottom bar, so nothing shows a seam// Safari's top bar follows the night water
   if(on)NIGHTU.uNL.value.set(B.x*1.2,B.floor+((B.top||B.surf)-B.floor)*0.42,0.5,2.9);
