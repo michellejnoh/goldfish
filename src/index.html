@@ -185,7 +185,8 @@ p.small,.note,.sheet p,#toast,#hint,.tourtip,.gbtn small{text-wrap:balance}
 #polaroid.out .pol{transition:transform .35s,opacity .35s;transform:rotate(-10deg) scale(.7) translateY(-30px);opacity:0}
 #tour{position:fixed;inset:0;z-index:9}#tour.pass{pointer-events:none}#tour.pass .tip{pointer-events:auto}
 #jBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;gap:2px;background:#fff;border-radius:8px;padding:3px 6px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
-#jBar[hidden]{display:none}#jBar button{white-space:nowrap;font:inherit;font-size:19px;color:#33302b;background:none;border:0;padding:6px 14px;cursor:pointer}
+#jBar[hidden],#vJelly[hidden]{display:none}body.viewing #visitBar{display:none}
+#vJelly{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;align-items:center;gap:6px;white-space:nowrap;font:inherit;font-size:19px;color:#33302b;background:#fff;border:0;border-radius:8px;padding:7px 16px;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}#jBar button{white-space:nowrap;font:inherit;font-size:19px;color:#33302b;background:none;border:0;padding:6px 14px;cursor:pointer}
 #tour .arrow{position:fixed;left:0;top:0;width:0;height:0;transition:transform .35s ease;pointer-events:none}
 #tour .arrow svg{position:absolute;left:-44px;top:-12px;animation:tourNudge 1s ease-in-out infinite}
 @keyframes tourNudge{0%,100%{transform:translateX(-6px)}50%{transform:translateX(0)}}
@@ -483,6 +484,7 @@ body.lookdock #viewArrows{display:flex}
     <div class="row2"><span></span><button type="button" class="go" id="giftInClose">close</button></div>
   </div>
 </div>
+<button type="button" id="vJelly" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0c-1.2.8-2.3-.3-3.5.4-1.2-.8-2.3.3-3.5-.4-1.2.7-2.3-.4-3.5.4C7.3 11.7 6.2 12.8 5 12z"/><path d="M9 13c0 3-1 4 0 7M12 13c0 3 1 5 0 8M15 13c0 3 1 4 0 7"/></svg><span id="vJellyT">jellyfish</span> ›</button>
 <div id="jBar" hidden><button type="button" id="jGo">jellyfish ›</button><button type="button" id="jBack">‹ goldfish</button><button type="button" id="jFood">food</button><button type="button" id="jPlay">play</button></div>
 <div id="viewBar" hidden><p id="viewHint">drag to turn · pinch to zoom</p><span class="zoombtns"><button type="button" class="icon" id="tvOut" aria-label="Zoom out">−</button><button type="button" class="icon" id="tvIn" aria-label="Zoom in">+</button></span><button type="button" class="go" id="tvCols">colors</button><button type="button" class="go" id="viewDone">close</button></div>
 <div id="editBar" hidden><nav aria-label="Edit tools"><button type="button" class="eib" data-e="arrange" aria-label="move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/><path d="M9.6 6.8L12 4.5l2.4 2.3M9.6 17.2L12 19.5l2.4-2.3M6.8 9.6L4.5 12l2.3 2.4M17.2 9.6L19.5 12l-2.3 2.4"/></svg><small data-ko="옮기기">move</small></button><button type="button" class="eib" id="pebTab" aria-label="gravel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 17.5c.2-1.8 1.7-2.8 3.5-2.8s3.2 1 3.3 2.8zM11.6 17.5c.3-2.1 1.9-3.3 3.8-3.2 1.8 0 3.1 1.2 3.2 3.2zM8.6 13.6c.3-1.6 1.6-2.5 3.2-2.4 1.5 0 2.6.9 2.7 2.4"/></svg><small data-ko="자갈">gravel</small></button><button type="button" class="eib" id="stkTab" data-e="stk" hidden aria-label="stickers"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.8l2 4.3 4.6.5-3.5 3.1 1 4.6-4.1-2.4-4.1 2.4 1-4.6-3.5-3.1 4.6-.5z"/></svg><small data-ko="스티커">stickers</small></button><button type="button" class="eib done" id="editDone" aria-label="done"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 12.6c1.4 1.1 2.6 2.4 3.6 3.8 2.6-4 5.6-7.2 9.4-9.6"/></svg><small data-ko="완료">done</small></button></nav><button type="button" class="eib" id="ownBtn" aria-label="my things"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.4l7-3.6 7 3.6-7 3.6z"/><path d="M5 9.4v6.2l7 3.6 7-3.6V9.4M12 13v6.2"/></svg><small data-ko="내 장식">my things</small></button>
@@ -3957,13 +3959,13 @@ $('#mSound').onclick=()=>{$('#snd').click();$('#mSoundTxt').textContent=save.sou
 function enterVisit(n,rec){if(TV.on)setTankView(false);if(toy)endToy(true);persistLocal();
   const f=(rec.save.pets&&rec.save.pets.fish)||{},pr=normProg(rec.prog);
   VISIT_REC(n);VISIT={n,mine:save.tank,paint:f.paint||((save.friends||[]).find(x=>x.from===n&&x.paint)||{}).paint||null,look:Object.assign({c:'orange',p:'plain',seed:1},f.look||{}),stage:Math.min(10,Math.max(pr.grow||0,Math.floor(pr.level/5))),fish:f.name||DEF,level:pr.level};
-  VISIT.lamp=rec.save.lamp;VISIT.wdoll=rec.save.wdoll||null;VISIT.clean=clamp(+(f.s&&f.s.clean)||80,0,100);VISIT.myLights=lightsOff;lightsOff=false;// visiting: the lights are on and their fish is awake, so you can always play with it
+  VISIT.lamp=rec.save.lamp;VISIT.wdoll=rec.save.wdoll||null;VISIT.jelly=rec.save.jelly||null;VISIT.clean=clamp(+(f.s&&f.s.clean)||80,0,100);VISIT.myLights=lightsOff;lightsOff=false;// visiting: the lights are on and their fish is awake, so you can always play with it
   document.body.classList.toggle('night',lightsOff);if(S)S.asleep=lightsOff;
   VISIT.snails=(rec.save.snails||[]).slice(0,14);VISIT.friends=(rec.save.friends||[]).slice(0,6);{const vf=VISIT.friends,vn=n;refreshFriendLooks(vf,()=>{if(VISIT&&VISIT.n===vn)spawnFriends();});}save.tank=JSON.parse(JSON.stringify(rec.save.tank||{}));rebuildTank();spawnFriends();R.lookStage=null;S.grow=VISIT.stage/10;applyLook();
-  document.body.classList.add('visiting');$('#visitBar').hidden=false;$('#visitTitle').textContent='@'+n+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;say('');}
+  document.body.classList.add('visiting');$('#visitBar').hidden=false;setTimeout(jbSync,0);$('#visitTitle').textContent='@'+n+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;say('');}
 let VISIT_CLOUD=null;
 function leaveVisit(){if(!VISIT)return;if(DX)endDuel();if(GPLACE)endGiftPlace(false);VISIT_CLOUD=VISIT.cloud||null;save.tank=VISIT.mine;lightsOff=VISIT.myLights;document.body.classList.toggle('night',lightsOff);if(S)S.asleep=lightsOff;VISIT=null;rebuildTank();spawnFriends();R.lookStage=null;S.grow=growStage()/10;applyLook();
-  document.body.classList.remove('visiting');$('#visitBar').hidden=true;$('#giftOut').hidden=true;$('#noteOut').hidden=true;persistLocal();{const c=VISIT_CLOUD;VISIT_CLOUD=null;if(c)takeMerged(c);}if(cloudDirty)cloudPut();}
+  document.body.classList.remove('visiting');$('#visitBar').hidden=true;setTimeout(jbSync,0);$('#giftOut').hidden=true;$('#noteOut').hidden=true;persistLocal();{const c=VISIT_CLOUD;VISIT_CLOUD=null;if(c)takeMerged(c);}if(cloudDirty)cloudPut();}
 $('#visitHome').onclick=leaveVisit;
 // sending
 const PAT_CODE={plain:'a',fade:'b','dark fins':'c',patches:'d'};
@@ -4538,18 +4540,19 @@ window.JELLY={SP,make,tick};
 // when tapped, and glows softly with the lights out
 const JELLY_LV=100,JNAME={nettle:'sea nettle',aurella:'aurella'};let JF=null;
 function jellyStage(J){const p=J.gp||0;return p>=24?1:p>=8?0.5:0;}
+function myJelly(){return VISIT?VISIT.jelly:save.jelly;}function jWho(){return VISIT?VISIT.n:'';}
 function jellyScale(g){return g<0.25?3:g<1?3.8:4.5;}
 function buildJelly(){if(JF){JF.j.parent&&JF.j.parent.remove(JF.j);JF.j.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
-  const J=save.jelly,old=JF;JF=null;if(!J||VISIT||!TV.jh)return;const g=jellyStage(J),j=JELLY.make(J.k,g,(J.seed||7));j.scale.setScalar(jellyScale(g));j.userData.ph0=3;
+  const J=myJelly(),old=JF&&JF.who===jWho()?JF:null;JF=null;if(!J||!TV.jh)return;const g=jellyStage(J),j=JELLY.make(J.k,g,(J.seed||7));j.scale.setScalar(jellyScale(g));j.userData.ph0=3;
   j.traverse(o=>{o.userData.room=1;});
-  JF={j,g,pos:old?old.pos.clone():new V3(rnd(-3,3),rnd(1,4),0),vel:new V3(),axis:new V3(0,1,0),wt:null,wtT:0,quick:0,flee:null,glow:old?old.glow:0,t:0,swirl:0};
+  JF={who:jWho(),j,g,pos:old?old.pos.clone():new V3(rnd(-3,3),rnd(1,4),0),vel:new V3(),axis:new V3(0,1,0),wt:null,wtT:0,quick:0,flee:null,glow:old?old.glow:0,t:0,swirl:0};
   j.position.copy(JF.pos);TV.jh.add(j);}
 function jellyDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 // growth points: two for each new day it's been with you, one for each feeding (up to six a day)
 function jellyGrow(n,why){const J=save.jelly;if(!J||VISIT)return;const day=jellyDay();if(why==='food'){if(J.fd!==day){J.fd=day;J.fn=0;}if(J.fn>=6)return;J.fn++;}
   const g0=jellyStage(J);J.gp=(J.gp||0)+n;ftouch('jelly');persist();if(jellyStage(J)!==g0){if(JF){buildJelly();if(JF)JF.quick=2;}toast((J.name||'your jellyfish')+' grew!',3);}}
 function hitJelly(){return false;}
-function jellyPoke(){if(!JF)return;JF.quick=1.6;JF.vel.add(new V3(rnd(-0.6,0.6),0.8,rnd(-0.3,0.3)));if(save.jelly&&save.jelly.name)toast(save.jelly.name,1.6);snd.pop&&snd.pop();}
+function jellyPoke(){if(!JF)return;JF.quick=1.6;JF.vel.add(new V3(rnd(-0.6,0.6),0.8,rnd(-0.3,0.3)));{const J=myJelly();if(J&&J.name)toast(J.name,1.6);}snd.pop&&snd.pop();}
 
 // lamps and candles in the tank (not the night lamp) keep a soft glow when the lights are off: a warm halo laid over the room's dimming
 // at each one's flame, breathing very slightly
@@ -4568,9 +4571,9 @@ function lightGlowTick(dt){const box=$('#lglow');if(!box)return;const on=typeof 
     el.style.width=el.style.height=r*2+'px';el.style.transform='translate('+(x-r)+'px,'+(y-r)+'px)';el.style.background='radial-gradient(circle,rgba('+col+',.6) 0%,rgba('+col+',.22) 30%,rgba('+col+',0) 68%)';
     el.style.opacity=(a*(0.82+0.12*Math.sin(T*2.1+i*1.7)+0.06*Math.sin(T*5.3+i))).toFixed(3);});}
 const JFOOD=[];
-function jellyTick(dt){const J=save.jelly,gl=$('#jglow'),off=()=>{if(gl.style.opacity!=='0')gl.style.opacity='0';};
-  if(!J||VISIT){if(JF)buildJelly();off();return;}
-  if(J.day!==jellyDay()){const first=!J.day;J.day=jellyDay();if(!first)jellyGrow(2,'day');else persist();}
+function jellyTick(dt){const J=myJelly(),gl=$('#jglow'),off=()=>{if(gl.style.opacity!=='0')gl.style.opacity='0';};
+  if(!J||(JF&&JF.who!==jWho())){if(JF)buildJelly();if(!J){off();return;}}
+  if(!VISIT&&J.day!==jellyDay()){const first=!J.day;J.day=jellyDay();if(!first)jellyGrow(2,'day');else persist();}
   if(!TV.jh||!TV.box||!TV.box.visible){off();return;}if(!JF){buildJelly();if(!JF)return;}
   const F=JF,j=F.j,Rw=TV.jh.userData.R,dz=TV.jh.userData.dz,sc=jellyScale(F.g);F.t+=dt;F.glow=damp(F.glow,lightsOff?1:nightAmt()>0.5?0.45:0,1.5,dt);F.quick=Math.max(0,F.quick-dt);F.swirl=Math.max(0,F.swirl-dt);
   // brine shrimp sink slowly and ride the current; the jelly drifts toward the nearest and eats what it touches
@@ -4599,9 +4602,10 @@ function jellyFeed(){if(!JF||!TV.jh)return;const Rw=TV.jh.userData.R,G=jellyFeed
   snd.pop&&snd.pop();jtutDone();}
 function jellyPlay(){if(!JF)return;JF.swirl=5;JF.quick=2;snd.pop&&snd.pop();jtutDone();}
 // tank view: tap the round tank on the desk (or the bar at the bottom) and the camera glides over to it; the bar then has food and play
-function jellyView(on){if(on&&(!TV.jh||!save.jelly))return;TV.jon=on;TV.zoom=on?1:0.85;if(on){const c=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z);TV.pitchGo=0.3;}else{TV.yawGo=null;
+function jellyView(on){if(on&&(!TV.jh||!myJelly()))return;TV.jon=on;TV.zoom=on?1:0.85;if(on){const c=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z);TV.pitchGo=0.3;}else{TV.yawGo=null;
   for(const f of JFOOD){f.m.parent&&f.m.parent.remove(f.m);}JFOOD.length=0;}jbSync();}
-function jbSync(){const b=$('#jBar');if(!b)return;const show=TV.on&&!!save.jelly&&!VISIT&&!!TV.jh;b.hidden=!show;if(!show)return;
+function jbSync(){const b=$('#jBar');if(!b)return;const vj=$('#vJelly');if(vj){vj.hidden=!(VISIT&&VISIT.jelly&&!TV.on);if(!vj.hidden)$('#vJellyT').textContent=VISIT.jelly.name||'jellyfish';}
+  const show=TV.on&&!!myJelly()&&!!TV.jh;b.hidden=!show;if(!show)return;
   $('#jGo').hidden=!!TV.jon;$('#jFood').hidden=$('#jPlay').hidden=$('#jBack').hidden=!TV.jon;$('#tvCols').hidden=!!TV.jon;}
 // the sheet: choose a kind and a name the first time; after that, rename and see how it's growing
 let JSEL='nettle';
@@ -5030,11 +5034,11 @@ cv.addEventListener('pointermove',e=>{if(!TV.on)return;e.stopImmediatePropagatio
   if(TV.pts.size>=2){const [a,b]=[...TV.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(TV.pinch>0)tvZoom(TV.zoom*TV.pinch/d);TV.pinch=d;return;}
   if(!TV.drag)return;TV.yaw-=(e.clientX-TV.drag.x)*0.009;TV.pitch=clamp(TV.pitch+(e.clientY-TV.drag.y)*0.007,-0.35,1.35);TV.drag={x:e.clientX,y:e.clientY};},true);
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(!TV.on)return;TV.pts.delete(e.pointerId);TV.pinch=0;
-  if(t==='pointerup'&&TV.dn&&!TV.pts.size&&Math.hypot(e.clientX-TV.dn.x,e.clientY-TV.dn.y)<10&&performance.now()-TV.dn.t<450&&TV.jt&&save.jelly){setNDC(e);
+  if(t==='pointerup'&&TV.dn&&!TV.pts.size&&Math.hypot(e.clientX-TV.dn.x,e.clientY-TV.dn.y)<10&&performance.now()-TV.dn.t<450&&TV.jt&&myJelly()){setNDC(e);
     if(TV.jon){if(JF&&ray.intersectObject(JF.j,true).length)jellyPoke();}else if(ray.intersectObject(TV.jt,true).length)jellyView(true);}TV.dn=null;
   const r=[...TV.pts.values()][0];TV.drag=r?{x:r.x,y:r.y}:null;e.stopImmediatePropagation();},true));
 cv.addEventListener('wheel',e=>{if(!TV.on)return;e.preventDefault();tvZoom(TV.zoom*Math.exp(e.deltaY*0.0015));},{passive:false});
-$('#jGo').onclick=()=>jellyView(true);$('#jBack').onclick=()=>jellyView(false);$('#jFood').onclick=jellyFeed;$('#jPlay').onclick=jellyPlay;
+$('#vJelly').onclick=()=>{setTankView(true);jellyView(true);};$('#jGo').onclick=()=>jellyView(true);$('#jBack').onclick=()=>jellyView(false);$('#jFood').onclick=jellyFeed;$('#jPlay').onclick=jellyPlay;
 $('#tvIn').onclick=()=>tvZoom(TV.zoom/1.35);$('#tvOut').onclick=()=>tvZoom(TV.zoom*1.35);
 /* sunlight, after the look of sun through clear sea water. The sun sits off-screen above the tank (to the left in the morning, overhead at noon,
    to the right in the evening). A few broad beams come down through the water, the tank around them dims a little so they stand out, each beam
