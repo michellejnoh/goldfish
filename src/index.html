@@ -4650,9 +4650,9 @@ function jEdge(){const J=myJelly(),b=JBGS.find(o=>o.id===(J&&J.bg))||JBGS[0];ret
 function jFltMake(id){const out=[],H=TV.jh,R=H.userData.R,sh=(m,d)=>{m.defines=Object.assign({},m.defines,{[d||'SHADE']:''});return m;},rr=(a,b)=>a+Math.random()*(b-a);
   // every piece its own shape and size: stars with 4-6 points, glass from slivers to chunky pebbles, petals round or pointed or notched, pearls from seed to big and baroque
   const lump=(g,amt,f)=>{const p=g.attributes.position,v=new V3(),o=rr(0,9);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=1+amt*Math.sin(v.x*f+o)*Math.cos(v.y*f*0.8-o)+amt*0.6*Math.sin(v.z*f*1.3+o*2);v.multiplyScalar(n);p.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();return g;};
-  const make=()=>{if(id==='stars'){const n=[4,5,5,6][Math.floor(rr(0,4))],ri=rr(0.32,0.5),s2=new THREE.Shape();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2-Math.PI/2,r=i%2?ri*0.56:0.56;i?s2.lineTo(Math.cos(a)*r,Math.sin(a)*r):s2.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
-      const g=new THREE.ExtrudeGeometry(s2,{depth:rr(0.04,0.14),bevelEnabled:true,bevelSize:rr(0.04,0.08),bevelThickness:rr(0.05,0.09),bevelSegments:3});g.center();g.computeVertexNormals();
-      return [g,sh(flatMat({color:[0xf1e2b0,0xeadcc0,0xf4ead2,0xe9d6a2][Math.floor(rr(0,4))]})),rr(0.45,1.7)];}
+  const make=()=>{if(id==='stars'){const ri=0.42,s2=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2,r=i%2?ri*0.56:0.56;i?s2.lineTo(Math.cos(a)*r,Math.sin(a)*r):s2.moveTo(Math.cos(a)*r,Math.sin(a)*r);}
+      const g=new THREE.ShapeGeometry(s2,1),cl=rr(0.15,0.45),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,cl*(x*x+y*y));}g.computeVertexNormals();
+      return [g,sh(flatMat({color:[0xf1e2b0,0xeadcc0,0xf4ead2,0xe9d6a2][Math.floor(rr(0,4))],side:THREE.DoubleSide}),'PLANTSH'),rr(0.5,1.6)];}
     if(id==='glass'){const k=Math.floor(rr(0,3)),g=lump(new THREE.IcosahedronGeometry(0.4,2),rr(0.06,0.16),rr(5,11));g.scale(k===0?rr(1.4,2.2):rr(0.8,1.2),k===1?rr(0.25,0.4):rr(0.45,0.7),k===2?rr(0.5,0.7):rr(0.7,1));
       return [g,sh(flatMat({color:[0x9cc9b4,0xa9c6dc,0xc8d9b8,0xb4d0cc,0xd8e2dc,0x8fb8c8][Math.floor(rr(0,6))],transparent:true,opacity:rr(0.6,0.82)})),rr(0.5,1.8)];}
     if(id==='petals'){const k=Math.floor(rr(0,3)),s2=new THREE.Shape(),w=rr(0.3,0.46);s2.moveTo(0,-0.5);
@@ -4805,8 +4805,8 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
 // the computer on the desk: tank view glides to it and its screen shows a homepage from the early 2000s with a study timer
 function compView(on){if(!TV.mon)return;if(on&&save.study&&save.study.end>Date.now()){studyFrame(true);return;}TV.cmp=on;TV.stF=false;TV.jon=on;TV.zoom=on?1:0.85;
   if(on){faceDesk(0.3);clearTimeout(compView.t);compView.t=setTimeout(()=>{if(TV.cmp)pcOpen();},1000);}else{TV.yawGo=null;pcClose();}jbSync();}
-function faceDesk(p){const c=TV.mon.getWorldPosition(new V3()),f=TV.mon.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z);TV.pitchGo=p;}
-let PCMIN=25;const STUDY_XP=m=>m*3,STUDY_PEB=m=>Math.max(1,Math.round(m/2));
+function faceDesk(p,off){const c=TV.mon.getWorldPosition(new V3()),f=TV.mon.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z)+(off||0);TV.pitchGo=p;}
+let PCMIN=25;const STUDY_YAW=0.62;const STUDY_XP=m=>m*3,STUDY_PEB=m=>Math.max(1,Math.round(m/2));
 function pcOpen(){const w=$('#pcWin');w.hidden=false;const st=save.study&&save.study.end>Date.now();w.classList.toggle('run',!!st);w.classList.remove('count','done');$('#pcMin').value=PCMIN;pcReward();studyTick();}
 function pcReward(){const m=clamp(+$('#pcMin').value||1,1,180);$('#pcGain').textContent='+'+STUDY_XP(m)+' xp · +'+STUDY_PEB(m)+' pebbles when you finish';}
 function pcClose(){const w=$('#pcWin');if(w)w.hidden=true;clearInterval(pcStart.iv);}
@@ -4814,7 +4814,7 @@ function pcSetMin(v){PCMIN=clamp(Math.round(+v||1),1,180);$('#pcMin').value=PCMI
 function pcStart(){pcSetMin($('#pcMin').value);const w=$('#pcWin');w.classList.add('count');let k=3;const tick=()=>{$('#pcCount').textContent=k>0?String(k):'go!';k--;
     if(k<-1){clearInterval(pcStart.iv);save.study={end:Date.now()+PCMIN*60000,min:PCMIN};persist();w.classList.remove('count');studyFrame(true);}};tick();clearInterval(pcStart.iv);pcStart.iv=setInterval(tick,700);snd.pop&&snd.pop();}
 // while studying: tank view holds the computer (and the jellyfish tank beside it, if there is one) in one shot; the timer runs on the screen
-function studyFrame(on){TV.stF=on;TV.cmp=on;TV.jon=on;TV.zoom=1;if(on){faceDesk(0.28);pcOpen();}else{TV.yawGo=null;}jbSync();}
+function studyFrame(on){TV.stF=on;TV.cmp=on;TV.jon=on;TV.zoom=1;if(on){faceDesk(0.16,myJelly()?STUDY_YAW:0.45);pcOpen();}else{TV.yawGo=null;}jbSync();}
 function studyTick(){const S0=save&&save.study;if(!S0){const w=$('#pcWin');if(w&&w.classList.contains('run')&&!w.classList.contains('done')){w.classList.remove('run');}return;}
   const ms=S0.end-Date.now();if(ms<=0){studyDone();return;}const m=Math.floor(ms/60000),sx=Math.floor(ms/1000)%60,t=String(m).padStart(2,'0')+':'+String(sx).padStart(2,'0');
   if($('#pcTime').textContent!==t)$('#pcTime').textContent=t;}
@@ -4829,9 +4829,17 @@ setInterval(()=>{try{if(save&&save.study)studyTick();}catch(e){}},500);
 function studyResume(){if(studyResume.done||!save||!save.study||VISIT||!USER)return;if(save.study.end<=Date.now()){studyResume.done=1;studyDone();return;}
   if(TV.on||document.querySelector('.sheet:not([hidden])'))return;studyResume.done=1;setTankView(true);setTimeout(()=>studyFrame(true),200);}
 // the website sits on the monitor's screen: its corners are found on screen every frame
-function pcPlace(){const w=$('#pcWin');if(!w||w.hidden||!TV.mon)return;const P=[[-14.5,11.4],[14.5,11.4],[-14.5,-10.6],[14.5,-10.6]].map(([x,y])=>TV.mon.localToWorld(new V3(x,y,0.95)).project(camera));
-  const xs=P.map(p=>(p.x+1)/2*innerWidth),ys=P.map(p=>(1-p.y)/2*innerHeight),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=(x1-x0)/360;
-  w.style.left=x0+'px';w.style.top=y0+'px';w.style.transform='scale('+k.toFixed(4)+')';w.style.height=((y1-y0)/k).toFixed(1)+'px';}
+function pcPlace(){const w=$('#pcWin');if(!w||w.hidden||!TV.mon)return;const W=360,H=270;
+  const C=[[-14.5,11.4],[14.5,11.4],[-14.5,-10.6],[14.5,-10.6]].map(([x,y])=>TV.mon.localToWorld(new V3(x,y,0.95)));
+  const toCam=camera.position.clone().sub(TV.mon.getWorldPosition(new V3())),nrm=TV.mon.localToWorld(new V3(0,0,1)).sub(TV.mon.getWorldPosition(new V3()));
+  const P=C.map(v=>v.clone().project(camera));if(P.some(p=>p.z>1||p.z<-1)||toCam.dot(nrm)<=0){w.style.visibility='hidden';return;}w.style.visibility='';
+  const D=P.map(p=>[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]);const h=homog([[0,0],[W,0],[0,H],[W,H]],D);if(!h)return;
+  w.style.left='0px';w.style.top='0px';w.style.height=H+'px';w.style.transform='matrix3d('+[h[0],h[3],0,h[6],h[1],h[4],0,h[7],0,0,1,0,h[2],h[5],0,1].map(v=>v.toFixed(8)).join(',')+')';}
+// the projective map taking four points to four points (solved as 8 equations)
+function homog(src,dst){const A=[],bb=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);bb.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);bb.push(v);}
+  const n=8;for(let c=0;c<n;c++){let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;if(Math.abs(A[piv][c])<1e-10)return null;[A[c],A[piv]]=[A[piv],A[c]];[bb[c],bb[piv]]=[bb[piv],bb[c]];
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];if(!f)continue;for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];bb[r]-=f*bb[c];}}
+  return [...bb.map((v,i)=>v/A[i][i])];}
 function jbSync(){const b=$('#jBar');if(!b)return;const vj=$('#vJelly');if(vj){vj.hidden=!(VISIT&&VISIT.jelly&&!TV.on);if(!vj.hidden)$('#vJellyT').textContent=VISIT.jelly.name||'jellyfish';}
   const show=TV.on&&!!TV.jh&&!TV.jfull&&!VISIT&&!TV.stF;b.hidden=!show;if(!show)return;
   $('#jGo').hidden=!myJelly()||(TV.jon&&!TV.cmp);$('#pcGo').hidden=!!TV.cmp;$('#jFood').hidden=$('#jPlay').hidden=true;$('#jBack').hidden=!TV.jon;if($('#jBack').textContent!=='‹ goldfish')$('#jBack').textContent='‹ goldfish';$('#tvCols').hidden=!!TV.jon;}
@@ -5289,12 +5297,12 @@ function tankViewCam(dt){TV.t=clamp(TV.t+(TV.on?1:-1)*dt/0.75);TV.zs=damp(TV.zs,
   TV.jf=TV.jfull&&TV.jh?1:clamp(TV.jf+((TV.jon&&TV.jh)?1:-1)*dt/1.1);if(TV.jfull&&TV.jt){const c0=TV.jt.getWorldPosition(new V3()),f=TV.jt.localToWorld(new V3(0,0,1)).sub(c0);TV.yaw=Math.atan2(f.x,f.z);TV.pitch=0;TV.zs=1;}const q=TV.jf*TV.jf*(3-2*TV.jf);
   if(TV.yawGo!=null){let d=TV.yawGo-TV.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));TV.yaw+=d*(1-Math.pow(0.02,dt));TV.pitch=damp(TV.pitch,TV.pitchGo,4,dt);if(Math.abs(d)<0.003)TV.yawGo=null;}
   TV.jl=damp(TV.jl||0,document.body.classList.contains('jpick')?1:0,5,dt);
-  let C=TV.c,DD=TV.D;if(q>0&&TV.jh){let fp,fd;if(TV.stF&&TV.mon){fp=TV.mon.getWorldPosition(new V3());fd=TV.cD;if(myJelly()&&TV.jh){fp.add(TV.jh.getWorldPosition(new V3())).multiplyScalar(0.5);fd=TV.cD*2.7;}}else if(TV.cmp&&TV.mon){fp=TV.mon.getWorldPosition(new V3());fd=TV.cD;}else{fp=TV.jh.getWorldPosition(new V3());fd=TV.jD;}
+  let C=TV.c,DD=TV.D;if(q>0&&TV.jh){let fp,fd;if(TV.stF&&TV.mon){fp=TV.mon.getWorldPosition(new V3());fd=TV.cD*1.25;if(myJelly()&&TV.jh){fp.lerp(TV.jh.getWorldPosition(new V3()),0.5);fd=TV.cD*1.9;}}else if(TV.cmp&&TV.mon){fp=TV.mon.getWorldPosition(new V3());fd=TV.cD;}else{fp=TV.jh.getWorldPosition(new V3());fd=TV.jD;}
     C=TV.c.clone().lerp(fp,q);DD=lerp(TV.D,fd,q);const sc=new V3();TV.jh.getWorldScale(sc);if(TV.jl>0.001){C.y-=TV.jl*q*22*sc.x;}
     if(TV.jfull){const fv=camera.fov*Math.PI/180,tn=Math.tan(fv/2),x=11.8*sc.x/(tn*Math.hypot(1,camera.aspect));DD=(x+5.6*sc.x)/TV.zs;const hh=(x/sc.x+5.6-3.5)*tn;TV.jvis={hh,hw:hh*camera.aspect,cy:-JSHIFT};C.y-=JSHIFT*sc.x;}}
   const o=new V3(Math.sin(TV.yaw)*Math.cos(TV.pitch),Math.sin(TV.pitch),Math.cos(TV.yaw)*Math.cos(TV.pitch)).multiplyScalar(DD*TV.zs).add(C);
   {const nr=lerp(0.1,lerp(1.5,0.2,q),e);if(Math.abs(camera.near-nr)>0.01){camera.near=nr;camera.updateProjectionMatrix();}}
-  camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,C,e));if(TV.chair)TV.chair.visible=!(TV.cmp||TV.stF);try{pcPlace();}catch(_){}
+  camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,C,e));TV.rl=damp(TV.rl||0,TV.stF?0.07:0,2.5,dt);if(TV.rl>0.0005)camera.rotateZ(TV.rl*e);if(TV.chair)TV.chair.visible=!(TV.cmp||TV.stF);try{pcPlace();}catch(_){}
   if(TV.panes&&TV.tint){const c=TV.box.worldToLocal(camera.position.clone());for(const p of TV.panes){const near=c.clone().sub(p.position).dot(p.userData.n)>0;p.material.color.copy(near?new THREE.Color(0xe2e2e2):TV.tint);p.material.opacity=near?0.03:TV.tintOp;}}
   if(TV.walls){const W2=TV.walls,c=W2.root.worldToLocal(camera.position.clone());W2.b.visible=c.z>-W2.hz;W2.f.visible=c.z<W2.hz;W2.l.visible=c.x>-W2.hx;W2.r.visible=c.x<W2.hx;}
   return true;}
