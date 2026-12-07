@@ -321,7 +321,7 @@ body.night .sheet.bubble>.card,body.night .sheet.bubble::before{background:rgba(
 .small{font-size:14px;color:#8a8a8a}
 .shopgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px}
 .pview{position:relative;overflow:hidden;touch-action:pan-y;flex:none}.pview>*{will-change:transform}
-.pdots{display:flex;justify-content:center;gap:7px;padding:6px 0 0;flex:none}.pdots[hidden]{display:none}.pdots i{width:6px;height:6px;border-radius:50%;background:var(--dim);opacity:.35}.pdots i.on{opacity:.95;background:var(--ink)}.shopgrid .shophead{grid-column:1/-1;margin:10px 0 0}.shoppg{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 8px}.shoppg button{background:none;border:0;font:inherit;font-size:26px;line-height:1;padding:2px 12px;color:inherit}.shoppg button:disabled{opacity:.2}.shoppg b{font-weight:400;font-size:17px;min-width:90px;text-align:center}
+.pdots b{display:none;font-weight:400;font-size:20px;line-height:1;color:var(--soft);padding:0 10px;cursor:pointer;user-select:none}@media (hover:hover) and (pointer:fine){.pdots b{display:block}}.pdots{align-items:center;display:flex;justify-content:center;gap:7px;padding:8px 0 4px;flex:none;position:sticky;bottom:0;background:inherit;z-index:1}.pdots[hidden]{display:none}.pdots i{width:6px;height:6px;border-radius:50%;background:var(--dim);opacity:.35}.pdots i.on{opacity:.95;background:var(--ink)}.shopgrid .shophead{grid-column:1/-1;margin:10px 0 0}.shoppg{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 8px}.shoppg button{background:none;border:0;font:inherit;font-size:26px;line-height:1;padding:2px 12px;color:inherit}.shoppg button:disabled{opacity:.2}.shoppg b{font-weight:400;font-size:17px;min-width:90px;text-align:center}
 #shop .card{max-width:440px}
 @media (max-height:700px){.shopgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .item{display:flex;flex-direction:column;gap:1px;min-width:0;align-items:center;text-align:center}
@@ -4118,7 +4118,7 @@ $('#mWorry').onclick=openWorry;$('#worryClose').onclick=()=>{$('#worry').hidden=
 $('#mSound').onclick=()=>{$('#snd').click();$('#mSoundTxt').textContent=save.sound?'on':'off';};
 function enterVisit(n,rec){if(TV.on)setTankView(false);if(toy)endToy(true);persistLocal();
   const f=(rec.save.pets&&rec.save.pets.fish)||{},pr=normProg(rec.prog);
-  VISIT_REC(n);VISIT={n,mine:save.tank,paint:f.paint||((save.friends||[]).find(x=>x.from===n&&x.paint)||{}).paint||null,look:Object.assign({c:'orange',p:'plain',seed:1},f.look||{}),stage:Math.min(10,Math.max(pr.grow||0,Math.floor(pr.level/5))),fish:f.name||DEF,level:pr.level};
+  VISIT_REC(n);VISIT={n,mine:save.tank,paint:f.paint||((save.friends||[]).find(x=>x.from===n&&x.paint)||{}).paint||null,look:Object.assign({c:'orange',p:'plain',seed:1},f.look||{}),stage:Math.min(10,Math.max(pr.grow||0,Math.floor(pr.level/5))),fish:f.name||DEF,level:pr.level,exp:+pr.exp||0};
   VISIT.lamp=rec.save.lamp;VISIT.wdoll=rec.save.wdoll||null;VISIT.jelly=rec.save.jelly||null;VISIT.clean=clamp(+(f.s&&f.s.clean)||80,0,100);VISIT.myLights=lightsOff;lightsOff=false;// visiting: the lights are on and their fish is awake, so you can always play with it
   document.body.classList.toggle('night',lightsOff);if(S)S.asleep=lightsOff;
   VISIT.snails=(rec.save.snails||[]).slice(0,14);VISIT.friends=(rec.save.friends||[]).slice(0,6);{const vf=VISIT.friends,vn=n;refreshFriendLooks(vf,()=>{if(VISIT&&VISIT.n===vn)spawnFriends();});}save.tank=JSON.parse(JSON.stringify(rec.save.tank||{}));rebuildTank();spawnFriends();R.lookStage=null;S.grow=VISIT.stage/10;applyLook();
@@ -4357,7 +4357,8 @@ function sendGift(kind,item,done){if(!VISIT||!DB||!USER)return;giftMsg('sending�
 function shareXP(){return PROG&&PROG.level>1?need(PROG.level-1):0;}
 function lvSync(){const b=$('#sendLv'),n=shareXP(),gd=giftDay(),done=!!(gd.lv&&gd.lv[VISIT&&VISIT.n]);b.disabled=!n||done;$('#sendLvTxt').textContent=done?'shared today':n?'−'+n+' xp from you':'reach level 2 first';}
 $('#sendLv').onclick=()=>{const n=shareXP(),gd=giftDay();if(!VISIT||!n||(gd.lv&&gd.lv[VISIT.n]))return;const to=VISIT.n;
-  sendGift('sticker','xp.'+n,()=>{PROG.gv=PROG.gv||{};PROG.gv[DEV]=(PROG.gv[DEV]||0)+n;levelFrom(PROG,PROG.total-sumO(PROG.gv));gd.lv=gd.lv||{};gd.lv[to]=1;updateStats();persist();$('#giftOut').hidden=true;giftFly('',null,'you shared a level with @'+to+'!');});};
+  sendGift('sticker','xp.'+n,()=>{PROG.gv=PROG.gv||{};PROG.gv[DEV]=(PROG.gv[DEV]||0)+n;levelFrom(PROG,PROG.total-sumO(PROG.gv));gd.lv=gd.lv||{};gd.lv[to]=1;updateStats();persist();$('#giftOut').hidden=true;giftFly('',null,'you shared a level with @'+to+'!');
+    if(VISIT&&VISIT.n===to){const P={level:VISIT.level,exp:VISIT.exp||0},w=walletOf(P)+n;levelFrom(P,w);VISIT.level=P.level;VISIT.exp=P.exp;$('#visitTitle').textContent='@'+to+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;}});};
 function openGiftOut(){if(!VISIT)return;$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');try{lvSync();}catch(e){}
   const w0=wallet(),snr=$('#snackRow');snr.textContent='';
   for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+'</span><small>20 pebbles</small>';b.disabled=w0<20;
@@ -4579,7 +4580,7 @@ function renderInbox(){const l=$('#inboxList'),ib=save.inbox||[];l.textContent='
 document.querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>{IBTAB=b.dataset.ib;renderInbox();});
 $('#bellBtn').onclick=()=>{if(VISIT)return;if(!$('#inbox').hidden){$('#inbox').hidden=true;return;}IBTAB=updNew()&&!(save.inbox||[]).some(i=>i.n)?'u':'n';renderInbox();popBubble('inbox',$('#bellBtn'));};
 $('#inboxClose').onclick=()=>{$('#inbox').hidden=true;};
-setInterval(()=>{if(!document.hidden)checkGifts();},240000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkGifts,1500);});
+setInterval(()=>{if(!document.hidden)checkGifts();},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkGifts,1500);});
 
 /* ---- tank view: pull back to see the whole tank as a small glass box in the middle, and turn it by dragging ---- */
 const TVCLIP=[];
@@ -4887,7 +4888,7 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
     fitH=(...ii)=>{if(P.sec)wrap.style.height=Math.max(...ii.map(ph))+'px';},
     mkClone=i=>{const c=grid.cloneNode(true);c.removeAttribute('id');c.removeAttribute('data-pg');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
       Object.assign(c.style,{position:'absolute',left:'0',top:'0',width:grid.offsetWidth+'px',pointerEvents:'none'});c.setAttribute('aria-hidden','true');wrap.appendChild(c);setPos(c,0,i);return c;},
-    dotsOn=i=>[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    dotsOn=i=>[...dots.querySelectorAll('i')].forEach((d,k)=>d.classList.toggle('on',k===i));
   const show=(i,dir)=>{i=clamp(i,0,P.starts.length-1);const old=P.i;P.i=i;dotsOn(i);
     if(!dir||i===old){fitH(i);setPos(grid,0,i);return;}
     const c=mkClone(old),w=W();fitH(old,i);setPos(grid,dir*w,i);grid.offsetWidth;setPos(c,-dir*w,old,1);setPos(grid,0,i,1);setTimeout(()=>{c.remove();fitH(i);},320);};
@@ -4896,10 +4897,10 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
     const over=card.scrollHeight-card.clientHeight,gh=grid.offsetHeight;if(over<=4||gh<80){dots.hidden=true;P.starts=[0];P.i=0;wrap.style.height='';return;}
     const kids=[...grid.children].filter(c=>c.offsetParent),isHead=c=>c.offsetWidth>grid.clientWidth*0.6&&c.offsetHeight<48&&!c.querySelector('img'),heads=kids.filter(isHead);
     // with headings: one page per kind (a page may scroll a little); without: pages a bit taller than the window
-    if(heads.length>1){const st=heads.map(h=>h.offsetTop);st[0]=0;P.starts=st;P.sec=1;dots.innerHTML=st.map(()=>'<i></i>').join('');dots.hidden=false;show(Math.min(P.i,st.length-1),0);return;}
+    if(heads.length>1){const st=heads.map(h=>h.offsetTop);st[0]=0;P.starts=st;P.sec=1;dots.innerHTML='<b data-pv="-1" aria-label="Previous page">‹</b>'+st.map(()=>'<i></i>').join('')+'<b data-pv="1" aria-label="Next page">›</b>';dots.hidden=false;show(Math.min(P.i,st.length-1),0);return;}
     P.sec=0;const H=Math.max(60,(gh-over-22)*1.3),st=[0];let s0=0;
     for(let k=0;k<kids.length;k++){const c=kids[k],t=c.offsetTop,b=t+c.offsetHeight;if(b-s0>H&&t>s0){let ns=t;const prev=kids[k-1];if(prev&&isHead(prev)&&prev.offsetTop>s0)ns=prev.offsetTop;/* a heading goes with the row after it */st.push(ns);s0=ns;}}
-    P.starts=st;P.H=H;wrap.style.height=H+'px';dots.innerHTML=st.map(()=>'<i></i>').join('');dots.hidden=st.length<2;show(Math.min(P.i,st.length-1),0);};
+    P.starts=st;P.H=H;wrap.style.height=H+'px';dots.innerHTML='<b data-pv="-1" aria-label="Previous page">‹</b>'+st.map(()=>'<i></i>').join('')+'<b data-pv="1" aria-label="Next page">›</b>';dots.hidden=st.length<2;show(Math.min(P.i,st.length-1),0);};
   P.lay=lay;let q=0;const later=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lay();});};
   new MutationObserver(later).observe(grid,{childList:true});grid.addEventListener('load',later,true);/* pictures arriving change the rows' heights */if(window.ResizeObserver){let lw=0,lh=0;new ResizeObserver(()=>{const w=grid.offsetWidth,h=grid.offsetHeight;if(w!==lw||h!==lh){lw=w;lh=h;later();}}).observe(grid);}const sh=wrap.closest('.sheet');if(sh)new MutationObserver(()=>{if(!sh.hidden){P.i=0;later();setTimeout(later,320);}}).observe(sh,{attributes:true,attributeFilter:['hidden']});addEventListener('resize',later);
   let d0=null,moved=false,pk=null;const dropPk=()=>{if(pk){pk.c.remove();pk=null;}};
@@ -4912,7 +4913,9 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
       setTimeout(()=>{P.i=n;setPos(grid,0,n);c.remove();fitH(n);},310);}
     else{setPos(grid,0,P.i,1);if(pk){const c=pk.c,n=pk.n;pk=null;setPos(c,n>P.i?w:-w,n,1);setTimeout(()=>{c.remove();fitH(P.i);},310);}}};
   wrap.addEventListener('pointerup',end);wrap.addEventListener('pointercancel',end);wrap.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
-  dots.addEventListener('click',e=>{const k=[...dots.children].indexOf(e.target);if(k>=0&&k!==P.i)show(k,k>P.i?1:-1);});}
+  dots.addEventListener('click',e=>{if(e.target.dataset.pv){const k=P.i+(+e.target.dataset.pv);if(k>=0&&k<P.starts.length)show(k,+e.target.dataset.pv);return;}const ds=[...dots.querySelectorAll('i')],k=ds.indexOf(e.target);if(k>=0&&k!==P.i)show(k,k>P.i?1:-1);});
+  let wl=0;wrap.addEventListener('wheel',e=>{if(P.starts.length<2||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(performance.now()-wl<450)return;if(Math.abs(e.deltaX)>12){const d=e.deltaX>0?1:-1,k=P.i+d;if(k>=0&&k<P.starts.length){wl=performance.now();show(k,d);}}},{passive:false});
+  addEventListener('keydown',e=>{if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||P.starts.length<2||!wrap.offsetParent||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;const d=e.key==='ArrowRight'?1:-1,k=P.i+d;if(k>=0&&k<P.starts.length)show(k,d);});}
 ['#shopList','#ownGrid','#colorList','#finList','#skinList','#patList','#snailKinds'].forEach(id=>{try{pager($(id));}catch(e){console.error(e);}});
 // the computer on the desk: tank view glides to it and its screen shows a homepage from the early 2000s with a study timer
 function compView(on){if(!TV.mon)return;if(on&&save.study&&save.study.end>Date.now()){studyFrame(true);return;}TV.cmp=on;TV.stF=false;TV.jon=on;TV.zoom=on?1:0.85;
