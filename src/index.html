@@ -4828,7 +4828,11 @@ function studyTick(){if(!save||!save.study){return;}if(save.study.end-Date.now()
 function studyDone(){const S0=save.study;if(!S0)return;save.study=null;const xp=STUDY_XP(S0.min),pb=STUDY_PEB(S0.min);
   try{addXP(xp);if(PROG){PROG.pg[DEV]=(PROG.pg[DEV]||0)+pb;}updateStats();}catch(e){console.error(e);}persist();snd.chime?snd.chime():snd.pop&&snd.pop();
   toast('study time is over · +'+xp+' xp · +'+pb+' pebbles',4.5);if(PC.on){PC.mode='done';PC.gain='+'+xp+' xp · +'+pb+' pebbles';pcDraw();setTimeout(()=>{if(TV.stF){studyFrame(false);compView(true);}},2600);}else{pcScreen(false);if(TV.stF)studyFrame(false);}}
-setInterval(()=>{try{if(save&&save.study)studyTick();}catch(e){}},500);
+setInterval(()=>{try{if(save&&save.study)studyTick();wakeSync();}catch(e){}},500);
+// while a study timer runs (and the page is showing) the phone's screen is kept on
+let WAKE=null;function wakeSync(){const want=!!(save&&save.study)&&!document.hidden;if(want&&!WAKE&&navigator.wakeLock&&!wakeSync.busy){wakeSync.busy=1;navigator.wakeLock.request('screen').then(l=>{WAKE=l;l.addEventListener('release',()=>{WAKE=null;});}).catch(()=>{}).finally(()=>{wakeSync.busy=0;});}
+  else if(!want&&WAKE){WAKE.release().catch(()=>{});WAKE=null;}}
+document.addEventListener('visibilitychange',()=>{try{wakeSync();}catch(e){}});
 // coming back (a refresh, or opening the app again) while a study timer is running: straight back to the desk
 function studyResume(){if(studyResume.done||!save||!save.study||VISIT||!USER)return;if(save.study.end<=Date.now()){studyResume.done=1;studyDone();return;}
   if(TV.on||document.querySelector('.sheet:not([hidden])'))return;studyResume.done=1;setTankView(true);setTimeout(()=>studyFrame(true),200);}
@@ -5059,7 +5063,9 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
     const hp=rcg(grp(D,-34,75.6,24,0.5),'headphones');{const band=new THREE.CatmullRomCurve3([new V3(-7,2.6,0),new V3(-6,1.6,-5),new V3(0,1.2,-8),new V3(6,1.6,-5),new V3(7,2.6,0)]);mk(new THREE.TubeGeometry(band,30,0.55,8,false),0x4a4a4a,hp,0,0,0);
       for(const sx of [-1,1]){const cup=cyl(hp,3.2,3.2,1.8,0x5a5a5a,sx*7.6,2.6,0.6,24);cup.rotation.z=Math.PI/2;const pad=mk(new THREE.TorusGeometry(2.6,1.0,10,24),0x8a8a8a,hp,sx*6.4,2.6,0.6);pad.rotation.y=Math.PI/2;
         mk(new THREE.CircleGeometry(2.2,20),0x777777,hp,sx*8.6,2.6,0.6).rotation.y=sx*Math.PI/2;}}
-    curve(D,[[-28,77.6,27],[-27,76.4,20],[-28,76.3,13],[-30,77,9]],0.2,0x444444);
+    // the cord: out of the bottom of the left ear cup, lying along the desk, into the player's jack (with a small plug)
+    curve(D,[[-41.1,76.0,28.5],[-42.2,75.3,31],[-39.5,75.22,33.2],[-35.5,75.22,31.5],[-36.5,75.22,25],[-38.2,75.22,18],[-37.2,75.4,12.4],[-35.9,76,10.6]],0.2,0x444444);
+    {const pg=cyl(D,0.45,0.45,1.8,0x6a6a6a,-35.2,76,10.35,10);pg.rotation.z=Math.PI/2;pg.rotation.y=-0.29;}
     // flip phone, open, and a CD case
     const ph=rcg(grp(D,52,75.4,20,0.3),'phone');rbox(ph,5,1.2,9,0.4,0x7a7a7a,0,0.6,0);const lid=rcg(grp(ph,0,1,-4.4),'phone');lid.rotation.x=-1.9;rbox(lid,5,1,9,0.4,0x7a7a7a,0,0,-4.4);pl(lid,3.6,4.6,0x3e3e3e,0,0.55,-5).rotation.x=-Math.PI/2;
     for(let r=0;r<4;r++)for(let c=0;c<3;c++)pl(ph,0.9,0.6,0xa5a5a5,(c-1)*1.2,1.25,0.6+r*0.9).rotation.x=-Math.PI/2;
