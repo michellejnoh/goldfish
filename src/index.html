@@ -5035,7 +5035,7 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
     const mon=rcg(grp(D,10,75,-6),'monitor');{const mp=grp(mon,0,23,16);TV.mon=mp;}rbox(mon,38,34,6,1.5,0xdedede,0,22,13);box(mon,34,30,18,0xd4d4d4,0,21,1);box(mon,22,20,12,0xcccccc,0,20,-13);
     pl(mon,31,24,0x3e3e3e,0,23,16.4);TV.scr=pl(mon,29,22,0x4a4a4a,0,23.4,16.8);TV.scr.material=TV.scr.material.clone();TV.scr.material.userData.scr=1;cyl(mon,0.6,0.6,0.4,0x8f8f8f,15,7.5,16.2,8).rotation.x=Math.PI/2;rbox(mon,16,3,14,1,0xd0d0d0,0,1.5,6);box(mon,6,4,6,0xcfcfcf,0,4,6);
     // a sticky note on the monitor's bezel
-    const sn=pl(mon,5,5,0xf2f2f2,15,33,16.5);sn.rotation.z=0.12;
+    const sn=pl(mon,5,5,0xf2f2f2,17.4,34.6,16.95);sn.rotation.z=0.12;/* stuck on the bezel corner, in front of the glass */
     const kb=tex(512,160,(x,w,h)=>{x.fillStyle='#d6d6d6';x.fillRect(0,0,w,h);x.fillStyle='#ececec';for(let r=0;r<5;r++){const n=r===4?8:14;let xx=10+(r%2)*8;
         for(let k=0;k<n;k++){const kw=r===4&&k===3?150:26;x.fillRect(xx,12+r*28,kw,22);xx+=kw+6;}}for(let r=0;r<5;r++)for(let k=0;k<4;k++)x.fillRect(400+k*26,12+r*28,22,22);});
     const kbd=mk(new THREE.BoxGeometry(44,2,15),[M(0xcfcfcf),M(0xcfcfcf),M(0xffffff,{map:kb}),M(0xcfcfcf),M(0xcfcfcf),M(0xcfcfcf)],D,8,76,16);kbd.rotation.x=0.06;
