@@ -802,7 +802,7 @@ const KO={'sea glass':'바다 유리','stars':'별','petals':'꽃잎','pearls':'
 'decorate · objects, pets and tank':'꾸미기 · 오브젝트, 동물, 어항','tank view · see and turn your tank':'어항 보기 · 어항을 보고 돌려요',
 'camera · take a picture of your tank':'카메라 · 어항 사진을 찍어요','your keeper name · tap to switch keepers':'키퍼 이름 · 탭하면 다른 키퍼로 바꿔요','growth':'성장','drag to move · arrows to turn':'끌어서 옮기기 · 화살표로 돌리기','send':'보내기','cancel':'취소','turn your fish':'물고기 돌리기','language':'언어','growth · by level':'성장 · 레벨별','Take picture':'사진 찍기','Sound on':'소리 켜짐','Sound off':'소리 꺼짐','Tank view':'어항 보기','drag to turn · pinch to zoom':'끌어서 돌리기 · 두 손가락으로 확대','Zoom in':'확대','Zoom out':'축소','Goldfish tank. Tap, drag and feed to interact.':'금붕어 수조. 탭하고 끌고 먹이를 주며 놀아 주세요.',
 ': check the Firestore rules':': Firestore 규칙을 확인해 주세요',': is the Firestore database created?':': Firestore 데이터베이스가 만들어졌는지 확인해 주세요'};
-const KO_RX=[[/^\+(\d+) pebbles?$/,'조약돌 +$1'],[/^achievement: (\d+) (.+) \+(\d+) xp$/,'업적: $2 $1 +$3 xp'],[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
+const KO_RX=[[/^(.+) ate your worry · it’s gone now$/,'$1이(가) 걱정을 먹었어요 · 걱정이 사라졌어요'],[/^\+(\d+) pebbles?$/,'조약돌 +$1'],[/^achievement: (\d+) (.+) \+(\d+) xp$/,'업적: $2 $1 +$3 xp'],[/^stamp (\d+) this month · \+10 pebbles$/,'이번 달 도장 $1개 · 조약돌 +10'],[/^found another (.+) · \+15 pebbles$/,'$1 하나 더 · 조약돌 +15'],[/^found a (.+) · (.+) (\d)\/6$/,'$1 발견 · $2 $3/6'],[/^the (.+) set is complete! · (.+) is yours$/,'$1 세트 완성! · $2 획득'],
  [/^(\w+) · (\d+) stamps$/,'$1 · 도장 $2개'],[/^(\d+) stamps$/,'도장 $1개'],[/^a stamp a day · \+10 pebbles · (\w+) gem and starfish: this month only$/,'하루 도장 하나 · 조약돌 +10 · $1 보석과 불가사리는 이번 달만'],
  [/^(january|february|march|april|may|june|july|august|september|october|november|december) (gem|starfish)$/,'$1 $2'],
 [/^you won · (.*)\+100 xp · \+(\d+) pebbles$/,'이겼어요 · $1+100 xp · 조약돌 +$2'],[/^@(.+) won · \+(\d+) pebbles$/,'@$1 승리 · 조약돌 +$2'],[/^\+(\d+) pebbles$/,'조약돌 +$1'],
@@ -1990,8 +1990,9 @@ function updateToy(dt){if(!toy)return;
   toy.m.position.copy(toy.pos);toy.m.rotation.y=Math.sin(T*4)*0.6;toy.m.scale.setScalar(toy.active?1:1-ss(1.4,2,toy.fade));}
 
 /* ================= wiping the glass ================= */
-function wipe(px){if(lightsOff)return;const h=ray.intersectObject(ALG.mesh)[0];if(!h)return;let hit=false;
-  for(const sm of ALG.sm.slice()){const dx=(h.uv.x-sm.u)*ALG.Wg,dy=(h.uv.y-sm.v)*ALG.Hg;if(Math.hypot(dx,dy)<sm.r+0.12){sm.a-=px*0.012;hit=true;
+function wipeLine(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/12));for(let i=1;i<=n;i++){setNDC({clientX:x0+(x1-x0)*i/n,clientY:y0+(y1-y0)*i/n});wipe(d/n);}}
+function wipe(px){const h=ray.intersectObject(ALG.mesh)[0];if(!h)return;let hit=false;
+  for(const sm of ALG.sm.slice()){const dx=(h.uv.x-sm.u)*ALG.Wg,dy=(h.uv.y-sm.v)*ALG.Hg;if(Math.hypot(dx,dy)<sm.r+0.16){sm.a-=px*0.018;hit=true;
     if(sm.a<=0){ALG.sm.splice(ALG.sm.indexOf(sm),1);add('clean',8);track('smudge');save.tut=save.tut||{};save.tut.clean=(save.tut.clean||0)+1;}}}
   if(hit){drawAlgae();if(Math.random()<0.15)snd.wipe();}add('clean',px*0.003);}
 
@@ -2027,8 +2028,8 @@ cv.addEventListener('pointerdown',e=>{if(twist)return;snd.ac();if(S)S.lastTouch=
   if(tool==='arrange'&&!frameDrag){dragItem=hitItem();if(dragItem){selItem=dragItem;findRiders(dragItem);const fp=floorPoint();dragItem.userData.grab=fp?{x:dragItem.position.x-fp.x,z:dragItem.position.z-fp.z}:{x:0,z:0};}}
   if(tool==='peb')pebbleBrush(true);if(tool==='stk'&&S.stkShape==='erase'){setNDC(e);stkErase();}});
 cv.addEventListener('pointermove',e=>{setNDC(e);ptr.world=worldPoint();ptr.lead=leadPoint();ptr.seen=T;if(!ptr.down)return;if(tool==='stk'&&S.stkShape==='erase')stkErase();
-  const px=Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y);ptr.x=e.clientX;ptr.y=e.clientY;ptr.moved+=px;
-  if(tool==='wash')wipe(px);else if(tool==='toy'&&toy)toy.target=toyTarget(ptr.world)||toy.target;
+  const px=Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y),ox=ptr.x,oy=ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;ptr.moved+=px;
+  if(tool==='wash'){wipeLine(ox,oy,e.clientX,e.clientY);setNDC(e);}else if(tool==='toy'&&toy)toy.target=toyTarget(ptr.world)||toy.target;
   else if(tool==='peb')pebbleBrush(false);
   else if(tool==='hand'&&ptr.onBall&&BALL&&ptr.moved>6)ballDrag();
   else if(tool==='arrange'&&frameDrag)frameDragTo();
@@ -2090,7 +2091,7 @@ function behave(dt){const s=pet().s;S.faceT=null;if(DANCE&&S.danceI!==undefined&
   if(toy){if(s.energy>4){chase(dt);return;}tired(dt);return;}
   if(WG&&wgBehave(dt))return;
   const f=nearestFood();if(f){if(s.food<99||f.snack){eat(f,dt);return;}if(!f.refused){f.refused=true;react('refuse');toast(fill('{n} is full right now.'),2.4);return;}}
-  if(ptr.down&&tool==='hand'&&ptr.moved>10&&ptr.world&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall&&!ptr.onJelly&&!ptr.onPip){const lp=ptr.lead||ptr.world;S.faceT=lp;track('lead',dt);const p=standPoint(lp,R.reach);move(p.x,p.y,p.z,0.95,dt);add('fun',dt*0.6);if(Math.random()<dt*1.5)bubble(mouthWorld());return;}
+  if(ptr.down&&tool==='hand'&&ptr.moved>10&&ptr.world&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall&&!ptr.onJelly&&!ptr.onPip){const lp=ptr.lead||ptr.world;S.faceT=lp;track('lead',dt);const p=standPoint(lp,R.reach);move(p.x,p.y,p.z,1.6,dt);add('fun',dt*0.6);if(Math.random()<dt*1.5)bubble(mouthWorld());return;}
   if(S.hold&&!lightsOff){const d=move(S.hold.x,S.hold.y,S.hold.z,1.3,dt);if(d<0.2){brake(dt);S.faceT=null;if(S.viewH===undefined)S.viewH=Math.cos(S.heading)>=0?0:Math.PI;S.wantH=S.viewH;}return;}
   if(S.call){const d=move(S.call.x,S.call.y,S.call.z,1.6,dt);if(d<0.15){S.call=null;S.think=rnd(2,4);talk();}return;}
   if(IACT&&IACT.k==='boop'&&!IACT.done&&IACT.f.pos.distanceTo(S.pos)<0.9){S.faceT=IACT.f.pos;brake(dt);return;}
@@ -3854,10 +3855,11 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.target!==cv)e
 // anywhere. The doll's look (hair, clothes, face) is yours to choose and is saved with your tank.
 const WD_NAME='Pip';
 const wKey=()=>'gf-worry-'+(USER||'guest');
-function wLoad(){try{return JSON.parse(localStorage.getItem(wKey())||'null');}catch(_){return null;}}
+function wLoad(){let w=null;try{w=JSON.parse(localStorage.getItem(wKey())||'null');}catch(_){}const c=save&&save.wdoll;
+  if(w&&c&&c.on===0&&c.day&&c.day>=w.day){try{localStorage.removeItem(wKey());}catch(_){}return null;}if(!w&&c&&c.on)w={day:c.day||'',t:''};return w;}
 function wStore(o){try{if(o)localStorage.setItem(wKey(),JSON.stringify(o));else localStorage.removeItem(wKey());}catch(_){}
   // friends only learn that Pip is in the tank (never the worry itself), so they can see it when they visit
-  if(save&&!VISIT&&!!(save.wdoll&&save.wdoll.on)!==!!o){save.wdoll=Object.assign({},save.wdoll,{on:o?1:0});ftouch('wdoll');persist();}}
+  if(save&&!VISIT&&(!!(save.wdoll&&save.wdoll.on)!==!!o||(o&&save.wdoll&&save.wdoll.day!==o.day))){save.wdoll=Object.assign({},save.wdoll,{on:o?1:0,day:o?o.day:dayKey()});ftouch('wdoll');persist();}}
 function wLook(){return VISIT?(VISIT.wdoll||{}):((save&&save.wdoll)||{});}
 // head : body = 1 : 1.5; soft edges (no hard outlines), white skin; hair, clothes and face are layered on
 function dollSvg(look,sleep,w){look=look||{};
@@ -3949,7 +3951,7 @@ function hitPip(){if(!PIP)return false;if(ray.intersectObject(PIP.g,true).length
 function pipPoke(){if(!PIP||WG)return;PIP.air=true;PIP.vy=0.55;if(!pipPoke.told){pipPoke.told=1;toast(WD_NAME+' is keeping your worry till morning',2.4);}}
 function squishPip(){if(!PIP)return;PIP.sq=1;}
 // the morning after: Pip lets go of the sand and floats up, turning slowly with a trail of bubbles; your fish swims over and swallows it whole
-function wGulpStart(){const W=wLoad();if(!W||W.day===dayKey()||WG||VISIT||!S||!R||lightsOff)return;pipSync();if(!PIP)return;
+function wGulpStart(){const W=wLoad();if(!W||W.day===dayKey()||WG||VISIT||!S||!R||lightsOff||TV.on||document.querySelector('.sheet:not([hidden])')||!$('#welcome').hidden||document.body.classList.contains('editing'))return;pipSync();if(!PIP)return;
   const g=PIP.g,fl=FISHL*FSZ*youth(growStage()).size;const sh=new THREE.Mesh(new THREE.CircleGeometry(1,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.12,depthWrite:false,fog:false}));
   sh.rotation.x=-Math.PI/2;sh.scale.set(fl*0.14,fl*0.08,1);sh.position.set(g.position.x,B.floor+0.012,g.position.z);world.add(sh);
   g.userData.note.visible=false;WG={g,sh,ph:'float',t:0,vy:0,fl,bt:0,k0:g.scale.x,text:W.t};}
@@ -3959,11 +3961,11 @@ function wgTick(dt){pipTick(dt);if(!WG)return;const W=WG,g=W.g,p=g.position;W.t+
     if((W.bt-=dt)<=0){W.bt=rnd(0.2,0.45);bubble(p.clone().add(new V3(rnd(-0.03,0.03),W.k0*60,0.02)),rnd(0.008,0.02));}}
   else if(W.ph==='gulp'){const k=clamp(W.gt/0.3);W.gt+=dt;p.lerp(mouthWorld(),Math.min(1,dt*16));g.scale.setScalar(W.k0*(1-k)+0.0001);
     if(k>=1){world.remove(g);freeTree(g);if(W.sh)world.remove(W.sh);PIP=null;WG=null;wStore(null);setTimeout(wgSay,700);}}}
-function wgBehave(dt){if(!WG||WG.ph!=='float'||WG.t<1.2)return false;const p=WG.g.position.clone().add(new V3(0,WG.k0*32,0));S.faceT=p;
+function wgBehave(dt){if(!WG||WG.ph!=='float'||WG.t<2.6)return false;const p=WG.g.position.clone().add(new V3(0,WG.k0*32,0));S.faceT=p;
   const m=mouthWorld();if(m.distanceTo(p)<0.2+WG.fl*0.06){WG.ph='gulp';WG.gt=0;CUR.mouth=1;CUR.gulp=1;squish(-1.4);snd.blub&&snd.blub();say(pick(['gulp!','nom']),1.2);return true;}
   if(WG.side===undefined)WG.side=Math.sign(S.pos.x-p.x)||1;const q=new V3(p.x+WG.side*R.reach*1.1,p.y-0.02,p.z);move(q.x,q.y,q.z,1.5,dt);CUR.mouth=Math.max(CUR.mouth,m.distanceTo(p)<0.5?0.7:0);return true;}
-function wgSay(){const box=$('#welcome');$('#wSt').hidden=true;$('#wPeb').hidden=true;$('#wMsg').hidden=false;$('#wMsg').textContent=fill('{n} ate your worry overnight!');
-  box.classList.remove('both','st','out');box.hidden=false;clearTimeout(showWelcome.t);const close=()=>{box.hidden=true;};box.onclick=close;showWelcome.t=setTimeout(close,3800);}
+function wgSay(){const box=$('#welcome');$('#wSt').hidden=true;$('#wPeb').hidden=true;$('#wMsg').hidden=false;$('#wMsg').textContent=fill('{n} ate your worry · it’s gone now');
+  box.classList.remove('both','st','out');box.hidden=false;clearTimeout(showWelcome.t);const close=()=>{box.hidden=true;};box.onclick=close;showWelcome.t=setTimeout(close,5200);}
 function moreSync(){jellyRow();$('#dJelly').hidden=jellyBtnOff;const d=$('#moreDrop'),o=d.classList.contains('open');$('#moreBtn').setAttribute('aria-expanded',o);$('#dSound').classList.toggle('off',!save.sound);$('#dSound .il').textContent=save.sound?'sound':'muted';bellDot();}
 function openMore(){$('#moreDrop').classList.toggle('open');moreSync();}
 $('#dWorry').onclick=openWorry;$('#dJelly').onclick=()=>{decoClose();if(save.jelly)jmOpen();else openJelly();};$('#dPhoto').onclick=()=>$('#captureBtn').click();$('#dSound').onclick=()=>{$('#snd').click();moreSync();};
@@ -4688,14 +4690,14 @@ function jellyTick(dt){const J=myJelly(),gl=$('#jglow'),off=()=>{if(gl.style.opa
     const d=p.distanceTo(F.pos);if(d<bd){bd=d;tgt=p;}}
   F.eating=Math.max(0,(F.eating||0)-dt);F.gulp=Math.max(0,(F.gulp||0)-dt*1.6);if(F.lead&&(F.leadT-=dt)<=0)F.lead=null;if(!tgt&&F.lead)tgt=F.lead;
   if(!JFOOD.length)JFOOD.fedNow=0;
-  if((F.wtT-=dt)<=0||!F.wt){F.wtT=rnd(6,11);const a=rnd(0,Math.PI*2),r=rnd(0,Rw*0.4);F.wt=new V3(Math.cos(a)*r,Math.sin(a)*r+Rw*0.15,rnd(-1.5,1.5));if(JM.on&&TV.jvis){const b=jmBox(sc);F.wt.set(rnd(b.x0,b.x1),rnd(b.y0,b.y1),rnd(-1.5,1.5));}}
-  const to=(tgt||F.wt).clone().sub(F.pos),hd=new V3(to.x,0,to.z),want=new V3(0,1,0);if(to.length()<1)hd.set(0,0,0);
+  if((F.wtT-=dt)<=0||!F.wt){F.wtT=rnd(6,11);const a=rnd(0,Math.PI*2),r=rnd(0,Rw*0.4);F.wt=new V3(Math.cos(a)*r,Math.sin(a)*r+Rw*0.15,rnd(-dz,dz));if(JM.on&&TV.jvis){const b=jmBox(sc);F.wt.set(rnd(b.x0,b.x1),rnd(b.y0,b.y1),rnd(-dz,dz));}}
+  const to=(tgt||F.wt).clone().sub(F.pos),hd=new V3(to.x,0,to.z*1.6),want=new V3(Math.sin(F.t*0.23)*0.12,1,Math.sin(F.t*0.17+1)*0.22);if(to.length()<1)hd.set(0,0,0);
   want.addScaledVector(hd.normalize(),tgt?(F.lead&&tgt===F.lead?1.1:0.7):0.4);if(to.y<-2)want.y=0.5;want.normalize();F.axis.lerp(want,1-Math.pow(0.5,dt*(tgt?1.4:0.8))).normalize();
   const push=JELLY.tick(j,dt,F.t,F.quick>0||F.swirl>0?2.1:1,F.glow,F.vel.clone().multiplyScalar(0.9/0.42));
   F.vel.addScaledVector(F.axis,push*dt*(F.g<0.25?0.5:0.45)*(F.quick>0?1.6:1));F.vel.y-=dt*0.05;
   // the drum's slow round current, much stronger while playing
   {const c=new V3(-F.pos.y,F.pos.x,0),cl=c.length();if(cl>0.01)F.vel.addScaledVector(c.multiplyScalar(1/cl),dt*(F.swirl>0?1.3:0.18));}
-  if(JM.on&&JM.grab){const k=1-Math.exp(-dt*12),np=F.pos.clone().lerp(JM.grab.p,k);F.vel.copy(np).sub(F.pos).multiplyScalar(1/Math.max(dt,1e-3)/(sc/0.42*0.9));F.pos.copy(np);F.quick=Math.max(F.quick,0.3);}
+  if(JM.on&&JM.grab){const k=1-Math.exp(-dt*3.2),np=F.pos.clone().lerp(JM.grab.p,k);F.vel.copy(np).sub(F.pos).multiplyScalar(1/Math.max(dt,1e-3)/(sc/0.42*0.9));F.pos.copy(np);F.quick=Math.max(F.quick,0.3);}
   else{F.vel.multiplyScalar(Math.pow(0.4,dt));F.pos.addScaledVector(F.vel,dt*sc/0.42*0.9);}
   {const lim=Math.max(1,Rw-sc*1.5),r=Math.hypot(F.pos.x,F.pos.y);if(r>lim){F.pos.x*=lim/r;F.pos.y*=lim/r;const n=new V3(F.pos.x,F.pos.y,0).normalize(),vn=F.vel.dot(n);if(vn>0)F.vel.addScaledVector(n,-vn);}
    F.pos.z=clamp(F.pos.z,-dz,dz);
@@ -4963,7 +4965,7 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
     {const wm=new THREE.MeshBasicMaterial({color:0xd8b4a6,transparent:true,opacity:0.18,depthWrite:false});wm.userData.keep=1;sph(lv,4.1,wm,0,19,0,1,2.5,1).renderOrder=1;
      const bm=new THREE.MeshBasicMaterial({color:0xc4786a});bm.userData.keep=1;for(const [yy,r] of [[13,1.8],[19,1.2],[24,1.5]])sph(lv,r,bm,0.3,yy,0.3,1,1.3,1);}
     // the jellyfish's own tank: a round Kreisel drum on a low stand, dark at the back so the jelly shows, water turning slowly round
-    {const R=16,DZ=11,JT=rcg(grp(D,-36,75,-14),'jtank');TV.jt=JT;rbox(JT,28,4,DZ+4,1.4,0x3d3d3d,0,2,0).userData.jhide=1;TV.jlid=rbox(JT,6,2,DZ-2,0.8,0x3d3d3d,0,4+2*R,0);
+    {const R=16,DZ=13,JT=rcg(grp(D,-36,75,-14),'jtank');TV.jt=JT;rbox(JT,28,4,DZ+4,1.4,0x3d3d3d,0,2,0).userData.jhide=1;TV.jlid=rbox(JT,6,2,DZ-2,0.8,0x3d3d3d,0,4+2*R,0);
       const K=(c,o)=>{const m=new THREE.MeshBasicMaterial(Object.assign({color:c},o||{}));m.userData.keep=1;return m;},cy0=4+R;
       TV.jback=mk(new THREE.CircleGeometry(R-0.6,56),K(0x232b36),JT,0,cy0,-DZ/2+0.2);
       for(const zz of [-DZ/2,DZ/2])mk(new THREE.TorusGeometry(R,0.9,10,64),0x6a6a6a,JT,0,cy0,zz).userData.jhide=1;
@@ -4973,7 +4975,7 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
       {const c=document.createElement('canvas');c.width=c.height=256;const t=new THREE.CanvasTexture(c),sm=mk(new THREE.CircleGeometry(R-0.4,56),K(0xffffff,{map:t,transparent:true,depthWrite:false}),JT,0,cy0,DZ/2+0.08);sm.renderOrder=4;TV.jsm={m:sm,c,t,lvl:-1};}
       {const gc=document.createElement('canvas');gc.width=gc.height=64;const x=gc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.4,'rgba(255,255,255,.3)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),color:0xffecc8,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sp.position.set(0,6,0);sp.scale.set(30,22,1);JT.add(sp);TV.jlampS=sp;}
-      const JH=grp(JT,0,cy0,0);JH.userData.R=R-1;JH.userData.dz=DZ/2-2.2;TV.jh=JH;}
+      const JH=grp(JT,0,cy0,0);JH.userData.R=R-1;JH.userData.dz=DZ/2-1.8;TV.jh=JH;}
     // portable CD player with headphones resting on the desk
     const cdp=rcg(grp(D,-28,75,8),'discman');cyl(cdp,7,7,2,0xb8b8b8,0,1,0,32);mk(new THREE.CircleGeometry(5.5,32),0xcdcdcd,cdp,0,2.05,0).rotation.x=-Math.PI/2;mk(new THREE.CircleGeometry(1.2,16),0x888888,cdp,0,2.1,0).rotation.x=-Math.PI/2;
     const hp=rcg(grp(D,-34,75.6,24,0.5),'headphones');{const band=new THREE.CatmullRomCurve3([new V3(-7,2.6,0),new V3(-6,1.6,-5),new V3(0,1.2,-8),new V3(6,1.6,-5),new V3(7,2.6,0)]);mk(new THREE.TubeGeometry(band,30,0.55,8,false),0x4a4a4a,hp,0,0,0);
