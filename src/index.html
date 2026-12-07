@@ -2349,8 +2349,9 @@ function tourAt(r,text,step){const tip=$('#tour .tip');
 function tourNext(){tourI++;if(tourI>=TOUR.length){$('#tour').hidden=true;tourI=-1;return;}tourShow();}
 $('#tour').addEventListener('click',e=>{if(tourI<0&&jtutTick.on){if(e.target.id==='tourSkip'||jtutTick.step===2)jtutDone();return;}if(e.target.id==='tourSkip'){$('#tour').hidden=true;tourI=-1;return;}tourNext();});
 // the jellyfish's tutorial: the first time (and for anyone who already had one) arrows walk you to its tank on the desk, then to food and play
-function jtutOn(){return !!(save.jelly&&!VISIT&&USER&&!(save.tut&&save.tut.jelly));}
-function jtutDone(){if(!save.jelly)return;save.tut=save.tut||{};if(!save.tut.jelly){save.tut.jelly=1;persist();}jtutHide();}
+function jtutOn(){if(!save.jelly||VISIT||!USER)return false;if(jtutTick.run)return true;if(save.tut&&save.tut.jelly)return false;
+  if(TV.on||!$('#moreBtn').offsetParent||document.querySelector('.sheet:not([hidden])'))return false;save.tut=save.tut||{};save.tut.jelly=1;persist();jtutTick.run=true;return true;}
+function jtutDone(){jtutTick.run=false;if(!save.jelly)return;save.tut=save.tut||{};if(!save.tut.jelly){save.tut.jelly=1;persist();}jtutHide();}
 function jtutHide(){if(jtutTick.on){jtutTick.on=0;$('#tour').hidden=true;$('#tour').classList.remove('pass');}}
 function jtutTick(){if(tourI>=0)return;if(!jtutOn()){jtutHide();return;}let r,txt,st;const vis=el=>el&&el.offsetParent;
   if(JM.on){const b=$('#jTools button:nth-child(2)');if(TV.t<1||!vis(b)){jtutHide();return;}st=2;r=b.getBoundingClientRect();txt='feed it, clean and play, just like your goldfish';}
@@ -3283,7 +3284,7 @@ function dailyTick(){if(!PROG||!USER||VISIT||!cloudReady||!save||!save.tank)retu
   // the stamp thump plays on the first visit of the day on each device - even if the stamp itself was already made (on another
   // device, or by a visit whose card never got shown), and even if anything above went wrong
   let seen=null;try{seen=localStorage.getItem('gf-stampseen');}catch(_){}
-  if(fresh||seen!==USER+'|'+day){const n=bitc(PROG.att[k]);
+  if(fresh||(seen!==USER+'|'+day&&PROG.sw!==day)){const n=bitc(PROG.att[k]);PROG.sw=day;try{persist();}catch(_){}
     const ms=fresh?{7:'7 stamps · this month’s gem is yours',14:'14 stamps · a pouch of 50 pebbles',21:'21 stamps · this month’s starfish is yours',28:'28 stamps · a chest of 100 pebbles'}[n]:null;
     WEL.st={key:k+'-'+(+day.slice(8)),msg:ms||('stamp '+n+' this month · +10 pebbles'),ms:!!ms};try{localStorage.setItem('gf-stampseen',USER+'|'+day);}catch(_){}}
   if(!PROG.td[day]&&!TRE&&ENV)spawnTreasure(day);}
