@@ -4372,9 +4372,9 @@ let LVN=1;
 // sharing k levels gives away the xp of your last k levels
 const lvMax=()=>PROG?Math.max(0,PROG.level-1):0;
 function shareXP(k){k=k||LVN;if(!PROG||PROG.level<=1)return 0;k=clamp(k,1,lvMax());let t=0;for(let i=1;i<=k;i++)t+=need(PROG.level-i);return t;}
-function lvSync(){const b=$('#sendLv'),n=shareXP(),gd=giftDay(),done=!!(gd.lv&&gd.lv[VISIT&&VISIT.n]);b.disabled=!n||done;$('#sendLvTxt').textContent=done?'shared today':n?'−'+n+' xp from you':'reach level 2 first';LVN=clamp(LVN,1,Math.max(1,lvMax()));$('#lvN').textContent=LVN;$('#sendLvName').textContent=LVN>1?LVN+' levels':'a level';}
-$('#sendLv').onclick=e=>{const st=e.target.closest('[data-lvs]');if(st){e.stopPropagation();LVN=clamp(LVN+(+st.dataset.lvs),1,Math.max(1,lvMax()));lvSync();return;}const k=LVN,n=shareXP(),gd=giftDay();if(!VISIT||!n||(gd.lv&&gd.lv[VISIT.n]))return;const to=VISIT.n;
-  sendGift('sticker','xp.'+n,()=>{PROG.gv=PROG.gv||{};PROG.gv[DEV]=(PROG.gv[DEV]||0)+n;levelFrom(PROG,PROG.total-sumO(PROG.gv));gd.lv=gd.lv||{};gd.lv[to]=1;updateStats();persist();$('#giftOut').hidden=true;LVN=1;giftFly('',null,k>1?'you shared '+k+' levels with @'+to+'!':'you shared a level with @'+to+'!');
+function lvSync(){const b=$('#sendLv'),n=shareXP(),done=false;b.disabled=!n||done;$('#sendLvTxt').textContent=done?'shared today':n?'−'+n+' xp from you':'reach level 2 first';LVN=clamp(LVN,1,Math.max(1,lvMax()));$('#lvN').textContent=LVN;$('#sendLvName').textContent=LVN>1?LVN+' levels':'a level';}
+$('#sendLv').onclick=e=>{const st=e.target.closest('[data-lvs]');if(st){e.stopPropagation();LVN=clamp(LVN+(+st.dataset.lvs),1,Math.max(1,lvMax()));lvSync();return;}const k=LVN,n=shareXP(),gd=giftDay();if(!VISIT||!n)return;const to=VISIT.n;
+  sendGift('sticker','xp.'+n,()=>{PROG.gv=PROG.gv||{};PROG.gv[DEV]=(PROG.gv[DEV]||0)+n;levelFrom(PROG,PROG.total-sumO(PROG.gv));updateStats();persist();$('#giftOut').hidden=true;LVN=1;giftFly('',null,k>1?'you shared '+k+' levels with @'+to+'!':'you shared a level with @'+to+'!');
     if(VISIT&&VISIT.n===to){const P={level:VISIT.level,exp:VISIT.exp||0},w=walletOf(P)+n;levelFrom(P,w);VISIT.level=P.level;VISIT.exp=P.exp;$('#visitTitle').textContent='@'+to+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;}});};
 function openGiftOut(){if(!VISIT)return;$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');try{lvSync();}catch(e){}
   const w0=wallet(),snr=$('#snackRow');snr.textContent='';
