@@ -2537,8 +2537,6 @@ const DEV=(()=>{try{let d=localStorage.getItem('goldfish-dev');if(!d){d=Math.ran
 const sumO=o=>{let t=0;for(const k in o||{})t+=Math.max(0,+o[k]||0);return t;};
 const walletOf=P=>{let w=P.exp||0;for(let L=1;L<P.level;L++)w+=need(L);return w;};
 function levelFrom(P,W){W=Math.max(0,Math.floor(W));let L=1;while(L<MAXL&&W>=need(L)){W-=need(L);L++;}P.level=L;P.exp=L>=MAXL?0:W;}
-// one-off: Michelle gets every rococo piece (owned items merge across devices, so this never repeats)
-function rocoGift(){if(USER!=='michelle'||!save||!save.tank||save.rocoGift)return;save.rocoGift=1;for(const d of SHOP)if(d.furn==='roco')save.tank.owned[d.id]=true;setTimeout(()=>{try{persist();}catch(e){}},1500);}
 function normProg(p){p=Object.assign(newProg(),p||{});p.level=clamp(Math.floor(p.level)||1,1,MAXL);p.life=p.life||{};p.ach=p.ach||{};p.streak=p.streak||{last:null,n:0};
   p.ea=Object.assign({},p.ea||{});p.sp=Object.assign({},p.sp||{});p.exp=Math.max(0,+p.exp||0);
   p.pg=Object.assign({},p.pg||{});p.ps=Object.assign({},p.ps||{});p.pt=+p.pt||0;if(!p.pg._start)p.pg._start=300;// everyone starts with a little purse of pebbles
@@ -2676,7 +2674,7 @@ function cloudWrite(keep,who){if(!cloudDirty||who!==USER||UTS[who]===undefined)r
     .catch(()=>{if(who===USER)cloudDirty=true;SYNC={ok:false,msg:'offline: will save online when connected',t:Date.now()};});}
 // take the online copy when another device changed things more recently than this one
 function pull(){if(!DB||!USER||cloudDirty||VISIT)return;pull.t=Date.now();const who=USER;cloudGet(who).then(c=>{if(!c||USER!==who)return;takeMerged(c);if((PROG.total||0)>((c.prog&&c.prog.total)||0)||(PROG.spent||0)>((c.prog&&c.prog.spent)||0)){cloudDirty=true;cloudPut();}},()=>{});}
-function adopt(rec){save=normalizeSave(rec&&rec.save);stampLook.js=undefined;stampLook();setTimeout(spawnFriends,0);if(save.lang&&save.lang!==LANG&&!langPicked)setLang(save.lang);PROG=normProg(rec&&rec.prog);rocoGift();ensureDaily();
+function adopt(rec){save=normalizeSave(rec&&rec.save);stampLook.js=undefined;stampLook();setTimeout(spawnFriends,0);if(save.lang&&save.lang!==LANG&&!langPicked)setLang(save.lang);PROG=normProg(rec&&rec.prog);ensureDaily();
   if(typeof lightsOff!=='undefined'&&S){rebuildTank();lightsOff=!!save.night;document.body.classList.toggle('night',lightsOff);S.asleep=lightsOff;renderUI();}}
 function signIn(n,rec){USER=n;cloudReady=true;setTimeout(checkGifts,3000);adopt(rec);if(langPicked||!save.lang)save.lang=LANG;langPicked=false;lastChange=(rec&&rec.updated)||Date.now();persist();cloudPut();$('#who').textContent='@'+n;$('#login').hidden=true;
   if(PROG.total)toast(fill('welcome back. {n} missed you.'));else setTimeout(()=>openNaming(true),300);}
@@ -2738,7 +2736,7 @@ $('#misBtn').onclick=()=>{renderMissions();misPage(misPage.k||'g');popBubble('mi
 $('#misClose').onclick=()=>{$('#missions').hidden=true;};
 /* ---- start-up: last keeper on this device loads instantly, then the online copy if it's newer ---- */
 {const last=(()=>{try{return localStorage.getItem('goldfish-user')}catch(e){return null}})();
-  if(last&&NAME_RE.test(last)){USER=last;const local=mergeRec(readLocal(last),readBest(last));save=normalizeSave(local&&local.save);PROG=normProg(local&&local.prog);rocoGift();lastChange=(local&&(local.changed||local.updated))||0;stampLook.js=undefined;stampLook();
+  if(last&&NAME_RE.test(last)){USER=last;const local=mergeRec(readLocal(last),readBest(last));save=normalizeSave(local&&local.save);PROG=normProg(local&&local.prog);lastChange=(local&&(local.changed||local.updated))||0;stampLook.js=undefined;stampLook();
     cloudGet(last).then(c=>{cloudReady=true;setTimeout(checkGifts,2500);setTimeout(pebTick,900);if(c)takeMerged(c);setTimeout(()=>{needReal();palMigrate();},800);setTimeout(seenNow,6000);if(!c||(PROG.total||0)>((c.prog&&c.prog.total)||0)||(PROG.spent||0)>((c.prog&&c.prog.spent)||0)||lastChange>(c.updated||0)+500){cloudDirty=true;cloudPut();}},()=>{setTimeout(()=>{cloudReady=true;needReal();},20000);});}
   else{PROG=null;}}
 setInterval(()=>{if(cloudDirty)cloudPut();else if(!document.hidden&&Date.now()-(pull.t||0)>240000)pull();},30000);
