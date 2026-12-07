@@ -186,21 +186,7 @@ p.small,.note,.sheet p,#toast,#hint,.tourtip,.gbtn small{text-wrap:balance}
 #jBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;display:flex;gap:2px;background:none;padding:3px 6px}
 #jBar[hidden],#vJelly[hidden]{display:none}
 #jHome[hidden]{display:none}
-#pcWin{position:fixed;left:0;top:0;transform-origin:0 0;z-index:3;width:360px;height:270px;overflow:hidden;display:flex;flex-direction:column;background:#d6d3ce;border:2px solid;border-color:#fff #6e6c68 #6e6c68 #fff;box-sizing:border-box;font:12px/1.3 Verdana,Tahoma,sans-serif;color:#1d1d1d;text-align:left}
-#pcWin[hidden]{display:none}
-.pcbar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#3d5c8c,#8fa6c6);color:#fff;font:bold 12px Verdana,Tahoma,sans-serif;padding:2px 3px 2px 6px;flex:none}
-.pcbar button{font:bold 11px Verdana,sans-serif;width:18px;height:16px;line-height:12px;padding:0;background:#d6d3ce;color:#1d1d1d;border:2px solid;border-color:#fff #6e6c68 #6e6c68 #fff}
-.pcaddr{padding:2px 6px;border-bottom:1px solid #9a9893;font-size:11px;color:#444;flex:none;white-space:nowrap;overflow:hidden}.pcaddr span{display:inline-block;margin-left:4px;padding:0 4px;background:#fff;border:1px solid #7a7873;color:#1d1d1d}
-.pcbody{flex:1;margin:5px;padding:6px 8px;background:#fffdf3;border:1px solid #9a9893;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;overflow:hidden}
-.pch{margin:0;font:bold 15px 'Comic Sans MS','Trebuchet MS',Verdana,sans-serif;color:#5a3a6e}.pcs{margin:0;color:#3a3a3a}
-.pcset,.pcrun{display:flex;flex-direction:column;align-items:center;gap:5px}.pcrun{display:none}#pcWin.run .pcset{display:none}#pcWin.run .pcrun{display:flex}#pcWin.count .pcset,#pcWin.count .pcrun{display:none}
-#pcCount{display:none;margin:0;font:bold 40px 'Courier New',monospace;color:#2a5a2a}#pcWin.count #pcCount{display:block}
-.pcmin{display:flex;align-items:center;gap:4px}.pcmin input{width:56px;font:bold 18px 'Courier New',monospace;text-align:center;border:2px solid;border-color:#6e6c68 #fff #fff #6e6c68;background:#fff;padding:1px 2px}
-.pcmins{display:flex;gap:4px}
-#pcWin button:not(#pcX){font:12px Verdana,Tahoma,sans-serif;color:#1d1d1d;background:#d6d3ce;padding:2px 8px;border:2px solid;border-color:#fff #6e6c68 #6e6c68 #fff;cursor:pointer}
-#pcStart{font-weight:bold!important;color:#1f3f8a!important}.pcg{margin:0;font-size:10px;color:#6a5a2a}
-#pcTime{font:bold 46px 'Courier New',monospace;color:#1d1d1d;letter-spacing:1px}#pcWin.done #pcTime{color:#2a6a2a}
-.pcf{margin:0;font-size:9px;color:#666}.pcf b{font-family:'Courier New',monospace;background:#000;color:#7fdc7f;padding:0 3px}body.tvdark #viewBar,body.tvdark #viewBar *,body.tvdark #jBar button{color:#efe9df!important;--ink:#efe9df;--dim:#b9b3a9;--soft:#d8d2c8}#jFade{display:none}body.jmode #jFade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 44px);background:linear-gradient(rgba(0,0,0,0),var(--pageBg,#232b36));pointer-events:none;z-index:2}body.jmode .ui.jui{display:flex}body.jmode #viewBar,body.jmode #jBar,body.jmode .sheet.bubble,body.jmode #topWave,body.jmode #botFade{display:none!important}
+body.tvdark #viewBar,body.tvdark #viewBar *,body.tvdark #jBar button{color:#efe9df!important;--ink:#efe9df;--dim:#b9b3a9;--soft:#d8d2c8}#jFade{display:none}body.jmode #jFade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 44px);background:linear-gradient(rgba(0,0,0,0),var(--pageBg,#232b36));pointer-events:none;z-index:2}body.jmode .ui.jui{display:flex}body.jmode #viewBar,body.jmode #jBar,body.jmode .sheet.bubble,body.jmode #topWave,body.jmode #botFade{display:none!important}
 .jui{--ink:#efe9df;--dim:#8f98a3;--soft:#c3cad2;color:var(--ink)}#jDeco,#jTools{text-shadow:0 1px 4px rgba(10,14,20,.75),0 0 2px rgba(10,14,20,.6)}
 #jNameH{font:400 40px/1 var(--pt);letter-spacing:0;color:var(--ink);background:transparent;border:0;padding:0;margin:0;width:100%;pointer-events:none}
 #jcap{margin:0;font-size:17px;color:var(--soft)}#jHome .side .icon{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--ink)}
@@ -507,16 +493,7 @@ body.lookdock #viewArrows{display:flex}
     <div class="row2"><span></span><button type="button" class="go" id="giftInClose">close</button></div>
   </div>
 </div>
-<div id="pcWin" hidden><div class="pcbar"><span>studyroom.net · web browser</span><button type="button" id="pcX" aria-label="Close">x</button></div>
-<div class="pcaddr">Address <span>http://www.studyroom.net/~me/timer.html</span></div>
-<div class="pcbody"><p class="pch">~*~ my study timer ~*~</p>
-<div class="pcset"><p class="pcs">welcome!! how long will u study today? :)</p>
-<div class="pcmin"><button type="button" id="pcLess" aria-label="One minute less">-</button><input id="pcMin" type="number" min="1" max="180" step="1" inputmode="numeric" aria-label="Minutes"><span>min</span><button type="button" id="pcMore" aria-label="One minute more">+</button></div>
-<div class="pcmins"><button type="button" data-min="10">10</button><button type="button" data-min="25">25</button><button type="button" data-min="45">45</button><button type="button" data-min="60">60</button><button type="button" data-min="90">90</button></div>
-<p class="pcg" id="pcGain"></p><button type="button" id="pcStart">start studying</button></div>
-<p id="pcCount"></p>
-<div class="pcrun"><p class="pcs">studying... keep going!</p><b id="pcTime">25:00</b><button type="button" id="pcStop">stop</button></div>
-<p class="pcf">visitors: <b>000137</b> · best viewed at 800x600</p></div></div>
+<input id="pcMinIn" type="number" min="1" max="180" inputmode="numeric" aria-label="Study minutes" style="position:fixed;left:-200px;top:40%;width:60px;opacity:0">
 <div id="jlamp" aria-hidden="true"></div><div id="jFade" aria-hidden="true"></div><div id="jdark" aria-hidden="true"></div>
 <div id="jHome" hidden><div class="ui top jui"><div class="who"><input id="jNameH" readonly aria-label="Jellyfish name" tabindex="-1"><p id="jcap"></p></div><div class="side"><button type="button" class="icon" id="jDecoBtn" aria-label="Decorate"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4 10.5-10.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/></svg><span>decorate</span></button><button type="button" class="icon" id="jHomeBack" aria-label="Back to the goldfish"><svg viewBox="0 0 26 22" width="28" height="23" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 11c2.6-3.8 5.8-5.4 9.3-5.2 3.5.2 5.9 2.3 6.7 5.2-.8 2.9-3.2 5-6.7 5.2-3.5.2-6.7-1.4-9.3-5.2zM7 11L2.6 7.4v7.2z"/></svg><span>goldfish</span></button></div></div><div class="ui bottom jui"><nav class="tools" id="jTools" aria-label="Jellyfish tools"></nav></div><div class="ui bottom jui" id="jDeco" hidden><p class="jdl">floating</p><div class="jdrow" id="jDecoFl"></div><p class="jdl">background</p><div class="jdrow" id="jDecoBg"></div><button type="button" class="go" id="jDecoDone">done</button></div></div>
 <button type="button" id="vJelly" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7 7 0 0 1 14 0c-1.2.8-2.3-.3-3.5.4-1.2-.8-2.3.3-3.5-.4-1.2.7-2.3-.4-3.5.4C7.3 11.7 6.2 12.8 5 12z"/><path d="M9 13c0 3-1 4 0 7M12 13c0 3 1 5 0 8M15 13c0 3 1 4 0 7"/></svg><span id="vJellyT">jellyfish</span> ›</button>
@@ -3307,7 +3284,7 @@ let TRE=null;
 // counts up the pebbles that piled up meanwhile
 const WEL={st:null,peb:0};
 // the first visit of the day opens the daily card itself, and today's stamp thumps down in its square
-function showWelcome(){const w=WEL.st;WEL.st=null;WEL.peb=0;if(!w)return;if(document.body.classList.contains('editing')||document.body.classList.contains('decostrip')){setTimeout(()=>toast(w.msg,3.2),300);return;}DTAB='cal';openDaily('cal');
+function showWelcome(){if(TV.on||JM.on)return;/* waits until you're back at the tank */const w=WEL.st;WEL.st=null;WEL.peb=0;if(!w)return;if(document.body.classList.contains('editing')||document.body.classList.contains('decostrip')){setTimeout(()=>toast(w.msg,3.2),300);return;}DTAB='cal';openDaily('cal');
   const cell=document.querySelector('#dailyBody span.today');if(cell){cell.classList.remove('thump');void cell.offsetWidth;cell.classList.add('thump');}
   setTimeout(()=>{snd.pop&&snd.pop();squish&&squish(-1);},700);setTimeout(()=>toast(w.msg,3.2),900);}
 // pebbles coming in: a small arrow and "+n pebbles" next to the counter for a moment - nothing covers the tank
@@ -4806,40 +4783,55 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
 function compView(on){if(!TV.mon)return;if(on&&save.study&&save.study.end>Date.now()){studyFrame(true);return;}TV.cmp=on;TV.stF=false;TV.jon=on;TV.zoom=on?1:0.85;
   if(on){faceDesk(0.3);clearTimeout(compView.t);compView.t=setTimeout(()=>{if(TV.cmp)pcOpen();},1000);}else{TV.yawGo=null;pcClose();}jbSync();}
 function faceDesk(p,off){const c=TV.mon.getWorldPosition(new V3()),f=TV.mon.localToWorld(new V3(0,0,1)).sub(c);TV.yawGo=Math.atan2(f.x,f.z)+(off||0);TV.pitchGo=p;}
-let PCMIN=25;const STUDY_YAW=0.62;const STUDY_XP=m=>m*3,STUDY_PEB=m=>Math.max(1,Math.round(m/2));
-function pcOpen(){const w=$('#pcWin');w.hidden=false;const st=save.study&&save.study.end>Date.now();w.classList.toggle('run',!!st);w.classList.remove('count','done');$('#pcMin').value=PCMIN;pcReward();studyTick();}
-function pcReward(){const m=clamp(+$('#pcMin').value||1,1,180);$('#pcGain').textContent='+'+STUDY_XP(m)+' xp · +'+STUDY_PEB(m)+' pebbles when you finish';}
-function pcClose(){const w=$('#pcWin');if(w)w.hidden=true;clearInterval(pcStart.iv);}
-function pcSetMin(v){PCMIN=clamp(Math.round(+v||1),1,180);$('#pcMin').value=PCMIN;pcReward();}
-function pcStart(){pcSetMin($('#pcMin').value);const w=$('#pcWin');w.classList.add('count');let k=3;const tick=()=>{$('#pcCount').textContent=k>0?String(k):'go!';k--;
-    if(k<-1){clearInterval(pcStart.iv);save.study={end:Date.now()+PCMIN*60000,min:PCMIN};persist();w.classList.remove('count');studyFrame(true);}};tick();clearInterval(pcStart.iv);pcStart.iv=setInterval(tick,700);snd.pop&&snd.pop();}
+let PCMIN=25;const STUDY_YAW=0.62,STUDY_XP=m=>m*3,STUDY_PEB=m=>Math.max(1,Math.round(m/2));
+// the homepage is drawn into the monitor's own screen (a canvas on the glass), so it is lit, hidden and turned exactly like the computer;
+// taps on the screen are found by where they land on the glass
+const PC={on:false,mode:'set',k:3,btn:[]};
+function pcScreen(on){const m=TV.scr;if(!m)return;if(!PC.cv){PC.cv=document.createElement('canvas');PC.cv.width=720;PC.cv.height=540;PC.tex=new THREE.CanvasTexture(PC.cv);PC.mat=new THREE.MeshBasicMaterial({map:PC.tex});}
+  if(!m.userData.off)m.userData.off=m.material;m.material=on?PC.mat:m.userData.off;}
+function pcOpen(){PC.on=true;PC.mode=save.study&&save.study.end>Date.now()?'run':'set';pcScreen(true);pcDraw();}
+function pcClose(){PC.on=false;clearInterval(pcStart.iv);if(!(save&&save.study))pcScreen(false);}
+function pcSetMin(v){PCMIN=clamp(Math.round(+v||1),1,180);pcDraw();}
+function pcStart(){PC.mode='count';PC.k=3;pcDraw();clearInterval(pcStart.iv);snd.pop&&snd.pop();pcStart.iv=setInterval(()=>{PC.k--;if(PC.k<-1){clearInterval(pcStart.iv);save.study={end:Date.now()+PCMIN*60000,min:PCMIN};persist();PC.mode='run';studyFrame(true);}pcDraw();},700);}
+function pcDraw(){if(!PC.cv)return;const x=PC.cv.getContext('2d'),B=PC.btn=[];x.setTransform(2,0,0,2,0,0);x.textBaseline='alphabetic';
+  const bev=(X,Y,W,H,dn)=>{x.fillStyle=dn?'#c9c6c0':'#d6d3ce';x.fillRect(X,Y,W,H);x.fillStyle=dn?'#6e6c68':'#fff';x.fillRect(X,Y,W,1.5);x.fillRect(X,Y,1.5,H);x.fillStyle=dn?'#fff':'#6e6c68';x.fillRect(X,Y+H-1.5,W,1.5);x.fillRect(X+W-1.5,Y,1.5,H);},
+    txt=(t,X,Y,f,c,al)=>{x.font=f;x.fillStyle=c;x.textAlign=al||'left';x.fillText(t,X,Y);},
+    btn=(t,X,Y,W,H,act,f,c,dn)=>{bev(X,Y,W,H,dn);txt(t,X+W/2,Y+H/2+4,f||'12px Verdana,Tahoma,sans-serif',c||'#1d1d1d','center');B.push({X,Y,W,H,act});};
+  x.fillStyle='#d6d3ce';x.fillRect(0,0,360,270);
+  {const g=x.createLinearGradient(0,0,360,0);g.addColorStop(0,'#3d5c8c');g.addColorStop(1,'#8fa6c6');x.fillStyle=g;x.fillRect(2,2,356,18);}
+  txt('studyroom.net · web browser',8,15,'bold 11px Verdana,Tahoma,sans-serif','#fff');btn('x',339,4,16,14,'close','bold 10px Verdana,sans-serif');
+  txt('Address',8,33,'10px Verdana,sans-serif','#444');x.fillStyle='#fff';x.fillRect(52,23,300,13);x.strokeStyle='#7a7873';x.lineWidth=1;x.strokeRect(52.5,23.5,299,12);txt('http://www.studyroom.net/~me/timer.html',56,33,'10px Verdana,sans-serif','#1d1d1d');
+  x.fillStyle='#fffdf3';x.fillRect(5,41,350,224);x.strokeStyle='#9a9893';x.strokeRect(5.5,41.5,349,223);
+  txt('~*~ my study timer ~*~',180,64,"bold 15px 'Comic Sans MS','Trebuchet MS',Verdana,sans-serif",'#5a3a6e','center');
+  const run=save&&save.study&&save.study.end>Date.now();
+  if(PC.mode==='count'){txt(PC.k>0?String(PC.k):'go!',180,165,"bold 48px 'Courier New',monospace",'#2a5a2a','center');}
+  else if(PC.mode==='done'){txt('done!',180,140,"bold 44px 'Courier New',monospace",'#2a6a2a','center');txt(PC.gain||'',180,170,'11px Verdana,sans-serif','#6a5a2a','center');}
+  else if(run){const ms=save.study.end-Date.now(),m=Math.floor(ms/60000),sx=Math.floor(ms/1000)%60;txt('studying... keep going!',180,90,'12px Verdana,sans-serif','#3a3a3a','center');
+    txt(String(m).padStart(2,'0')+':'+String(sx).padStart(2,'0'),180,152,"bold 50px 'Courier New',monospace",'#1d1d1d','center');btn('stop',150,172,60,20,'stop');}
+  else{txt('welcome!! how long will u study today? :)',180,86,'11px Verdana,sans-serif','#3a3a3a','center');
+    btn('-',98,99,24,22,'less','bold 14px Verdana,sans-serif');x.fillStyle='#fff';x.fillRect(126,97,62,26);x.fillStyle='#6e6c68';x.fillRect(126,97,62,1.5);x.fillRect(126,97,1.5,26);
+    txt(String(PCMIN),157,117,"bold 19px 'Courier New',monospace",'#1d1d1d','center');B.push({X:126,Y:97,W:62,H:26,act:'type'});txt('min',192,115,'11px Verdana,sans-serif','#3a3a3a');btn('+',222,99,24,22,'more','bold 14px Verdana,sans-serif');
+    const P=[10,25,45,60,90],bw=34,x0=180-(P.length*bw+(P.length-1)*6)/2;P.forEach((m,i)=>btn(String(m),x0+i*(bw+6),132,bw,19,'m'+m,null,null,m===PCMIN));
+    txt('+'+STUDY_XP(PCMIN)+' xp · +'+STUDY_PEB(PCMIN)+' pebbles when you finish',180,167,'10px Verdana,sans-serif','#6a5a2a','center');btn('start studying',115,177,130,22,'start','bold 12px Verdana,sans-serif','#1f3f8a');}
+  txt('visitors:',112,256,'9px Verdana,sans-serif','#666');x.fillStyle='#000';x.fillRect(152,248,40,11);txt('000137',172,257,"9px 'Courier New',monospace",'#7fdc7f','center');txt('· best viewed at 800x600',196,256,'9px Verdana,sans-serif','#666');
+  // the glass of an old monitor: faint scan lines and a soft darkening toward the edges
+  x.fillStyle='rgba(0,0,0,.035)';for(let y=0;y<270;y+=2)x.fillRect(0,y,360,1);{const g=x.createRadialGradient(180,135,90,180,135,230);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fillRect(0,0,360,270);}
+  PC.tex.needsUpdate=true;}
+function pcTap(u,v){const X=u*360,Y=(1-v)*270,b=PC.btn.find(o=>X>=o.X&&X<=o.X+o.W&&Y>=o.Y&&Y<=o.Y+o.H);if(!b)return;snd.ac&&snd.ac();const a=b.act;
+  if(a==='close'){if(TV.stF)studyFrame(false);compView(false);}else if(a==='less')pcSetMin(PCMIN-1);else if(a==='more')pcSetMin(PCMIN+1);else if(a[0]==='m')pcSetMin(+a.slice(1));
+  else if(a==='start')pcStart();else if(a==='stop'){save.study=null;persist();studyFrame(false);compView(true);}
+  else if(a==='type'){const i=$('#pcMinIn');i.value=PCMIN;i.focus();i.select&&i.select();}}
+$('#pcMinIn').addEventListener('input',e=>{const v=parseInt(e.target.value,10);if(v>0)pcSetMin(v);});$('#pcMinIn').addEventListener('change',e=>{e.target.blur();});
 // while studying: tank view holds the computer (and the jellyfish tank beside it, if there is one) in one shot; the timer runs on the screen
 function studyFrame(on){TV.stF=on;TV.cmp=on;TV.jon=on;TV.zoom=1;if(on){faceDesk(0.16,myJelly()?STUDY_YAW:0.45);pcOpen();}else{TV.yawGo=null;}jbSync();}
-function studyTick(){const S0=save&&save.study;if(!S0){const w=$('#pcWin');if(w&&w.classList.contains('run')&&!w.classList.contains('done')){w.classList.remove('run');}return;}
-  const ms=S0.end-Date.now();if(ms<=0){studyDone();return;}const m=Math.floor(ms/60000),sx=Math.floor(ms/1000)%60,t=String(m).padStart(2,'0')+':'+String(sx).padStart(2,'0');
-  if($('#pcTime').textContent!==t)$('#pcTime').textContent=t;}
+function studyTick(){if(!save||!save.study){return;}if(save.study.end-Date.now()<=0){studyDone();return;}if(PC.on&&PC.mode!=='count')pcDraw();}
 function studyDone(){const S0=save.study;if(!S0)return;save.study=null;const xp=STUDY_XP(S0.min),pb=STUDY_PEB(S0.min);
   try{addXP(xp);if(PROG){PROG.pg[DEV]=(PROG.pg[DEV]||0)+pb;}updateStats();}catch(e){console.error(e);}persist();snd.chime?snd.chime():snd.pop&&snd.pop();
-  toast('study time is over · +'+xp+' xp · +'+pb+' pebbles',4.5);const w=$('#pcWin');if(w&&!w.hidden){w.classList.add('done');$('#pcTime').textContent='done!';setTimeout(()=>{if(TV.stF){studyFrame(false);compView(true);}},2600);}else if(TV.stF)studyFrame(false);}
-$('#pcStop').onclick=()=>{save.study=null;persist();studyFrame(false);compView(true);};
-$('#pcStart').onclick=pcStart;$('#pcX').onclick=()=>{if(TV.stF){studyFrame(false);}compView(false);};$('#pcMin').oninput=pcReward;$('#pcMin').onchange=()=>pcSetMin($('#pcMin').value);
-$('#pcLess').onclick=()=>pcSetMin(PCMIN-1);$('#pcMore').onclick=()=>pcSetMin(PCMIN+1);document.querySelectorAll('#pcWin [data-min]').forEach(b=>b.onclick=()=>pcSetMin(b.dataset.min));
+  toast('study time is over · +'+xp+' xp · +'+pb+' pebbles',4.5);if(PC.on){PC.mode='done';PC.gain='+'+xp+' xp · +'+pb+' pebbles';pcDraw();setTimeout(()=>{if(TV.stF){studyFrame(false);compView(true);}},2600);}else{pcScreen(false);if(TV.stF)studyFrame(false);}}
 setInterval(()=>{try{if(save&&save.study)studyTick();}catch(e){}},500);
 // coming back (a refresh, or opening the app again) while a study timer is running: straight back to the desk
 function studyResume(){if(studyResume.done||!save||!save.study||VISIT||!USER)return;if(save.study.end<=Date.now()){studyResume.done=1;studyDone();return;}
   if(TV.on||document.querySelector('.sheet:not([hidden])'))return;studyResume.done=1;setTankView(true);setTimeout(()=>studyFrame(true),200);}
-// the website sits on the monitor's screen: its corners are found on screen every frame
-function pcPlace(){const w=$('#pcWin');if(!w||w.hidden||!TV.mon)return;const W=360,H=270;
-  const C=[[-14.5,11.4],[14.5,11.4],[-14.5,-10.6],[14.5,-10.6]].map(([x,y])=>TV.mon.localToWorld(new V3(x,y,0.95)));
-  const toCam=camera.position.clone().sub(TV.mon.getWorldPosition(new V3())),nrm=TV.mon.localToWorld(new V3(0,0,1)).sub(TV.mon.getWorldPosition(new V3()));
-  const P=C.map(v=>v.clone().project(camera));if(P.some(p=>p.z>1||p.z<-1)||toCam.dot(nrm)<=0){w.style.visibility='hidden';return;}w.style.visibility='';
-  const D=P.map(p=>[(p.x+1)/2*innerWidth,(1-p.y)/2*innerHeight]);const h=homog([[0,0],[W,0],[0,H],[W,H]],D);if(!h)return;
-  w.style.left='0px';w.style.top='0px';w.style.height=H+'px';w.style.transform='matrix3d('+[h[0],h[3],0,h[6],h[1],h[4],0,h[7],0,0,1,0,h[2],h[5],0,1].map(v=>v.toFixed(8)).join(',')+')';}
-// the projective map taking four points to four points (solved as 8 equations)
-function homog(src,dst){const A=[],bb=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);bb.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);bb.push(v);}
-  const n=8;for(let c=0;c<n;c++){let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[piv][c]))piv=r;if(Math.abs(A[piv][c])<1e-10)return null;[A[c],A[piv]]=[A[piv],A[c]];[bb[c],bb[piv]]=[bb[piv],bb[c]];
-    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/A[c][c];if(!f)continue;for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];bb[r]-=f*bb[c];}}
-  return [...bb.map((v,i)=>v/A[i][i])];}
 function jbSync(){const b=$('#jBar');if(!b)return;const vj=$('#vJelly');if(vj){vj.hidden=!(VISIT&&VISIT.jelly&&!TV.on);if(!vj.hidden)$('#vJellyT').textContent=VISIT.jelly.name||'jellyfish';}
   const show=TV.on&&!!TV.jh&&!TV.jfull&&!VISIT&&!TV.stF;b.hidden=!show;if(!show)return;
   $('#jGo').hidden=!myJelly()||(TV.jon&&!TV.cmp);$('#pcGo').hidden=!!TV.cmp;$('#jFood').hidden=$('#jPlay').hidden=true;$('#jBack').hidden=!TV.jon;if($('#jBack').textContent!=='‹ goldfish')$('#jBack').textContent='‹ goldfish';$('#tvCols').hidden=!!TV.jon;}
@@ -4870,7 +4862,7 @@ function openJelly(){const J=save.jelly,lv=PROG?PROG.level:0,box=$('#jellyKinds'
 function jellySave(){const nm=$('#jellyName').value.trim().slice(0,14);if(!save.jelly){if(!nm){$('#jellyName').focus();return;}save.jelly={k:JSEL,name:nm,gp:0,seed:1+Math.floor(Math.random()*90),day:jellyDay(),since:Date.now()};ftouch('jelly');buildJelly();
     toast('welcome, '+nm+'!',3);}else if(nm){save.jelly.name=nm;ftouch('jelly');}persist();jellyRow();$('#jellySheet').hidden=true;const was=document.body.classList.contains('jpick');jpickEnd(false);if(was&&TV.on)jmOpen();}
 let jellyBtnOff=true;function jellyRow(){const b=$('#jellyBtn');if(!b)return;const J=save.jelly,on=!!J||(PROG&&PROG.level>=JELLY_LV);jellyBtnOff=!on||!!VISIT;b.hidden=jellyBtnOff||TANKSEC!=='pets';$('#jellySub').textContent=J?(J.name+' · '+JNAME[J.k]):'a new friend for your tank';}
-function buildTankBox(){if(TV.box)world.remove(TV.box);TV.mon=null;TV.chair=null;TV.cmp=false;TV.stF=false;TV.jt=TV.jh=TV.jsm=TV.jlampS=TV.jback=TV.jfl=null;const F=B.floor,W=B.hw,y0=F-0.32,y1=B.surf+0.04,yG=B.surf+0.5,z0=-2.0,z1=1.02,g=new THREE.Group();
+function buildTankBox(){if(TV.box)world.remove(TV.box);TV.mon=null;TV.chair=null;TV.scr=null;PC.on=false;TV.cmp=false;TV.stF=false;TV.jt=TV.jh=TV.jsm=TV.jlampS=TV.jback=TV.jfl=null;const F=B.floor,W=B.hw,y0=F-0.32,y1=B.surf+0.04,yG=B.surf+0.5,z0=-2.0,z1=1.02,g=new THREE.Group();
   const water=new THREE.Color(getComputedStyle(document.body).backgroundColor);
   const glass=new THREE.Mesh(new THREE.BoxGeometry(2*W,yG-y0,z1-z0),new THREE.MeshBasicMaterial({visible:false}));glass.position.set(0,(y0+yG)/2,(z0+z1)/2);g.add(glass);
   TV.panes=[];const HG=yG-y0,DZ=z1-z0,cy=(y0+yG)/2,cz=(z0+z1)/2;
@@ -5037,7 +5029,7 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
     box(D,130,3,60,0xa3a3a3,0,73.5,0);for(const sx of [-1,1])box(D,3,72,58,0x939393,sx*63,36,0);box(D,124,40,1.5,0x8e8e8e,0,52,-28);
     const dr=rcg(grp(D,-40,0,0),'drawers');box(dr,40,70,56,0x9a9a9a,0,35,1);for(let i=0;i<3;i++){box(dr,36,20,1.2,0xa9a9a9,0,12+i*22.5,29.2);rbox(dr,10,1.6,2,0.6,0x6d6d6d,0,17+i*22.5,30.4);}
     const mon=rcg(grp(D,10,75,-6),'monitor');{const mp=grp(mon,0,23,16);TV.mon=mp;}rbox(mon,38,34,6,1.5,0xdedede,0,22,13);box(mon,34,30,18,0xd4d4d4,0,21,1);box(mon,22,20,12,0xcccccc,0,20,-13);
-    pl(mon,31,24,0x3e3e3e,0,23,16.4);pl(mon,29,22,0x4a4a4a,0,23.4,16.8);cyl(mon,0.6,0.6,0.4,0x8f8f8f,15,7.5,16.2,8).rotation.x=Math.PI/2;rbox(mon,16,3,14,1,0xd0d0d0,0,1.5,6);box(mon,6,4,6,0xcfcfcf,0,4,6);
+    pl(mon,31,24,0x3e3e3e,0,23,16.4);TV.scr=pl(mon,29,22,0x4a4a4a,0,23.4,16.8);TV.scr.material=TV.scr.material.clone();TV.scr.material.userData.scr=1;cyl(mon,0.6,0.6,0.4,0x8f8f8f,15,7.5,16.2,8).rotation.x=Math.PI/2;rbox(mon,16,3,14,1,0xd0d0d0,0,1.5,6);box(mon,6,4,6,0xcfcfcf,0,4,6);
     // a sticky note on the monitor's bezel
     const sn=pl(mon,5,5,0xf2f2f2,15,33,16.5);sn.rotation.z=0.12;
     const kb=tex(512,160,(x,w,h)=>{x.fillStyle='#d6d6d6';x.fillRect(0,0,w,h);x.fillStyle='#ececec';for(let r=0;r<5;r++){const n=r===4?8:14;let xx=10+(r%2)*8;
@@ -5302,7 +5294,7 @@ function tankViewCam(dt){TV.t=clamp(TV.t+(TV.on?1:-1)*dt/0.75);TV.zs=damp(TV.zs,
     if(TV.jfull){const fv=camera.fov*Math.PI/180,tn=Math.tan(fv/2),x=11.8*sc.x/(tn*Math.hypot(1,camera.aspect));DD=(x+5.6*sc.x)/TV.zs;const hh=(x/sc.x+5.6-3.5)*tn;TV.jvis={hh,hw:hh*camera.aspect,cy:-JSHIFT};C.y-=JSHIFT*sc.x;}}
   const o=new V3(Math.sin(TV.yaw)*Math.cos(TV.pitch),Math.sin(TV.pitch),Math.cos(TV.yaw)*Math.cos(TV.pitch)).multiplyScalar(DD*TV.zs).add(C);
   {const nr=lerp(0.1,lerp(1.5,0.2,q),e);if(Math.abs(camera.near-nr)>0.01){camera.near=nr;camera.updateProjectionMatrix();}}
-  camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,C,e));TV.rl=damp(TV.rl||0,TV.stF?0.07:0,2.5,dt);if(TV.rl>0.0005)camera.rotateZ(TV.rl*e);if(TV.chair)TV.chair.visible=!(TV.cmp||TV.stF);try{pcPlace();}catch(_){}
+  camera.position.lerpVectors(camBase,o,e);camera.lookAt(new V3().lerpVectors(camLook,C,e));TV.rl=damp(TV.rl||0,TV.stF?0.07:0,2.5,dt);if(TV.rl>0.0005)camera.rotateZ(TV.rl*e);if(TV.chair)TV.chair.visible=!(TV.cmp||TV.stF);
   if(TV.panes&&TV.tint){const c=TV.box.worldToLocal(camera.position.clone());for(const p of TV.panes){const near=c.clone().sub(p.position).dot(p.userData.n)>0;p.material.color.copy(near?new THREE.Color(0xe2e2e2):TV.tint);p.material.opacity=near?0.03:TV.tintOp;}}
   if(TV.walls){const W2=TV.walls,c=W2.root.worldToLocal(camera.position.clone());W2.b.visible=c.z>-W2.hz;W2.f.visible=c.z<W2.hz;W2.l.visible=c.x>-W2.hx;W2.r.visible=c.x<W2.hx;}
   return true;}
@@ -5315,6 +5307,8 @@ cv.addEventListener('pointermove',e=>{if(!TV.on)return;e.stopImmediatePropagatio
   if(TV.pts.size>=2){const [a,b]=[...TV.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(TV.pinch>0)tvZoom(TV.zoom*TV.pinch/d);TV.pinch=d;return;}
   if(!TV.drag)return;TV.yaw-=(e.clientX-TV.drag.x)*0.009;TV.pitch=clamp(TV.pitch+(e.clientY-TV.drag.y)*0.007,-0.35,1.35);TV.drag={x:e.clientX,y:e.clientY};},true);
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(!TV.on)return;if(TV.jfull){jmPtr(e,'up');e.stopImmediatePropagation();return;}TV.pts.delete(e.pointerId);TV.pinch=0;
+  if(t==='pointerup'&&TV.dn&&!TV.pts.size&&Math.hypot(e.clientX-TV.dn.x,e.clientY-TV.dn.y)<10&&performance.now()-TV.dn.t<450&&TV.scr){setNDC(e);const hs=ray.intersectObject(TV.scr,false)[0];
+    if(hs&&TV.cmp&&PC.on){pcTap(hs.uv.x,hs.uv.y);TV.dn=null;return;}if(!TV.cmp&&TV.mon&&ray.intersectObject(TV.mon.parent,true).length){compView(true);TV.dn=null;return;}}
   if(t==='pointerup'&&TV.dn&&!TV.pts.size&&Math.hypot(e.clientX-TV.dn.x,e.clientY-TV.dn.y)<10&&performance.now()-TV.dn.t<450&&TV.jt&&myJelly()){setNDC(e);
     if(!TV.jon&&ray.intersectObject(TV.jt,true).length)jellyView(true);}TV.dn=null;
   const r=[...TV.pts.values()][0];TV.drag=r?{x:r.x,y:r.y}:null;e.stopImmediatePropagation();},true));
