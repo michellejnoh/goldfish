@@ -3003,12 +3003,11 @@ function drapeRug(g){const top=g.children.find(c=>c.userData.rugTop);if(!top)ret
 function decoScale(d,g){const t=DSIZE[d.id]||(d.month&&/gem/.test(d.id)?{h:0.36}:d.month?{w:0.34}:CRYSTALS.includes(d)?{h:0.42}:null);if(!t)return 1.8*(d.sc||1);
   let n=_DNAT[d.id];if(!n){const s0=g.scale.x,p=g.position.clone(),r=g.rotation.clone();g.scale.setScalar(1);g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);
     const b=new THREE.Box3().setFromObject(g),z=b.getSize(new V3());n=_DNAT[d.id]={h:z.y||0.1,w:Math.max(z.x,z.z)||0.1};g.scale.setScalar(s0);g.position.copy(p);g.rotation.copy(r);}
-  // gifts keep one size in every tank (they don't shrink with a young friend's fish)
-  return (t.h?t.h*FISHL/n.h:t.w*FISHL/n.w)*(d.gift?1:fishK());}
+  // sized against a grown fish, whatever age the fish is now
+  return t.h?t.h*FISHL/n.h:t.w*FISHL/n.w;}
 // decorations follow the fish: a young fish has a smaller chair, table and so on, and they grow with it, stage by stage
 // (measured against the fish in the tank being shown, so a friend's tank fits their fish)
-function fishK(){const st=growStage()||0;return clamp(youth(st).size/youth(9).size,0.55,1.1);}
-let FKST=null;function fishKTick(){const st=growStage();if(FKST===null){FKST=st;return;}if(st!==FKST){FKST=st;if(ENV&&!dragItem)rebuildTank();}}// the keepsakes offered for now (the others stay defined so any already sent still show)
+// the keepsakes offered for now (the others stay defined so any already sent still show)
 const ALLDECO=()=>SHOP.concat(RINGS,CRYSTALS,TREASURES,SETREW,GIFTS,monthDefs());
 /* ---- snails: giant African land snails in five colourings. Two per fish (your fish plus each fish you've been sent).
    They glide on a rippling foot, wave their eye stalks, pull the stalks in when a fish swims close or you touch them,
@@ -5644,7 +5643,7 @@ function step(){
     const look=['#colors','#patterns','#skins'].some(k=>!$(k).hidden);document.body.classList.toggle('lookdock',look);}updateStats();updateCap();if(PROG){ensureDaily();const n=pet().s,ok=n.food>60&&n.clean>60&&n.energy>60&&n.fun>60;if(ok&&!S.happyNow)track('needs');S.happyNow=ok;}}
   if(S.toastT>0)S.toastT-=dt;
   if((saveT+=dt)>5){saveT=0;persistLocal();}
-  try{stkTick(dt);treTick(dt);if((fishKTick.t=(fishKTick.t||0)+dt)>1){fishKTick.t=0;fishKTick();}if(STK)for(const g of STK.children)if(g.userData.pop!==undefined&&g.userData.pop<1){g.userData.pop=Math.min(1,g.userData.pop+dt/0.25);const u=g.userData.pop;g.scale.setScalar(Math.max(0.01,1+0.25*Math.sin(u*Math.PI)-0.0*u));}}catch(e){frameErr(e);}
+  try{stkTick(dt);treTick(dt);if(STK)for(const g of STK.children)if(g.userData.pop!==undefined&&g.userData.pop<1){g.userData.pop=Math.min(1,g.userData.pop+dt/0.25);const u=g.userData.pop;g.scale.setScalar(Math.max(0.01,1+0.25*Math.sin(u*Math.PI)-0.0*u));}}catch(e){frameErr(e);}
   renderer.render(scene,camera);perfWatch();}
 // if the device can't keep up (frames over ~28 ms for a couple of seconds), render at a lower resolution; never below 60% of normal
 function perfWatch(){const now=performance.now(),P=perfWatch;if(frame.cap){P.t=0;return;}if(P.t){const d=now-P.t;if(d<250){P.sum=(P.sum||0)+d;P.n=(P.n||0)+1;}}P.t=now;
