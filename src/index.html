@@ -113,7 +113,7 @@ body.editing .ui,body.editing #say{display:none}
 body.viewing .ui,body.viewing #say{display:none}
 body.viewing{background:transparent!important}
 body.photo .ui,body.photo #say{display:none}
-body.visiting .ui,body.visiting #say{display:none}
+body.visiting .ui:not(.bottom),body.visiting #say,body.visiting #cap,body.visiting #tools>button:not(#t-hand):not(#t-food):not(#t-wash){display:none}body.visiting #vJelly{bottom:calc(env(safe-area-inset-bottom,0px) + 110px)}
 #giftPlaceBar{position:fixed;left:0;right:0;top:0;z-index:4;padding:calc(12px + calc(env(safe-area-inset-top,0px) + var(--tx,0px))) 22px 10px;background:linear-gradient(var(--bg) 70%,transparent);text-align:center}
 #giftPlaceBar #gpTitle{font-size:26px;margin:0}#giftPlaceBar .small{margin:2px 0 6px}
 #giftPlaceBar .gprow{display:flex;gap:18px;align-items:center;justify-content:center}#giftPlaceBar .gprow span{flex:1;max-width:40px}#giftPlaceBar [data-gpturn]{font-size:30px;line-height:1}
@@ -842,7 +842,7 @@ const KO_RX=[[/^−(\d+) xp from you$/,'내 xp −$1'],[/^(\d+) levels$/,'레벨
 [/^There’s no fish under “(.+)” yet\. Start a new one\?$/,'“$1” 이름의 금붕어가 아직 없어요. 새로 시작할까요?'],
 [/^(\d+) \/ (\d+) xp to level (\d+)$/,'$3레벨까지 $1 / $2 xp'],[/^level (\d+)$/,'레벨 $1'],[/^level (\d+) · max$/,'레벨 $1 · 최고'],[/^lv (\d+)$/,'Lv $1'],[/^no keeper called “(.+)” yet$/,'“$1” 키퍼가 아직 없어요'],[/^@(.+)’s tank · (.+) · lv (\d+)$/,'@$1의 어항 · $2 · Lv $3'],
 [/^send a gift to @(.+)$/,'@$1에게 선물 보내기'],[/^(\d+) left today$/,'오늘 $1번 남았어요'],[/^send · (\d+) xp$/,'보내기 · $1 xp'],[/^sent to @(.+)!$/,'@$1에게 보냈어요!'],[/^(.+) sent to @(.+)!$/,'$1, @$2에게 보냈어요!'],
-[/^@(.+) sent a snack$/,'@$1님이 간식을 보냈어요'],[/^@(.+) sent a little fish$/,'@$1님이 작은 물고기를 보냈어요'],[/^(.+) · 5 xp$/,'$1 · 5 xp'],
+[/^@(.+) cleaned your tank and fed your fish$/,'@$1님이 어항을 닦고 먹이를 줬어요'],[/^@(.+) cleaned your tank$/,'@$1님이 어항을 닦아 줬어요'],[/^@(.+) fed your fish$/,'@$1님이 먹이를 줬어요'],[/^@(.+) sent a snack$/,'@$1님이 간식을 보냈어요'],[/^@(.+) sent a little fish$/,'@$1님이 작은 물고기를 보냈어요'],[/^(.+) · 5 xp$/,'$1 · 5 xp'],
 [/^a little fish swam off to @(.+)!$/,'작은 물고기가 @$1에게 헤엄쳐 갔어요!'],[/^(\d+) of (\d+) shown · tap to choose$/,'$2마리 중 $1마리 보임 · 탭해서 고르기'],[/^@(.+) · hidden$/,'@$1 · 숨김'],[/^@(.+) · shown$/,'@$1 · 보임'],[/^@(.+) hidden$/,'@$1 숨김'],[/^@(.+) is back$/,'@$1 다시 보여요'],[/^(.+) put away$/,'$1 치움'],[/^@(\S+) sent a (.+) and placed it in your tank$/,'@$1님이 $2을(를) 보내서 어항에 놓아 줬어요'],[/^(.+) · (\d+) xp$/,'$1 · $2 xp'],[/^(\d+) xp more$/,'$1 xp 더 필요'],[/^hidden · tap to show (\d+)$/,'숨김 · 탭하면 $1마리 보여요'],[/^shown · tap to hide (\d+)$/,'보임 · 탭하면 $1마리 숨겨요'],[/^@(.+) sent a (.+) \(you had one, so \+(\d+) xp\)$/,'@$1님이 $2을(를) 보냈어요 (이미 있어서 +$3 xp)'],[/^@(.+) sent a (.+)$/,'@$1님이 $2을(를) 보냈어요'],
 [/^couldn’t send \(error (\d+)\)$/,'보내지 못했어요 (오류 $1)'],[/^grown! · lv (\d+)$/,'성장! · Lv $1'],[/^(\d+) \/ (\d+) · tap to continue$/,'$1 / $2 · 탭해서 계속'],
 [/^(\d+) days? in a row · new missions at 5 am$/,'$1일 연속 · 오전 5시에 새 미션'],
@@ -906,7 +906,8 @@ const pet=()=>save.pets.fish;
 // when visiting, the glass and haze show the friend's tank as they left it, not yours
 const cleanOf=()=>VISIT?VISIT.clean:pet().s.clean;
 const fill=t=>t.replace(/\{n\}/g,pet().name);
-const add=(k,v)=>{const s=pet().s;s[k]=clamp(s[k]+v,0,100);};
+// visiting: cleaning and feeding count toward the friend's fish (sent when you leave); nothing else touches your own fish
+const add=(k,v)=>{if(VISIT){if(k==='clean'||k==='food'){const c=VISIT.care||(VISIT.care={clean:0,food:0});c[k]+=v;if(k==='clean')VISIT.clean=clamp(VISIT.clean+v,0,100);}return;}const s=pet().s;s[k]=clamp(s[k]+v,0,100);};
 
 /* ================= music ================= */
 const MUS={on:false,next:0,bar:0,iv:null,out:null};
@@ -4048,10 +4049,13 @@ function wDraw(){const L=wLook(),COLS=[LOOK_COLORS.black,LOOK_COLORS.chocolate,L
     '<div class="wact"><button type="button" class="go" id="wDBack">back</button><button type="button" class="go" id="wDDone">done</button></div></div>';
   const cv=$('#wCv'),cx=cv.getContext('2d'),hist=[];cx.lineCap='round';cx.lineJoin='round';
   if(L.img){const im=new Image();im.onload=()=>cx.drawImage(im,0,0,240,384);im.src=L.img;}
+  // drawing stays inside the doll: every stroke is trimmed to its silhouette
+  const mk=document.createElement('canvas');mk.width=240;mk.height=384;{const im=new Image();im.onload=()=>mk.getContext('2d').drawImage(im,0,0,240,384);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(dollSvg({},false).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '));}
+  const trim=()=>{cx.save();cx.globalCompositeOperation='destination-in';cx.drawImage(mk,0,0);cx.restore();};
   const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*240/r.width,(e.clientY-r.top)*384/r.height];};let dn=false,last=null;
   cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}hist.push(cx.getImageData(0,0,240,384));if(hist.length>20)hist.shift();dn=true;last=pt(e);
-    cx.globalCompositeOperation=erase?'destination-out':'source-over';cx.fillStyle=col;cx.beginPath();cx.arc(last[0],last[1],(erase?7:3.2)*size,0,Math.PI*2);cx.fill();};
-  cv.onpointermove=e=>{if(!dn)return;const p=pt(e);cx.globalCompositeOperation=erase?'destination-out':'source-over';cx.strokeStyle=col;cx.lineWidth=(erase?14:6.4)*size;cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();last=p;};
+    cx.globalCompositeOperation=erase?'destination-out':'source-over';cx.fillStyle=col;cx.beginPath();cx.arc(last[0],last[1],(erase?7:3.2)*size,0,Math.PI*2);cx.fill();if(!erase)trim();};
+  cv.onpointermove=e=>{if(!dn)return;const p=pt(e);cx.globalCompositeOperation=erase?'destination-out':'source-over';cx.strokeStyle=col;cx.lineWidth=(erase?14:6.4)*size;cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(p[0],p[1]);cx.stroke();if(!erase)trim();last=p;};
   cv.onpointerup=cv.onpointercancel=()=>{dn=false;};
   $('#worryBody').querySelectorAll('.wc').forEach(b=>b.onclick=()=>{col=b.dataset.c;erase=false;$('#wEr').classList.remove('on');$('#worryBody').querySelectorAll('.wc').forEach(x=>x.classList.toggle('on',x===b));});
   $('#worryBody').querySelectorAll('.wsz').forEach(b=>b.onclick=()=>{size=+b.dataset.s;$('#worryBody').querySelectorAll('.wsz').forEach(x=>x.classList.toggle('on',x===b));});
@@ -4138,9 +4142,12 @@ function enterVisit(n,rec){if(TV.on)setTankView(false);if(toy)endToy(true);persi
   VISIT.lamp=rec.save.lamp;VISIT.wdoll=rec.save.wdoll||null;VISIT.jelly=rec.save.jelly||null;VISIT.clean=clamp(+(f.s&&f.s.clean)||80,0,100);VISIT.myLights=lightsOff;lightsOff=false;// visiting: the lights are on and their fish is awake, so you can always play with it
   document.body.classList.toggle('night',lightsOff);if(S)S.asleep=lightsOff;
   VISIT.snails=(rec.save.snails||[]).slice(0,14);VISIT.friends=(rec.save.friends||[]).slice(0,6);{const vf=VISIT.friends,vn=n;refreshFriendLooks(vf,()=>{if(VISIT&&VISIT.n===vn)spawnFriends();});}save.tank=JSON.parse(JSON.stringify(rec.save.tank||{}));rebuildTank();spawnFriends();R.lookStage=null;S.grow=VISIT.stage/10;applyLook();
-  document.body.classList.add('visiting');$('#visitBar').hidden=false;setTimeout(jbSync,0);$('#visitTitle').textContent='@'+n+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;say('');}
+  if(!['hand','food','wash'].includes(tool)){if(toy)endToy(true);tool='hand';}document.body.classList.add('visiting');renderUI();$('#visitBar').hidden=false;setTimeout(jbSync,0);$('#visitTitle').textContent='@'+n+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;say('');}
 let VISIT_CLOUD=null;
-function leaveVisit(){if(!VISIT)return;if(DX)endDuel();if(GPLACE)endGiftPlace(false);VISIT_CLOUD=VISIT.cloud||null;save.tank=VISIT.mine;lightsOff=VISIT.myLights;document.body.classList.toggle('night',lightsOff);if(S)S.asleep=lightsOff;VISIT=null;rebuildTank();spawnFriends();R.lookStage=null;S.grow=growStage()/10;applyLook();
+function careSend(){const c=VISIT&&VISIT.care;if(!c||!DB||!USER)return;const cl=Math.round(Math.min(100,c.clean)),fd=Math.round(Math.min(100,c.food));VISIT.care=null;if(cl<1&&fd<1)return;
+  const body={fields:{from:{stringValue:USER},kind:{stringValue:'sticker'},item:{stringValue:'care.'+cl+'.'+fd},at:{timestampValue:new Date().toISOString()}}};
+  fetch(GBOX(VISIT.n)+'?key='+DB.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});}
+function leaveVisit(){if(!VISIT)return;careSend();if(DX)endDuel();if(GPLACE)endGiftPlace(false);VISIT_CLOUD=VISIT.cloud||null;save.tank=VISIT.mine;lightsOff=VISIT.myLights;document.body.classList.toggle('night',lightsOff);if(S)S.asleep=lightsOff;VISIT=null;rebuildTank();spawnFriends();R.lookStage=null;S.grow=growStage()/10;applyLook();
   document.body.classList.remove('visiting');$('#visitBar').hidden=true;setTimeout(jbSync,0);$('#giftOut').hidden=true;persistLocal();{const c=VISIT_CLOUD;VISIT_CLOUD=null;if(c)takeMerged(c);}if(cloudDirty)cloudPut();}
 $('#visitHome').onclick=leaveVisit;
 // sending
@@ -4242,7 +4249,7 @@ function swimRig(f,F,dt,i,sp,hs,faceT,curl,night,pitchAdd){
 // food your fish leaves (it's full, or it's busy with another piece for a while) gets eaten by the friend fish: each leftover goes to
 // the nearest friend that's free, which swims over and gulps it
 function claimLeftovers(){const full=pet().s.food>=99,mine=nearestFood();FRIENDS.forEach(f=>{if(f.fd&&!foods.includes(f.fd))f.fd=null;});
-  for(const fd of foods){if(fd.snack&&fd.snack.float)continue;if(FRIENDS.some(f=>f.fd===fd))continue;if(!(full&&!fd.snack)&&!(fd!==mine&&fd.age>3))continue;
+  for(const fd of foods){if(fd.snack&&fd.snack.float)continue;if(FRIENDS.some(f=>f.fd===fd))continue;if(!(full&&!fd.snack))continue;// tankmates only get flakes once your own fish is full
     let b=null,bd=1e9;for(const f of FRIENDS){if(f.fd||f.F.cracker||f.rx||!f.g.visible)continue;const d=f.pos.distanceTo(fd.pos);if(d<bd){bd=d;b=f;}}if(b)b.fd=fd;}}
 // double-tap a friend fish: it sets off round one big up-and-down lap of the whole tank, at a brisk swim (tail beating to match), heading
 // off the way it was already going; it pitches up the climbs and dives down the far side, turning itself at the top and bottom. The
@@ -4540,6 +4547,9 @@ function openGifts(list){const el=$('#giftInList');if($('#giftIn').hidden)el.tex
   for(const g of list){const row=document.createElement('div');row.className='gift-line';let pic='',txt='';
     if(g.kind==='snack'){p.s.food=Math.min(100,p.s.food+15);p.s.fun=Math.min(100,p.s.fun+10);const k=SNACKS[g.item]?g.item:'cucumber';pic=snk(k,40);SNACK_Q.push(k);txt='@'+g.from+' sent a '+SNACKS[k].name;}
     else if(g.kind==='sticker'&&/^xp\.\d+$/.test(g.item)){const n=clamp(Math.round(+g.item.slice(3)||0),1,100000);addXP(n);pic='<span class="lvpic">'+document.querySelector('#sendLv .lvpic').innerHTML+'</span>';txt='@'+g.from+' shared a level with you · +'+n+' xp';}
+    else if(g.kind==='sticker'&&/^care\.\d+\.\d+$/.test(g.item)){const [,cl,fd]=g.item.split('.').map(Number);p.s.clean=Math.min(100,p.s.clean+Math.min(100,cl));p.s.food=Math.min(100,p.s.food+Math.min(100,fd));
+      pic='<span class="lvpic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="14" r="4"/><circle cx="16" cy="9" r="2.6"/><circle cx="16.5" cy="16.5" r="1.6"/></svg></span>';
+      txt='@'+g.from+' '+(cl>=1&&fd>=1?'cleaned your tank and fed your fish':cl>=1?'cleaned your tank':'fed your fish');}
     else if(g.kind==='fish'){const lk=unpackLook(g.item),pst=String(g.item).split('.')[4],st=pst===undefined||pst===''?10:clamp(+pst||0,0,10);save.friends=(save.friends||[]).filter(f=>f.from!==g.from).concat([{id:g.id||(g.from+'-'+Date.now()),from:g.from,look:lk,stage:st}]).slice(-6);// one fish per friend: a new one takes the old one's placeconst img=fthumb(lk,st);
       pic='<img alt="" src="'+img+'" style="width:56px;height:40px">';txt='@'+g.from+' sent a little fish';setTimeout(spawnFriends,50);}
     else if(g.kind==='duel'){const [dk,res]=String(g.item).split('.'),gm=dk==='balance'?'rock balancing':'rock stacking',th=makeThumbs();pic='<img alt="" src="'+th.ring+'">';
