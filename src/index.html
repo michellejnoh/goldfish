@@ -2091,7 +2091,8 @@ const TREAT_SHAPE={
     g.position.y=-0.075;const o=new THREE.Group();o.add(g);return {g:o,order,col:[0xc8464f,0xee9a9c,0xf3e2a8]};},
   shellcake:()=>{const g=new THREE.Group(),order=[],lobes=[];for(let i=0;i<7;i++){const a=(i-3)*0.26,l=part(SPH,i%2?0xe7cda3:0xf0dab5,Math.sin(a)*0.065,0.028,Math.cos(a)*0.065-0.035,0.028,0.028,0.078);l.rotation.y=a;g.add(l);lobes.push(l);}
     const pk=part(SPH,0xf2c6cf,0,0.052,0,0.068,0.011,0.055),cr=part(SPH,0xf7efe2,0,0.062,0,0.064,0.011,0.05),bj=part(SPH,0xc8464f,0,0.077,0.008,0.014,0.014,0.014);g.add(pk,cr,bj);
-    order.push(bj,cr);for(const k of [0,6,1,5,2,4])order.push(lobes[k]);order.push(pk);g.position.y=-0.05;const o=new THREE.Group();o.add(g);return {g:o,order,col:[0xf0dab5,0xf7efe2,0xf2c6cf]};}};
+    // each piece in its own group: the bite shrinks the group, the piece keeps its size
+    const wrap=m=>{const w=new THREE.Group();m.parent.add(w);w.add(m);return w;};order.push(wrap(bj),wrap(cr));for(const k of [0,6,1,5,2,4])order.push(wrap(lobes[k]));order.push(wrap(pk));g.position.y=-0.05;const o=new THREE.Group();o.add(g);return {g:o,order,col:[0xf0dab5,0xf7efe2,0xf2c6cf]};}};
 function dropSnack(kind,float){if(TREAT_SHAPE[kind]&&!float){const {g,order,col,sip,rest}=TREAT_SHAPE[kind]();
     // the juice appears standing on the sand (straw up); the others fall in from the top
     if(rest!==undefined){const x=rnd(-B.x*0.45,B.x*0.45),z=rnd(-0.15,0.05);let y=B.floor;try{y=sandAt(x,z);}catch(_){}g.position.set(x,y+rest*1.6,z);g.rotation.y=rnd(-0.4,0.4);g.scale.setScalar(0.01);}
