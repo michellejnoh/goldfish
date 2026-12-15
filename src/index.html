@@ -1711,12 +1711,12 @@ const SHOP=[
    for(const x of [-0.044,0.044]){g.add(part(BOX,GOT.oak,x,0.105,-0.034,0.008,0.21,0.008));g.add(part(CONE,GOT.oak,x,0.222,-0.034,0.006,0.026,0.006));}for(const x of [-0.04,0.04]){g.add(part(BOX,GOT.oak,x,0.105,-0.004,0.008,0.006,0.07));g.add(part(BOX,GOT.oak,x,0.09,0.028,0.006,0.03,0.006));}{const q=new THREE.Group();q.position.set(0,0.17,-0.027);for(let i=0;i<4;i++){const a=i/4*Math.PI*2;q.add(part(new THREE.TorusGeometry(1,0.22,5,14),GOT.oakL,Math.cos(a)*0.009,Math.sin(a)*0.009,0,0.008,0.008,0.008));}g.add(q);}g.add(part(BOX,GOT.oakL,0,0.02,0.034,0.07,0.006,0.006));for(const x of [-0.034,0.034])g.add(part(BOX,GOT.oakL,x,0.02,0,0.006,0.006,0.07));return g;}},
  {id:'lancetcase',sc:1.5,name:'lancet bookcase',price:280,furn:'goth',make:()=>{const g=new THREE.Group();
    g.add(part(BOX,GOT.oak,0,0.11,-0.004,0.15,0.22,0.06));
-   for(const x of [-0.037,0.037]){const op=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.058,0.17,0.12),{depth:0.004,bevelEnabled:false}),fm(GOT.dark));op.position.set(x,0.03,0.024);g.add(op);
-     const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(gArchRing(0.064,0.178,0.124,0.006),{depth:0.006,bevelEnabled:false}),fm(GOT.oakL));fr.position.set(x,0.026,0.026);g.add(fr);
-     for(let i=0;i<3;i++){const y=0.04+i*0.042;g.add(part(BOX,GOT.oakL,x,y,0.026,0.054,0.004,0.004));
-       for(let k=0;k<5;k++)g.add(part(BOX,[GOT.cloth,GOT.stone,0x7a6a52,GOT.green,0x5c4a3a][(k+i)%5],x-0.02+k*0.01,y+0.016,0.02,0.007,0.028+(k%2)*0.004,0.02));}}
+   for(const x of [-0.037,0.037]){const op=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.058,0.17,0.12),{depth:0.004,bevelEnabled:false}),fm(GOT.dark));op.position.set(x,0.03,0.0268);g.add(op);
+     const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(gArchRing(0.064,0.178,0.124,0.006),{depth:0.006,bevelEnabled:false}),fm(GOT.oakL));fr.position.set(x,0.026,0.031);g.add(fr);
+     for(let i=0;i<3;i++){const y=0.04+i*0.042;g.add(part(BOX,GOT.oakL,x,y,0.0335,0.054,0.004,0.005));
+       for(let k=0;k<5;k++)g.add(part(BOX,[GOT.cloth,GOT.stone,0x7a6a52,GOT.green,0x5c4a3a][(k+i)%5],x-0.02+k*0.01,y+0.016,0.0335,0.007,0.028+(k%2)*0.004,0.0045));}}
    const cap=new THREE.Mesh(new THREE.ExtrudeGeometry(gArch(0.16,0.05,0.0),{depth:0.064,bevelEnabled:false}),fm(GOT.oak));cap.position.set(0,0.22,-0.034);g.add(cap);
-   for(const x of [-0.075,0,0.075])g.add(part(CONE,GOT.oak,x,0.235+(x?0:0.03),0.0,0.008,0.03,0.008));g.add(part(BOX,GOT.oakL,0,0.006,0,0.162,0.012,0.068));for(const x of [-0.075,0.075])for(let k=0;k<3;k++)g.add(part(SPH,GOT.oakL,x+(x>0?0.005:-0.005),0.244+k*0.008,0,0.004,0.003,0.004));g.add(part(BOX,GOT.oakL,0,0.215,0.026,0.15,0.006,0.006));for(const x of [-0.037,0.037]){const q=new THREE.Group();q.position.set(x,0.2,0.028);for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/2;q.add(part(new THREE.TorusGeometry(1,0.22,5,12),GOT.oakL,Math.cos(a)*0.006,Math.sin(a)*0.006,0,0.005,0.005,0.005));}g.add(q);}return g;}},
+   for(const x of [-0.075,0,0.075])g.add(part(CONE,GOT.oak,x,0.235+(x?0:0.03),0.0,0.008,0.03,0.008));g.add(part(BOX,GOT.oakL,0,0.006,0,0.162,0.012,0.068));for(const x of [-0.075,0.075])for(let k=0;k<3;k++)g.add(part(SPH,GOT.oakL,x+(x>0?0.005:-0.005),0.244+k*0.008,0,0.004,0.003,0.004));g.add(part(BOX,GOT.oakL,0,0.215,0.031,0.15,0.006,0.006));for(const x of [-0.037,0.037]){const q=new THREE.Group();q.position.set(x,0.2,0.0345);for(let i=0;i<3;i++){const a=i/3*Math.PI*2+Math.PI/2;q.add(part(new THREE.TorusGeometry(1,0.22,5,12),GOT.oakL,Math.cos(a)*0.006,Math.sin(a)*0.006,0,0.005,0.005,0.005));}g.add(q);}return g;}},
  {id:'candelabra',sc:1.5,name:'iron candelabra',price:170,furn:'goth',glow:[1,0.9,0.7],make:()=>{const g=new THREE.Group(),ir=GOT.iron;
    g.add(part(CYL,ir,0,0.006,0,0.045,0.012,0.045));g.add(part(CYL,ir,0,0.1,0,0.006,0.18,0.006));
    for(const sx of [-1,1]){// each arm a U from the stem down and up into its candle cup, so it actually joins both
@@ -2084,7 +2084,7 @@ const TREAT_SHAPE={
     const st=new THREE.Group();st.position.set(0.022,0.03,0);st.rotation.z=-0.12;g.add(st);st.add(part(CYL,0xffffff,0,0.115,0,0.0075,0.23,0.0075));const beads=[];for(let i=0;i<3;i++){const bd=part(SPH,0xf2a594,0,0,0,0.006,0.009,0.006);st.add(bd);beads.push(bd);}
     const sl=vegSlice(0.034,0.012,0xe8b04f,0xf6dc8e,0xf8e7b0,0xf8e7b0,6);sl.position.set(-0.062,0.165,0.01);sl.rotation.set(0.2,0,1.2);g.add(sl);
     const tip=new V3(0,0.23,0).applyEuler(st.rotation).add(st.position);g.position.copy(tip).multiplyScalar(-1);const o=new THREE.Group();o.add(g);
-    return {g:o,order:[],col:[0xf2a594,0xf8c3b4,0xffffff],sip:{liq,foam,beads,H,lv:1,t:0,pf:0.6},rest:tip.y};},
+    return {g:o,order:[],col:[0xf2a594,0xf8c3b4,0xffffff],sip:{liq,foam,beads,H,lv:1,lv0:1,t:0,pf:0.6},rest:tip.y};},
   strawberry:()=>{const g=new THREE.Group(),order=[],pts=berryPts(0.075,0.15);
     for(let q=0;q<4;q++){const w=new THREE.Group(),a0=q/4*Math.PI*2;const b=new THREE.Mesh(new THREE.LatheGeometry(pts,8,a0,Math.PI/2),flatMat({color:0xc8464f,side:THREE.DoubleSide}));w.add(b);
       for(let k=0;k<4;k++){const a=a0+0.25+k*0.35,h=0.03+(k%3)*0.03;w.add(part(SPH,0xf3e2a8,Math.cos(a)*0.06*(0.55+h*3),h,-Math.sin(a)*0.06*(0.55+h*3),0.004,0.007,0.004));}g.add(w);order.push(w);}
@@ -2117,16 +2117,16 @@ function snackBite(f,dt){const sn=f.snack,m=mouthWorld();S.faceT=f.pos;
   // juice: the cup stays put; the fish holds the straw, the level drops smoothly, pink sips run up the straw, a soft gulp now and then
   if(sn.sip){const q=sn.sip;q.t+=dt;q.lv=Math.max(0,q.lv-dt/5.5);q.liq.scale.y=Math.max(0.0001,q.lv*q.H);q.liq.position.y=0.004+q.H*q.lv/2;q.foam.position.y=0.004+q.H*q.lv+0.002;q.foam.visible=q.lv>0.03;
     q.beads.forEach((b,i)=>{const u=(q.t*1.4+i/3)%1;b.position.y=0.02+u*0.21;b.visible=q.lv>0.02;const k=u>0.92?(1-u)*12:1;b.scale.set(0.006*k,0.009*k,0.006*k);});
-    CUR.mouth=0.25+0.3*Math.max(0,Math.sin(q.t*10));if((q.pf-=dt)<=0){q.pf=0.8+Math.random()*0.4;CUR.gulp=0.6;squish(-0.4);if(Math.random()<0.5)snd.blub();}
+    {const tr=TREATS[sn.kind],dl=Math.min(q.lv0===undefined?0:q.lv0-q.lv,1);q.lv0=q.lv;if(tr&&dl>0){add('food',tr.food*dl);add('fun',tr.fun*dl);}}CUR.mouth=0.25+0.3*Math.max(0,Math.sin(q.t*10));if((q.pf-=dt)<=0){q.pf=0.8+Math.random()*0.4;CUR.gulp=0.6;squish(-0.4);if(Math.random()<0.5)snd.blub();}
     if(S.sayCD<=0&&q.t>1&&!q.said){q.said=1;S.sayCD=1;say(pick(['slurp','sip sip']),1.2);}
-    if(q.lv<=0){removeFood(f);track('eat');S.eatCap=2.2;CUR.mouth=0.5;say(pick(['ahh','mm','yum']),1.2);const tr=TREATS[sn.kind];if(tr){add('food',tr.food);add('fun',tr.fun);persist();}}return;}
+    if(q.lv<=0){removeFood(f);track('eat');S.eatCap=2.2;CUR.mouth=0.5;say(pick(['ahh','mm','yum']),1.2);persist();}return;}
   const want=m.clone().add(new V3(0,-0.01,0));if(f.pos.distanceTo(want)>0.09)f.pos.lerp(want,1-Math.exp(-3*dt));
   sn.kick=Math.max(0,sn.kick-dt*3);f.m.rotation.z=Math.sin(T*3)*0.08+Math.sin(T*24)*0.12*sn.kick;f.m.rotation.y+=Math.sin(T*1.3)*dt*0.3;
   if(sn.gone){sn.gone.t+=dt;const k=clamp(sn.gone.t/0.2),p=sn.gone.w;p.scale.setScalar(Math.max(0.01,1-k));const wp=new V3();p.getWorldPosition(wp);
     p.position.add(p.parent.worldToLocal(m.clone()).sub(p.position).multiplyScalar(Math.min(1,dt*14)));if(k>=1){p.parent.remove(p);sn.gone=null;}}
   sn.bite-=dt;if(sn.bite>0)return;
-  if(!sn.order.length){if(!sn.gone){removeFood(f);track('eat');S.eatCap=2.2;CUR.mouth=0.5;say(pick(['mm','yum','nom nom']),1.2);const tr=TREATS[sn.kind];if(tr&&sn.treat){add('food',tr.food);add('fun',tr.fun);persist();if(tr.glow)treatGlow();}}return;}
-  const w=sn.order.shift();sn.gone={w,t:0};sn.kick=1;sn.bite=0.55+Math.random()*0.25;
+  if(!sn.order.length){if(!sn.gone){removeFood(f);track('eat');S.eatCap=2.2;CUR.mouth=0.5;say(pick(['mm','yum','nom nom']),1.2);const tr=TREATS[sn.kind];if(tr&&sn.treat){persist();if(tr.glow)treatGlow();}}return;}
+  const w=sn.order.shift();sn.gone={w,t:0};sn.kick=1;{const tr=sn.treat&&TREATS[sn.kind],n=sn.n||(sn.n=sn.order.length+1);if(tr){add('food',tr.food/n);add('fun',tr.fun/n);}}sn.bite=0.55+Math.random()*0.25;
   squish(-1.2);CUR.gulp=1;CUR.mouth=0.9;snd.blub();if(S.sayCD<=0){S.sayCD=0.7;say(pick(['nom','munch','crunch','nom nom']),1);}
   for(let i=0;i<5;i++){const o=spawn({mesh:new THREE.Mesh(BUB,flatMat({color:pick(sn.col)})),vel:new V3(rnd(-0.3,0.3),rnd(-0.08,0.22),rnd(-0.18,0.18)),life:rnd(0.6,1.1),s0:rnd(0.008,0.016)});o.mesh.position.copy(m);}
   if(Math.random()<0.6)bubble(m,0.022);}
@@ -3454,7 +3454,7 @@ const SETREW=[
    // an open box: floor and four walls, darker inside, the coins heaped within the rim
    g.add(part(BOX,w,0,0.003,0,0.12,0.006,0.075));for(const z of [-0.0345,0.0345])g.add(part(BOX,w,0,0.03,z,0.12,0.06,0.006));for(const x of [-0.057,0.057])g.add(part(BOX,w,x,0.03,0,0.006,0.06,0.075));
    g.add(part(BOX,0x5a4330,0,0.0064,0,0.106,0.001,0.061));for(const z of [-0.0312,0.0312])g.add(part(BOX,0x5a4330,0,0.03,z,0.106,0.052,0.0008));for(const x of [-0.0538,0.0538])g.add(part(BOX,0x5a4330,x,0.03,0,0.0008,0.052,0.061));
-   const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.0375,0.0375,0.12,16,1,false,0,Math.PI),fmT(w));lid.rotation.z=Math.PI/2;lid.rotation.x=-0.5;lid.position.set(0,0.06,-0.04);g.add(lid);
+   const lid=new THREE.Mesh(new THREE.CylinderGeometry(0.0375,0.0375,0.12,16,1,false,0,Math.PI),fmT(w));lid.rotation.z=Math.PI/2;lid.position.set(0,0,0.0375);const hinge=new THREE.Group();hinge.position.set(0,0.06,-0.0375);hinge.rotation.x=-1.95;hinge.add(lid);g.add(hinge);// the lid hangs open from a hinge on the back edge
    for(const x of [-0.045,0.045])for(const z of [-0.0381,0.0381])g.add(part(BOX,m,x,0.031,z,0.01,0.062,0.0012));g.add(part(BOX,m,0,0.05,0.039,0.016,0.018,0.004));
    g.add(part(SPH,0xd2aa48,0,0.036,0,0.05,0.016,0.028));
    for(let i=0;i<14;i++){const a=i*2.39,r=Math.sqrt(i/14),x=Math.cos(a)*r*0.042,z=Math.sin(a)*r*0.022,y=0.05-r*r*0.008;const c=part(CYL,0xe8c35a,x,y,z,0.008,0.0025,0.008);c.rotation.set(Math.sin(i*1.3)*0.5,0,Math.cos(i*1.7)*0.5);g.add(c);}
