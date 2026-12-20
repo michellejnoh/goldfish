@@ -313,7 +313,7 @@ body.night .sheet.bubble>.card,body.night .sheet.bubble::before{background:rgba(
 @media (max-height:700px){#missions #misList,#missions #achList{gap:5px}#missions #achList{gap:6px 18px}}
 #missions .acell{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px}
 @media (max-height:700px){#missions .growlbl{display:none}#missions .mis{line-height:1.12;gap:1px 10px}#missions .card{padding-top:14px;padding-bottom:12px}}
-#roomDeco .rdpic{width:100%;max-width:58px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#e6e6e6;border-radius:12px;color:#6a5f62}#roomDeco .card{max-height:calc(100% - 40px);overflow-y:auto}.lmode{display:flex;gap:18px;margin:2px 0 10px}.lmode button{background:none;border:0;padding:2px 0;font:inherit;font-size:16px;color:var(--dim);border-bottom:1px solid transparent;cursor:pointer}.lmode button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}#missions .card{padding-top:18px;padding-bottom:16px}.pxrow[hidden]{display:none}.pxrow{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:15px}.pxrow .pxl{flex:1;color:var(--soft)}.pxrow .lvstep b{min-width:58px}.pxrow .go{padding:4px 10px;font-size:15px}.pxrow .go:disabled{opacity:.4}#missions p.small{margin:4px 0 2px;line-height:1.25}#missions #misXp{margin:0 0 2px}#missions .row2{margin:0;gap:10px;align-items:baseline}#missions .row2 p.small{flex:1;margin:0}#missions h2{margin-bottom:2px}#missions .growrow{margin:0 0 2px}
+#roomDeco .rdpic{width:100%;max-width:58px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#e6e6e6;border-radius:12px;color:#6a5f62}#roomDeco .card{max-height:calc(100% - 40px);overflow-y:auto}.lmode{display:flex;gap:18px;margin:2px 0 10px}.lmode button{background:none;border:0;padding:2px 0;font:inherit;font-size:16px;color:var(--dim);border-bottom:1px solid transparent;cursor:pointer}.lmode button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin:10px 0 4px}.ftile{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;min-width:0}.ftile .fph{width:100%;aspect-ratio:1;border-radius:18px;background:#ecebe8;display:flex;align-items:center;justify-content:center;overflow:hidden}.ftile .fph img{width:100%;height:100%;object-fit:contain}.ftile b{font-weight:400;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ftile small{font-size:12px;color:var(--dim)}#fcard .card{text-align:center;max-width:300px}#fcard .fcpic{width:180px;height:180px;margin:4px auto 6px;border-radius:26px;background:#ecebe8;overflow:hidden}#fcard .fcpic img{width:100%;height:100%;object-fit:contain}#fcard h2{margin:6px 0 2px}#missions .card{padding-top:18px;padding-bottom:16px}.pxrow[hidden]{display:none}.pxrow{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:15px}.pxrow .pxl{flex:1;color:var(--soft)}.pxrow .lvstep b{min-width:58px}.pxrow .go{padding:4px 10px;font-size:15px}.pxrow .go:disabled{opacity:.4}#missions p.small{margin:4px 0 2px;line-height:1.25}#missions #misXp{margin:0 0 2px}#missions .row2{margin:0;gap:10px;align-items:baseline}#missions .row2 p.small{flex:1;margin:0}#missions h2{margin-bottom:2px}#missions .growrow{margin:0 0 2px}
 .mis span{color:#33302b}.mis em{font-style:normal;color:#6b6b6b;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
 .mis button{font:inherit;font-size:15px;color:#33302b;text-decoration:underline;text-underline-offset:3px;padding:0;text-align:right}
 .row2 .link[aria-pressed="true"]{color:#33302b;text-decoration-thickness:2px}
@@ -424,6 +424,14 @@ body.lookdock #viewArrows{display:flex}
     <div class="fpager" id="fPager"><button type="button" id="fPrev" aria-label="Previous page">‹</button><span id="fPage"></span><button type="button" id="fNext" aria-label="Next page">›</button></div>
     <p class="small" id="visitErr"></p>
     <div class="row2 topclose"><span></span><button type="button" class="go" id="visitCancel">close</button></div>
+  </div>
+</div>
+<div class="sheet" id="fcard" hidden>
+  <div class="card">
+    <div class="fcpic" id="fcPic"></div>
+    <h2 id="fcName"></h2>
+    <p class="small" id="fcSub"></p>
+    <div class="row2"><button type="button" class="link" id="fcClose">close</button><button type="button" class="go" id="fcVisit">visit</button></div>
   </div>
 </div>
 <div class="sheet" id="realAsk" hidden>
@@ -4036,6 +4044,26 @@ function openVisit(){if(!DB){toast('visiting needs the online save');return;}$('
   for(const n in save.preqIn||{})if(save.preqIn[n].e&&PNAMES['?'+n]===undefined){PNAMES['?'+n]='';unseal(save.preqIn[n].e).then(t=>{PNAMES['?'+n]=t;renderFriends();});}}
 function goVisit(n){if(n===USER){$('#visitErr').textContent='that’s your own tank';return;}if(!canVisit(n)){$('#visitErr').textContent='you can visit @'+n+' once you’re friends';return;}
   $('#visitErr').textContent='looking…';cloudGet(n).then(rec=>{if(!rec||!rec.save){$('#visitErr').textContent='no keeper called “'+n+'” yet';return;}$('#visitAsk').hidden=true;enterVisit(n,rec);},()=>{$('#visitErr').textContent='couldn’t reach the online save';});}
+// friends' fish portraits: drawn from their saved look and growth stage, side on; a young fish sits smaller in the frame than a grown one.
+// kept on this device and only redrawn when the friend's fish changes
+const PORK=n=>'goldfish-por-'+n,PORQ=new Set();let PORR=null;
+// the box around only what's drawn (hit areas and hidden parts left out)
+function visBox(root){const b=new THREE.Box3(),t=new THREE.Box3();root.traverse(o=>{if(!o.isMesh||!o.geometry)return;let v=o;while(v){if(!v.visible)return;v=v.parent;}if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);b.union(t);});return b;}
+function fishPortrait(look,stage){if(!PORR){PORR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});PORR.setPixelRatio(1);PORR.setSize(240,240,false);PORR.setClearColor(0xffffff,0);}
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,0.01,50),G=buildFish(),st=clamp(stage,0,10);poseYouth(G,st,true);applyLook(G,look,st);
+  G.g.traverse(o=>{if(o.userData&&o.userData.proxy)o.visible=false;});G.g.rotation.y=0;G.g.updateMatrixWorld(true);sc.add(G.g);
+  // framed for a grown fish; a younger one keeps its smaller size inside the same frame
+  const A=buildFish();poseYouth(A,10,true);A.g.traverse(o=>{if(o.userData&&o.userData.proxy)o.visible=false;});A.g.updateMatrixWorld(true);const bx=visBox(A.g),c=bx.getCenter(new V3()),sz=bx.getSize(new V3()),r=Math.max(sz.x,sz.y)*0.62;
+  const k=Math.pow(youth(st).size/youth(10).size,0.6);/* smaller when young, but never too small to see */G.g.updateMatrixWorld(true);{const L=visBox(G.g).getSize(new V3()),f=Math.min(sz.x*k/Math.max(L.x,1e-4),sz.y*1.25*k/Math.max(L.y,1e-4));G.g.scale.multiplyScalar(f);}G.g.updateMatrixWorld(true);const gb=visBox(G.g),gc=gb.getCenter(new V3());G.g.position.sub(gc).add(c);
+  cam.position.set(c.x,c.y+r*0.15,c.z+r/Math.tan(13*Math.PI/180));cam.lookAt(c);PORR.render(sc,cam);const u=PORR.domElement.toDataURL('image/png');
+  sc.remove(G.g);for(const F of [G,A])F.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});return u;}
+function portraitOf(n){let c=null;try{c=JSON.parse(localStorage.getItem(PORK(n))||'null');}catch(e){}
+  if(!PORQ.has(n)&&(!c||Date.now()-(c.at||0)>600000)){PORQ.add(n);cloudGet(n).then(rec=>{if(!rec||!rec.save)return;const f=(rec.save.pets&&rec.save.pets.fish)||{},pr=normProg(rec.prog),look=Object.assign({c:'orange',p:'plain',seed:1},f.look||{}),
+      stage=Math.min(10,Math.max(pr.grow||0,Math.floor(pr.level/5))),key=JSON.stringify([look,stage]);let u=c&&c.k===key?c.u:null;if(!u){try{u=fishPortrait(look,stage);}catch(e){u=null;}}
+      if(u){try{localStorage.setItem(PORK(n),JSON.stringify({k:key,u,at:Date.now()}));}catch(e){}renderFriends();}}).catch(()=>{}).finally(()=>setTimeout(()=>PORQ.delete(n),600000));}
+  return c&&c.u;}
+function friendCard(n){const lv=((ALLK||[]).find(x=>x.n===n)||{}).lv,u=portraitOf(n);$('#fcPic').innerHTML=u?'<img alt="" src="'+u+'">':'';$('#fcName').textContent='@'+n;$('#fcSub').textContent=[PNAMES[n],lv?'lv '+lv:''].filter(Boolean).join(' · ');
+  $('#fcVisit').onclick=()=>{$('#fcard').hidden=true;goVisit(n);};$('#fcard').hidden=false;}
 function renderFriends(){if($('#visitAsk').hidden)return;document.querySelectorAll('.ftabs [data-ft]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ft===FTAB));
   const q=$('#visitName').value.trim().toLowerCase(),rows=[],lvOf=n=>{const k=(ALLK||[]).find(x=>x.n===n);return k?k.lv:null;};
   if(FTAB==='f'){if(USER!==ADMIN)for(const n of Object.keys(save.preqIn||{}).sort())rows.push({n,kind:'in',sub:PNAMES['?'+n]||'wants to be friends'});
@@ -4048,7 +4076,13 @@ function renderFriends(){if($('#visitAsk').hidden)return;document.querySelectorA
   const list=rows.filter(r=>!q||r.n.includes(q)||(r.sub||'').toLowerCase().includes(q)),pages=Math.max(1,Math.ceil(list.length/FPER));FPG=clamp(FPG,0,pages-1);
   const el=$('#flist');el.textContent='';
   if(!list.length){const p=document.createElement('p');p.className='small';p.textContent=FTAB==='f'?(q?'no friends match':'no friends yet · find keepers under “everyone”'):(ALLK?'no keepers match':'loading…');el.appendChild(p);}
-  for(const r of list.slice(FPG*FPER,FPG*FPER+FPER)){const d=document.createElement('div');d.className='frow';const b=document.createElement('b');b.textContent='@'+r.n;d.appendChild(b);
+  let grid=null;
+  for(const r of list.slice(FPG*FPER,FPG*FPER+FPER)){
+    // my friends: a photo tile for each friend (requests and the admin stay as rows above)
+    if(FTAB==='f'&&r.kind==='pal'){if(!grid){grid=document.createElement('div');grid.className='fgrid';el.appendChild(grid);}const t=document.createElement('button');t.type='button';t.className='ftile';const u=portraitOf(r.n),lv=lvOf(r.n);
+      const ph=document.createElement('span');ph.className='fph';if(u){const im=document.createElement('img');im.alt='';im.src=u;ph.appendChild(im);}const nm=document.createElement('b');nm.textContent='@'+r.n;const sm=document.createElement('small');sm.textContent=lv?'lv '+lv:'';
+      t.append(ph,nm,sm);t.onclick=()=>friendCard(r.n);grid.appendChild(t);continue;}
+    const d=document.createElement('div');d.className='frow';const b=document.createElement('b');b.textContent='@'+r.n;d.appendChild(b);
     if(r.kind==='admin'){const t=document.createElement('span');t.className='tag';t.textContent='admin';d.appendChild(t);}
     const sm=document.createElement('small');const lv=lvOf(r.n);sm.textContent=r.sub||(lv?'lv '+lv:'');d.appendChild(sm);
     const btn=(txt,fn,cls)=>{const x=document.createElement('button');x.type='button';x.textContent=txt;if(cls)x.className=cls;x.onclick=fn;d.appendChild(x);};
@@ -4061,7 +4095,7 @@ document.querySelectorAll('.ftabs [data-ft]').forEach(b=>b.onclick=()=>{FTAB=b.d
 $('#fPrev').onclick=()=>{FPG--;renderFriends();};$('#fNext').onclick=()=>{FPG++;renderFriends();};
 $('#visitName').addEventListener('input',()=>{FPG=0;renderFriends();});
 $('#visitForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#visitName').value.trim().toLowerCase();if(NAME_RE.test(n)&&canVisit(n))goVisit(n);else try{document.activeElement.blur();}catch(err){}});
-$('#visitCancel').onclick=()=>{$('#visitAsk').hidden=true;};
+$('#visitCancel').onclick=()=>{$('#visitAsk').hidden=true;};$('#fcClose').onclick=()=>{$('#fcard').hidden=true;};
 // asking for the real name: on sign-in, and once for accounts made before names were asked for (or on a device that doesn't know it yet)
 let REDIT=false;
 function askReal(msg){if(!USER)return;REDIT=false;$('#realTitle').textContent='one more thing';$('#realNote').hidden=false;$('#realSwitch').textContent='use another account';$('#realName').value='';$('#realMsg').textContent=msg||'only your friends can see it';$('#realAsk').hidden=false;}
