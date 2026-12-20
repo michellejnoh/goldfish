@@ -2101,14 +2101,14 @@ const TREAT_SHAPE={
   tangerine:()=>{const g=new THREE.Group(),order=[],r=0.07;for(let i=0;i<8;i++){const w=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(r,6,12,i/8*Math.PI*2,Math.PI*2/8),flatMat({color:i%2?0xf0923a:0xeb8a33}));m.scale.y=0.86;w.add(m);g.add(w);order.push(w);}
     const top=new THREE.Group();top.add(part(SPH,0x8a7a4a,0,r*0.86,0,0.008,0.005,0.008));const lf=part(SPH,0x6f8f4c,0.016,r*0.86+0.004,0,0.022,0.004,0.01);lf.rotation.z=0.3;top.add(lf);g.add(top);
     g.position.y=0;const o=new THREE.Group();o.add(g);return {g:o,order,col:[0xf0923a,0xf6b26b,0xfbe0b0]};},
-  // fish bread: a flat, golden fish-shaped cake with moulded scales, fins and an eye, eaten tail first
+  // fish bread: a flat, golden fish-shaped cake with moulded scales and an eye, eaten tail first
   fishbread:()=>{const g=new THREE.Group(),order=[],C=0xd39a52,D=0xa86a32,H=x=>0.045*Math.sqrt(Math.max(0,1-Math.pow((x-0.005)/0.068,2)))*(1+0.12*Math.max(0,(x+0.01)/0.07));
     const ex=(sh)=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.014,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.005,bevelSegments:2,curveSegments:6}),flatMat({color:C}));m.position.z=-0.007;return m;};
     const slice=(x0,x1)=>{const sh=new THREE.Shape(),N=8;for(let i=0;i<=N;i++){const x=x0+(x1-x0)*i/N,y=H(x);i?sh.lineTo(x,y):sh.moveTo(x,y);}for(let i=N;i>=0;i--){const x=x0+(x1-x0)*i/N;sh.lineTo(x,-H(x)*0.9);}return sh;};
     const scales=(w,x0,x1)=>{for(let x=x0+0.01;x<x1-0.004;x+=0.014)for(let y=-0.02;y<=0.024;y+=0.015){if(Math.abs(y)>H(x)*0.7)continue;const sc=new THREE.Mesh(new THREE.TorusGeometry(0.0065,0.0014,4,8,Math.PI),flatMat({color:D}));sc.position.set(x,y+(Math.round(x*70)%2)*0.006,0.0135);sc.rotation.z=Math.PI/2;w.add(sc);}};
     const tail=new THREE.Group(),ts=new THREE.Shape();ts.moveTo(-0.056,0.014);ts.quadraticCurveTo(-0.085,0.02,-0.104,0.044);ts.quadraticCurveTo(-0.094,0.0,-0.104,-0.04);ts.quadraticCurveTo(-0.085,-0.018,-0.056,-0.012);ts.lineTo(-0.056,0.014);tail.add(ex(ts));
     for(const y of [-0.022,-0.008,0.008,0.024])tail.add(part(BOX,D,-0.084,y*0.8,0.0135,0.03,0.0016,0.002).rotateZ(y*6));g.add(tail);
-    const rear=new THREE.Group();rear.add(ex(slice(-0.062,-0.018)));scales(rear,-0.062,-0.018);const fin=new THREE.Shape();fin.moveTo(-0.045,H(-0.045)-0.004);fin.quadraticCurveTo(-0.03,0.07,-0.008,H(-0.008)-0.002);fin.lineTo(-0.045,H(-0.045)-0.004);rear.add(ex(fin));g.add(rear);
+    const rear=new THREE.Group();rear.add(ex(slice(-0.062,-0.018)));scales(rear,-0.062,-0.018);g.add(rear);
     const mid=new THREE.Group();mid.add(ex(slice(-0.018,0.026)));scales(mid,-0.018,0.026);g.add(mid);
     const head=new THREE.Group();head.add(ex(slice(0.026,0.074)));head.add(part(SPH,0x4a2c18,0.052,0.014,0.014,0.0065,0.0065,0.003));head.add(part(SPH,D,0.07,-0.004,0.013,0.004,0.002,0.002));
     const gill=new THREE.Mesh(new THREE.TorusGeometry(0.026,0.0016,4,10,Math.PI*0.7),flatMat({color:D}));gill.position.set(0.05,-0.002,0.0135);gill.rotation.z=Math.PI*0.65;head.add(gill);g.add(head);
