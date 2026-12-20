@@ -1,6 +1,6 @@
 // offline cache: the app files are kept on the phone. The page and ko.js are fetched fresh when online (falling back to the copy),
 // everything else is served from the cache. Firestore and other sites are never touched.
-const C='goldfish-20261220171101',CORE=['./','index.html','ko.js','vendor/three.min.js','bootfish.webp','manifest.webmanifest','fonts/nanum-pen-script.css','fonts/caveat-latin-400-normal.woff2','fonts/caveat-latin-500-normal.woff2'];
+const C='goldfish-20261220171354',CORE=['./','index.html','ko.js','vendor/three.min.js','bootfish.webp','manifest.webmanifest','fonts/nanum-pen-script.css','fonts/caveat-latin-400-normal.woff2','fonts/caveat-latin-500-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting();});
 // the Korean font pieces live in their own cache that survives updates, so they're fetched once
 const FC='goldfish-fonts';
