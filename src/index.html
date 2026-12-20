@@ -4661,9 +4661,10 @@ function openGifts(list){const el=$('#giftInList');if($('#giftIn').hidden)el.tex
       if(save.tank.owned[d.id]){addXP(Math.round(d.price/8));txt='@'+g.from+' sent a '+d.name+' (you had one, so +'+Math.round(d.price/8)+' xp)';}else{save.tank.owned[d.id]=1;txt='@'+g.from+' sent a '+d.name;
         if(pd.x!==undefined&&!save.tank.items.some(i=>i.id===d.id)){save.tank.items.push({id:d.id,x:+pd.x.toFixed(3),z:+pd.z.toFixed(2),r:+pd.r.toFixed(2),t:Date.now()});placedGift=true;txt+=' and placed it in your tank';}}}
     else continue;
-    row.innerHTML=pic;const t=document.createElement('span');t.textContent=txt;if(g.at)t.dataset.at=g.at;row.appendChild(t);
+    row.innerHTML=pic;const t=document.createElement('span');t.className='gtx';t.textContent=txt;if(g.at)t.dataset.at=g.at;row.appendChild(t);
     if(row.dataset.visit){const b=document.createElement('button');b.type='button';b.className='gsee';b.textContent='go see';const n=row.dataset.visit;b.onclick=()=>{$('#giftIn').hidden=true;goVisit(n);};row.appendChild(b);}el.appendChild(row);}
-  {const ib=save.inbox=(save.inbox||[]);el.querySelectorAll('.gift-line span').forEach(sp=>ib.unshift({t:+sp.dataset.at||Date.now(),x:sp.textContent,n:1}));save.inbox=ib.slice(0,40);bellDot();}
+  {const ib=save.inbox=(save.inbox||[]);// only each line's words (a picture can be a span too: the level and care marks)
+    el.querySelectorAll('.gift-line .gtx').forEach(sp=>sp.textContent.trim()&&ib.unshift({t:+sp.dataset.at||Date.now(),x:sp.textContent,n:1}));save.inbox=ib.slice(0,40);bellDot();}
   if(placedGift){const before=new Set(ITEMS_ON.map(o=>o.userData.item));rebuildTank();setTimeout(()=>{for(const o of ITEMS_ON)if(!before.has(o.userData.item))dropIn(o);},0);}if(!el.childElementCount)return;renderUI();persist();$('#giftIn').hidden=false;snd.pop&&snd.pop();el.querySelectorAll('.gift-line').forEach((r,i)=>r.style.animationDelay=(i*0.12)+'s');}
 $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
@@ -4689,7 +4690,7 @@ function bellDot(){const on=(save.inbox||[]).some(i=>i.n)||updNew();$('#bellDot'
 function ago(t){const d=new Date(t),n=new Date(),hm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;}
 // the bell opens two tabs: your notifications, and the game's update notes (opens on updates when there's a new one)
 let IBTAB='n';
-function renderInbox(){const l=$('#inboxList'),ib=save.inbox||[];l.textContent='';document.querySelectorAll('[data-ib]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ib===IBTAB));
+function renderInbox(){if(save.inbox)save.inbox=save.inbox.filter(i=>i&&typeof i.x==='string'&&i.x.trim().length>2);const l=$('#inboxList'),ib=save.inbox||[];l.textContent='';document.querySelectorAll('[data-ib]').forEach(b=>b.setAttribute('aria-selected',b.dataset.ib===IBTAB));
   if(IBTAB==='u'){if(!UPDATES.length){const p=document.createElement('p');p.textContent='nothing yet';l.appendChild(p);}
     for(const u of UPDATES){const nw=parseFloat(u.v)>parseFloat(save.updSeen||'0'),r=document.createElement('div');r.className='ib upd'+(nw?' new':'');const b=document.createElement('b');b.textContent='v'+u.v;const sm=document.createElement('small');sm.textContent=u.d.slice(5).replace('-','/');r.append(b,sm);
       const ul=document.createElement('ul');for(const t of (LANG==='ko'?u.ko:u.en)){const li=document.createElement('li');t.split('**').forEach((x,k)=>{if(!x)return;if(k%2){const st=document.createElement('strong');st.textContent=x;li.appendChild(st);}else li.appendChild(document.createTextNode(x));});ul.appendChild(li);}r.appendChild(ul);l.appendChild(r);}
