@@ -2821,9 +2821,12 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const n=$
   const finish=async()=>{const sv=pending.rec&&pending.rec.save||{},isNew=!pending.rec||!pending.rec.prog;
     if(isNew&&real.length<6){$('#loginMsg').textContent='pick a password · at least 6 characters';return;}
     if(!isNew&&!real){$('#loginMsg').textContent='type your password';return;}
-    let legacy=false;if(!isNew){if(sv.pw){if(!(await pwCheck(real,sv.pw))){$('#loginMsg').textContent='wrong password for @'+pending.n;return;}}
+    // a password reset by the owner: a newer salt and result for that account replace the saved one once it is used
+    const RS=PWRESET[pending.n],reset=!isNew&&RS&&((sv.pw&&sv.pw.t)||0)<RS.t;if(reset){if(!(await pwCheck(real,RS))){$('#loginMsg').textContent='wrong password for @'+pending.n;return;}}
+    let legacy=false;if(reset){}else if(!isNew){if(sv.pw){if(!(await pwCheck(real,sv.pw))){$('#loginMsg').textContent='wrong password for @'+pending.n;return;}}
       else if(sv.idh){if(sv.idh!==(await idHash(pending.n,real))){$('#loginMsg').textContent='this account still opens with your old real name · tap show to type it in Korean';return;}legacy=true;}else legacy=true;}
     const pw=isNew?await pwMake(real):null,pn=pending.n,pr=pending.rec;signIn(pn,pr);
+    if(reset){save.pw=Object.assign({},RS);delete save.idh;persist();cloudDirty=true;cloudPut();}
     if(pw){save.pw=pw;persist();cloudDirty=true;cloudPut();}palMigrate();if(legacy)setTimeout(()=>askPw('set'),600);};
   if(pending&&pending.n===n){await finish();return;}pending=null;
   if(!NAME_RE.test(n)){$('#loginMsg').textContent='use 2 to 16 letters, numbers or _';return;}
@@ -4036,6 +4039,7 @@ const idHash=(u,real)=>sha256('goldfish:'+u+':'+normReal(real));// only for open
 // passwords: PBKDF2 with a random salt per account and many rounds; the save keeps the salt and the result, never the password
 async function pwHash(pw,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:unb64(salt),iterations:it,hash:'SHA-256'},k,256));}
 async function pwMake(pw){const s=b64(crypto.getRandomValues(new Uint8Array(16))),i=210000;return {s,h:await pwHash(pw,s,i),i,t:Date.now()};}
+const PWRESET={michelle:{s:"1bLz5fQQjmbo74ealCJp3g==",h:"zK+3hYvw5l6OqBd6WtjHK3Z3/WCDwLBTqHsSGaeUAts=",i:210000,t:1797788990351}};
 async function pwCheck(pw,P){try{return !!(P&&P.s&&pw)&&(await pwHash(pw,P.s,P.i||210000))===P.h;}catch(e){return false;}}
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const pals=()=>save.pals||(save.pals={});
