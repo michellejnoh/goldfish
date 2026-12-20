@@ -437,6 +437,13 @@ body.lookdock #viewArrows{display:flex}
     <div class="row2"><button type="button" class="link" id="realSwitch">later</button><button type="submit" class="go">save</button></div>
   </form>
 </div>
+<div class="sheet" id="moved" hidden style="z-index:20;background:#fafaf8">
+  <div class="card">
+    <h2>Goldfish moved</h2>
+    <p>The game has a new address. Your fish comes with you: sign in there with your username and password.</p>
+    <p style="margin-top:14px"><a href="https://goldfish-tank.pages.dev/" style="display:inline-block;text-decoration:none;color:inherit;border:1.5px solid currentColor;border-radius:999px;padding:6px 18px">goldfish-tank.pages.dev</a></p>
+  </div>
+</div>
 <div class="sheet" id="duel" hidden>
   <div class="card">
     <h2 id="duelTitle">duel</h2>
@@ -4140,6 +4147,13 @@ $('#realForm').addEventListener('submit',async e=>{e.preventDefault();const a=$(
   if(a.length<6){$('#realMsg').textContent='at least 6 characters';return;}if(a!==b){$('#realMsg').textContent='the two don’t match';return;}
   save.pw=await pwMake(a);delete save.idh;persist();cloudDirty=true;cloudPut();$('#realAsk').hidden=true;toast('password saved',1.8);});
 $('#realSwitch').onclick=()=>{$('#realAsk').hidden=true;};
+// the old addresses: a signed-in keeper without a password sets one first (and it is saved online), then the sheet points to the new address
+const OLDHOME=/^https?:$/.test(location.protocol)&&!/^(goldfish-tank\.pages\.dev|localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+function movedTick(){if(!OLDHOME)return;const m=$('#moved');
+  if(USER&&cloudReady&&!save.pw){m.hidden=true;if($('#realAsk').hidden){askPw('set');$('#realSwitch').hidden=true;}return;}
+  if(USER&&(!cloudReady||cloudDirty)){m.hidden=true;return;}
+  m.hidden=false;}
+if(OLDHOME)setInterval(movedTick,1000);
 $('#loginReName').onclick=()=>{$('#login').hidden=true;askPw(save.pw?'change':'set');};
 $('#visitBtn').onclick=()=>{if(!$('#visitAsk').hidden){$('#visitAsk').hidden=true;return;}openVisit();};
 /* iOS (especially the home-screen app) scrolls the whole page up when the keyboard opens and doesn't always scroll it back, so the
