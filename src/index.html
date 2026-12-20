@@ -3335,7 +3335,8 @@ function snailTick(dt){toysTick(dt);snailSpace();const night=lightsOff||nightAmt
     if(sn.perch){// on the climb: nose tipped up the face of the piece, then levelling out and turning to look out from the seat; back down the same way, nose first
       const Pp=sn.perch,t=Pp.t,dn=Pp.ph==='down';perchPath(Pp,t,g.position);
       const dH=new V3(Pp.s.x-Pp.a.x,0,Pp.s.z-Pp.a.z);if(dH.lengthSq()<1e-6)dH.set(-Pp.fr.x,0,-Pp.fr.z);dH.normalize();const out=new V3(Pp.fr.x,0,Pp.fr.z).normalize(),go=dn?dH.clone().negate():dH;
-      const tip=Math.sin(Math.PI*clamp((t-0.2)/0.52))*1.25*(dn?-1:1),turn=clamp((t-0.7)/0.3);
+      // fully upright (body straight up the face) for the whole vertical stretch, tipping in at the foot and levelling out over the edge
+      const tip=Math.PI/2*ss(0.14,0.27,t)*(1-ss(0.68,0.8,t))*(dn?-1:1),turn=clamp((t-0.7)/0.3);
       let f=go.clone().lerp(out,dn?ss(0.75,1,t):turn*turn*(3-2*turn));if(f.lengthSq()<1e-4)f.copy(out);f.normalize();
       fw=f.clone().multiplyScalar(Math.cos(tip)).add(new V3(0,Math.sin(tip),0));n=f.clone().multiplyScalar(-Math.sin(tip)).add(new V3(0,Math.cos(tip),0));
       if(Pp.ph==='sit'){const w=Math.sin(sn.ph*0.6)*0.25;fw.copy(f).applyAxisAngle(UPY,w);n.copy(UPY);}
