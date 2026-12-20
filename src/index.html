@@ -5011,8 +5011,8 @@ function jellyView(on,force){if(on&&(!TV.jh||!(myJelly()||force)))return;TV.cmp=
 function jpickEnd(close){if(!document.body.classList.contains('jpick'))return;document.body.classList.remove('jpick');if(close&&openJelly.tv)setTankView(false);openJelly.tv=0;jbSync();}
 // long lists in the shop and the decorating sheets: instead of a long scroll, pages you slide left and right (rows are never cut)
 // page marks: a list whose headings name a kind (the shop) shows a little picture of each kind instead of a dot
-const PGICON={mcm:'<path d="M5 10h14v5H5zM7 15l-1 4M17 15l1 4M12 10v5"/>',vic:'<ellipse cx="12" cy="7" rx="4" ry="4.5"/><path d="M8 11v8M16 11v8M7 13.5h10"/>',roco:'<path d="M4 17c0-6 3.6-10 8-10s8 4 8 10z"/><path d="M12 7v10M8 8.5l2 8.5M16 8.5l-2 8.5"/>',
-  goth:'<path d="M6 20v-9c0-4 6-7 6-7s6 3 6 7v9z"/><path d="M12 4v16"/>',frames:'<rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8"/>',glow:'<path d="M9.5 17h5M10.5 20h3"/><path d="M12 4a5 5 0 0 0-3 9v4h6v-4a5 5 0 0 0-3-9z"/>',
+const PGICON={mcm:'<path d="M5 10h14v5H5zM7 15l-1 4M17 15l1 4M12 10v5"/>',vic:'<path d="M8.5 4h7l3 6h-13z"/><path d="M6.5 10v2M9.2 10v2.6M12 10v2.6M14.8 10v2.6M17.5 10v2"/><path d="M12 12.6v5M8.5 20c0-1.5 1.5-2.4 3.5-2.4s3.5.9 3.5 2.4z"/>',roco:'<ellipse cx="12" cy="13.2" rx="4.6" ry="6"/><path d="M9.2 6.2c-.2-1.8 1.3-2.9 2.8-1.9 1.5-1 3 .1 2.8 1.9"/><path d="M7.3 17.8c-1.7.6-2.8-.9-1.8-2.2M16.7 17.8c1.7.6 2.8-.9 1.8-2.2"/><path d="M12 19.2v1.3"/>',
+  goth:'<path d="M6 20v-9c0-4 6-7 6-7s6 3 6 7v9z"/><path d="M12 4v16"/>',frames:'<rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8"/>',glow:'<path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/>',
   crystals:'<path d="M12 3l5 6-5 12-5-12z"/><path d="M7 9h10"/>',ruins:'<path d="M6 5h12M7 8h10M8.5 8v11M12 8v11M15.5 8v11M5 20h14"/>',rings:'<circle cx="12" cy="14" r="6"/><path d="M10 6l2-3 2 3z"/>'};
 const pgMark=h=>{const ic=h&&h.dataset&&PGICON[h.dataset.ic];return ic?'<i class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg></i>':'<i></i>';};
 function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wrap=document.createElement('div');wrap.className='pview';grid.parentNode.insertBefore(wrap,grid);wrap.appendChild(grid);
@@ -5033,6 +5033,7 @@ function pager(grid){if(!grid||grid.dataset.pg)return;grid.dataset.pg=1;const wr
     const over=card.scrollHeight-card.clientHeight,gh=grid.offsetHeight;if(over<=4||gh<80){dots.hidden=true;P.starts=[0];P.i=0;wrap.style.height='';return;}
     const kids=[...grid.children].filter(c=>c.offsetParent),isHead=c=>c.offsetWidth>grid.clientWidth*0.6&&c.offsetHeight<48&&!c.querySelector('img'),heads=kids.filter(isHead);
     // with headings: one page per kind (a page may scroll a little); without: pages a bit taller than the window
+    if(heads.length===1){dots.hidden=true;P.starts=[0];P.i=0;P.sec=0;wrap.style.height='';return;}
     if(heads.length>1){const st=heads.map(h=>h.offsetTop);st[0]=0;P.starts=st;P.sec=1;dots.innerHTML='<b data-pv="-1" aria-label="Previous page">‹</b>'+heads.map(pgMark).join('')+'<b data-pv="1" aria-label="Next page">›</b>';dots.hidden=false;show(Math.min(P.i,st.length-1),0);return;}
     P.sec=0;const H=Math.max(60,(gh-over-22)*1.3),st=[0];let s0=0;
     for(let k=0;k<kids.length;k++){const c=kids[k],t=c.offsetTop,b=t+c.offsetHeight;if(b-s0>H&&t>s0){let ns=t;const prev=kids[k-1];if(prev&&isHead(prev)&&prev.offsetTop>s0)ns=prev.offsetTop;/* a heading goes with the row after it */st.push(ns);s0=ns;}}
