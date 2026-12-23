@@ -144,6 +144,12 @@ body.visiting .ui:not(.bottom),body.visiting #say,body.visiting #cap{display:non
 #jellySheet input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:8px 12px;border:1.5px solid #ccc;border-radius:12px;margin:4px 0 10px;background:#fff;color:#33302b}
 #jellySheet .wide{display:block;width:100%}
 body.bubbling>:not(#c):not(#bub):not(#bubSheet){visibility:hidden}
+.nqcard{background:#fbfaf7;border-radius:18px;padding:16px 20px 12px!important;box-shadow:0 2px 14px rgba(0,0,0,.07);position:relative;z-index:1}
+.ndeck{position:absolute;border-radius:18px;background:#f1eee8;border:1px solid rgba(0,0,0,.05);box-shadow:0 1px 8px rgba(0,0,0,.05);pointer-events:none;box-sizing:border-box}
+.nnext{display:block;margin:8px auto 0;border:0;background:none;font:inherit;font-size:16px;color:#8d877f;padding:2px 8px;cursor:pointer}
+#pills{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#pills .pill{background:#fbfaf7;border-radius:999px;padding:4px 14px;font-size:16px;color:#33302b;box-shadow:0 1px 8px rgba(0,0,0,.07);white-space:nowrap;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s}
+#pills .pill.on{opacity:1;transform:none}#pills .pill:not(:last-child){opacity:.6}
 #bub{position:fixed;inset:0;z-index:15;touch-action:none;-webkit-user-select:none;user-select:none}
 #bub .bhud{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;font-size:21px;color:var(--ink);pointer-events:none}
 #bub .bbar{display:block;width:150px;height:7px;position:relative;font-style:normal}#bub .bbar::before,#bubBar{content:'';position:absolute;inset:0 auto 0 0;width:100%;height:2px;top:2.5px;border-radius:2px;background:var(--track)}#bubBar{background:var(--ink);width:100%}
@@ -2701,7 +2707,7 @@ function ensureDaily(){if(!PROG)return;const today=dayKey();if(PROG.daily&&PROG.
   const y=new Date(Date.now()-5*3600e3);y.setDate(y.getDate()-1);PROG.streak.n=PROG.streak.last===dayKey(y)?PROG.streak.n+1:1;PROG.streak.last=today;
   const r=seeded(today+'|'+(USER||'')),pool=MISSIONS.slice(),ids=[];while(ids.length<3){ids.push(pool.splice(Math.floor(r()*pool.length),1)[0].id);}
   PROG.daily={day:today,ids,prog:{},done:{},bonus:false};checkAch('streak',PROG.streak.n);persist();}
-function toast(t,d=3.2){if(S){S.toast=t;S.toastT=d;}updateCap&&updateCap();}
+function toast(t,d=3.2){if(/mission done|missions done|\+\d+ xp|reached lv|level up|^lv \d+/i.test(t)){pill(t,d);return;}if(S){S.toast=t;S.toastT=d;}updateCap&&updateCap();}
 function addXP(n){if(!PROG||n<=0||PROG.level>=MAXL)return;PROG.exp+=n;let used=n;
   while(PROG.level<MAXL&&PROG.exp>=need(PROG.level)){PROG.exp-=need(PROG.level);PROG.level++;levelUp();}
   if(PROG.level>=MAXL){used-=PROG.exp;PROG.exp=0;}PROG.ea[DEV]=(PROG.ea[DEV]||0)+used;PROG.total=sumO(PROG.ea);updateStats();persist();}
@@ -2866,7 +2872,7 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const n=$
     let legacy=false;if(!isNew){if(sv.pw){if(!(await pwCheck(real,sv.pw))){$('#loginMsg').textContent='wrong password for @'+pending.n;return;}}
       else if(sv.idh){if(sv.idh!==(await idHash(pending.n,real))){$('#loginMsg').textContent='this account still opens with your old real name · tap show to type it in Korean';return;}legacy=true;}else legacy=true;}
     const pw=isNew?await pwMake(real):null,pn=pending.n,pr=pending.rec;signIn(pn,pr);
-    if(pw){save.pw=pw;persist();cloudDirty=true;cloudPut();}palMigrate();if(legacy)setTimeout(()=>askPw('set'),600);};
+    if(pw){save.pw=pw;persist();cloudDirty=true;cloudPut();}palMigrate();if(legacy)setTimeout(()=>notice('realAsk',()=>askPw('set')),600);};
   if(pending&&pending.n===n){await finish();return;}pending=null;
   if(!NAME_RE.test(n)){$('#loginMsg').textContent='use 2 to 16 letters, numbers or _';return;}
   if(n===USER){$('#login').hidden=true;return;}
@@ -2946,7 +2952,7 @@ const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 function pebSave(){persistLocal();cloudDirty=true;clearTimeout(pushT);pushT=setTimeout(()=>cloudPut(),4000);}
 // once: when pebbles pile up and hardly any get spent, point to trading them for xp
 function pxHintCheck(){if(!PROG||VISIT||PROG.level>=MAXL||(save.tut&&save.tut.px)||document.querySelector('.sheet:not([hidden])'))return;const got=sumO(PROG.pg),spent=sumO(PROG.ps);
-  if(wallet()<1000||spent>got*0.25)return;save.tut=save.tut||{};save.tut.px=1;persist();cloudDirty=true;$('#pxHint').hidden=false;}
+  if(wallet()<1000||spent>got*0.25)return;save.tut=save.tut||{};save.tut.px=1;persist();cloudDirty=true;notice('pxHint',()=>{$('#pxHint').hidden=false;});}
 $('#pxHintOk').onclick=()=>{$('#pxHint').hidden=true;};$('#pxHintGo').onclick=()=>{$('#pxHint').hidden=true;misPage.k='g';$('#misBtn').click();};
 function pebTick(){if(BG){pebGain();return;}try{studyResume();}catch(_){}dailyTick();pebGain();showWelcome();setTimeout(pxHintCheck,1500);try{pipSync();}catch(e){}if(wLoad()&&!WG)setTimeout(()=>wGulpStart(),$('#welcome').hidden?600:5600);}
 function pebGain(){if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
@@ -3595,9 +3601,9 @@ let TRE=null;
 // counts up the pebbles that piled up meanwhile
 const WEL={st:null,peb:0};
 // the first visit of the day opens the daily card itself, and today's stamp thumps down in its square
-function showWelcome(){if(TV.on||JM.on)return;/* waits until you're back at the tank */const w=WEL.st;WEL.st=null;WEL.peb=0;if(!w)return;if(document.body.classList.contains('editing')||document.body.classList.contains('decostrip')){setTimeout(()=>toast(w.msg,3.2),300);return;}DTAB='cal';openDaily('cal');
+function showWelcome(){if(TV.on||JM.on)return;/* waits until you're back at the tank */const w=WEL.st;WEL.st=null;WEL.peb=0;if(!w)return;if(document.body.classList.contains('editing')||document.body.classList.contains('decostrip')){setTimeout(()=>toast(w.msg,3.2),300);return;}notice('daily',()=>{DTAB='cal';openDaily('cal');
   const cell=document.querySelector('#dailyBody span.today');if(cell){cell.classList.remove('thump');void cell.offsetWidth;cell.classList.add('thump');}
-  setTimeout(()=>{snd.pop&&snd.pop();squish&&squish(-1);},700);setTimeout(()=>toast(w.msg,3.2),900);}
+  setTimeout(()=>{snd.pop&&snd.pop();squish&&squish(-1);},700);setTimeout(()=>toast(w.msg,3.2),900);});}
 // pebbles coming in: a small arrow and "+n pebbles" next to the counter for a moment - nothing covers the tank
 function pebHint(n){const h=$('#pebHud');if(!h||h.hidden||n<=0||pebHint.done)return;if([...document.querySelectorAll('.sheet')].some(x=>!x.hidden))return;pebHint.done=1;let el=$('#pebGain');if(!el){el=document.createElement('div');el.id='pebGain';el.setAttribute('aria-live','polite');document.body.appendChild(el);}
   const r=h.getBoundingClientRect();if(!r.width||document.body.classList.contains('editing'))return;el.style.left=(r.right+8)+'px';el.style.top=(r.top+r.height/2)+'px';
@@ -4188,7 +4194,7 @@ function askPw(m){if(!USER)return;PWMODE=m;$('#realTitle').textContent=m==='chan
 // real names are gone: wipe what's left of them here and in the save (friends' names were kept locked under each friend)
 function forgetReal(){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(/^goldfish-(real|idh)-/.test(k))localStorage.removeItem(k);}}catch(e){}
   let ch=false;for(const L of [save.pals,save.preqIn])for(const k in L||{}){if(L[k]&&L[k].e!==undefined){delete L[k].e;ch=true;}}for(const k in save.okHold||{})if(save.okHold[k]!==1){save.okHold[k]=1;ch=true;}if(ch){persist();cloudDirty=true;}}
-function needReal(){forgetReal();soakCheck();if(!USER||!$('#login').hidden||save.pw||needReal.asked)return;needReal.asked=1;askPw('set');}
+function needReal(){forgetReal();soakCheck();if(!USER||!$('#login').hidden||save.pw||needReal.asked)return;needReal.asked=1;notice('realAsk',()=>askPw('set'));}
 $('#realForm').addEventListener('submit',async e=>{e.preventDefault();const a=$('#realName').value,b=$('#pwAgain').value;
   if(PWMODE==='change'&&save.pw&&!(await pwCheck($('#pwOld').value,save.pw))){$('#realMsg').textContent='the current password is wrong';return;}
   if(a.length<6){$('#realMsg').textContent='at least 6 characters';return;}if(a!==b){$('#realMsg').textContent='the two don’t match';return;}
@@ -4197,7 +4203,7 @@ $('#realSwitch').onclick=()=>{$('#realAsk').hidden=true;};
 // the old addresses: a signed-in keeper without a password sets one first (and it is saved online), then the sheet points to the new address
 const OLDHOME=/^https?:$/.test(location.protocol)&&!/^(goldfish-tank\.pages\.dev|localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 function movedTick(){if(!OLDHOME)return;const m=$('#moved');if(movedTick.on){m.hidden=false;return;}
-  if(USER&&cloudReady&&!save.pw){m.hidden=true;if($('#realAsk').hidden){askPw('set');$('#realSwitch').hidden=true;}return;}
+  if(USER&&cloudReady&&!save.pw){m.hidden=true;if($('#realAsk').hidden)notice('realAsk',()=>{askPw('set');$('#realSwitch').hidden=true;});return;}
   if(USER&&(!cloudReady||cloudDirty)){m.hidden=true;return;}
   m.hidden=false;movedTick.on=1;}
 if(OLDHOME)setInterval(movedTick,1000);
@@ -4632,6 +4638,28 @@ function bubTick(now){if(!BG)return;const dt=Math.min(0.05,(now-BG.last)/1000);B
 function bubEnd(){const R=BG;BG=null;const box=$('#bub');box.querySelectorAll('.gbb').forEach(e=>e.remove());setTimeout(()=>{box.hidden=true;document.body.classList.remove('bubbling');},300);
   const D=bubDay(),paid=true,xp=paid?Math.floor(R.pops/2):0,pb=paid?R.peb*3:0;if(paid){D.n++;if(xp)addXP(xp);if(pb)addPebbles(pb);persist();cloudDirty=true;updateStats();}
   bubCard('bubble time!',R.pops+(R.pops===1?' bubble':' bubbles')+' popped',paid?'+'+xp+' xp   +'+pb+' pebbles':'','','done','again');}
+
+// popups that open on their own wait in line: one card at a time, highest first (must-do, gifts, welcome back, tips).
+// The ones still waiting peek out behind it as a little deck, and "next" moves on. Nothing opens over a menu, a game or decorating.
+const NQ={list:[],cur:null},NPRI={realAsk:0,giftIn:1,daily:2,pxHint:3};
+function noticeBusy(){if(BG||TV.on||JM.on)return true;const c=document.body.classList;if(c.contains('editing')||c.contains('decostrip')||c.contains('bubbling'))return true;
+  for(const s of document.querySelectorAll('.sheet:not([hidden])'))if(s.id!==NQ.cur&&s.id!=='moved')return true;return false;}
+function notice(id,open){const q=NQ.list.find(n=>n.id===id);if(q){q.open=open;return;}if(NQ.cur===id){open();return;}NQ.list.push({id,open,pri:NPRI[id]??5});nPump();}
+function nPump(){if(NQ.cur){if($('#'+NQ.cur).hidden){NQ.cur=null;nDeck();}else{nDeck();return;}}if(!NQ.list.length||noticeBusy())return;
+  NQ.list.sort((a,b)=>a.pri-b.pri);const n=NQ.list.shift();NQ.cur=n.id;try{n.open();}catch(e){}
+  setTimeout(()=>{if(NQ.cur===n.id&&$('#'+n.id).hidden){NQ.cur=null;nPump();}},150);
+  const el=$('#'+n.id);if(el&&!el._nq){el._nq=new MutationObserver(()=>{if(el.hidden&&NQ.cur===el.id){NQ.cur=null;nDeck();setTimeout(nPump,450);}});el._nq.observe(el,{attributes:true,attributeFilter:['hidden']});}
+  requestAnimationFrame(nDeck);}
+function nDeck(){document.querySelectorAll('.ndeck,.nnext').forEach(e=>e.remove());document.querySelectorAll('.nqcard').forEach(e=>{if(!NQ.list.length||e.closest('.sheet').id!==NQ.cur)e.classList.remove('nqcard');});const k=NQ.list.length;if(!NQ.cur||!k)return;const sh=$('#'+NQ.cur);if(!sh||sh.hidden)return;
+  const card=sh.querySelector('.card');if(!card)return;if(!sh.classList.contains('bubble'))card.classList.add('nqcard');if(NQ.cur!=='realAsk'){const b=document.createElement('button');b.type='button';b.className='nnext';b.textContent='next ('+k+')';b.onclick=()=>{sh.hidden=true;};card.appendChild(b);}
+  const r=card.getBoundingClientRect(),sr=sh.getBoundingClientRect();
+  for(let i=Math.min(2,k);i>=1;i--){const d=document.createElement('div');d.className='ndeck';d.style.cssText='left:'+(r.left-sr.left+i*12)+'px;top:'+(r.top-sr.top+i*11)+'px;width:'+(r.width-i*24)+'px;height:'+r.height+'px;opacity:'+(i>1?0.6:1);sh.insertBefore(d,sh.firstChild);}
+}
+setInterval(nPump,1000);
+// short news (missions, levels, xp) are little pills at the top that fade on their own, two at most
+function pill(tx,d=3.2){let box=$('#pills');if(!box){box=document.createElement('div');box.id='pills';document.body.appendChild(box);}
+  const p=document.createElement('div');p.className='pill';p.textContent=tx;box.appendChild(p);while(box.children.length>2)box.firstChild.remove();
+  requestAnimationFrame(()=>p.classList.add('on'));setTimeout(()=>{p.classList.remove('on');setTimeout(()=>p.remove(),400);},d*1000);}
 let PEBG=100;
 function pebGSync(){$('#sendPeb').hidden=USER!==ADMIN;$('#pebGN').textContent=PEBG;$('#sendPebName').textContent=PEBG+' pebbles';}
 $('#sendPeb').onclick=e=>{const st=e.target.closest('[data-pbs]');if(st){e.stopPropagation();PEBG=clamp(PEBG+(+st.dataset.pbs)*100,100,10000);pebGSync();return;}if(!VISIT||USER!==ADMIN)return;const n=PEBG,to=VISIT.n;
@@ -4828,7 +4856,7 @@ function openGifts(list){const el=$('#giftInList');if($('#giftIn').hidden)el.tex
     if(row.dataset.visit){const b=document.createElement('button');b.type='button';b.className='gsee';b.textContent='go see';const n=row.dataset.visit;b.onclick=()=>{$('#giftIn').hidden=true;goVisit(n);};row.appendChild(b);}el.appendChild(row);}
   {const ib=save.inbox=(save.inbox||[]);// only each line's words (a picture can be a span too: the level and care marks)
     el.querySelectorAll('.gift-line .gtx').forEach(sp=>sp.textContent.trim()&&ib.unshift({t:+sp.dataset.at||Date.now(),x:sp.textContent,n:1}));save.inbox=ib.slice(0,40);bellDot();}
-  if(placedGift){const before=new Set(ITEMS_ON.map(o=>o.userData.item));rebuildTank();setTimeout(()=>{for(const o of ITEMS_ON)if(!before.has(o.userData.item))dropIn(o);},0);}if(!el.childElementCount)return;renderUI();persist();$('#giftIn').hidden=false;snd.pop&&snd.pop();el.querySelectorAll('.gift-line').forEach((r,i)=>r.style.animationDelay=(i*0.12)+'s');}
+  if(placedGift){const before=new Set(ITEMS_ON.map(o=>o.userData.item));rebuildTank();setTimeout(()=>{for(const o of ITEMS_ON)if(!before.has(o.userData.item))dropIn(o);},0);}if(!el.childElementCount)return;renderUI();persist();notice('giftIn',()=>{$('#giftIn').hidden=false;snd.pop&&snd.pop();});el.querySelectorAll('.gift-line').forEach((r,i)=>r.style.animationDelay=(i*0.12)+'s');}
 $('#giftInClose').onclick=()=>{$('#giftIn').hidden=true;};
 // update notes shown at the top of the notifications (newest first). Only add an entry here after Michelle has okayed its wording.
 const UPDATES=[
