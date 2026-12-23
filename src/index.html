@@ -2817,10 +2817,11 @@ function loginMode(m){LMODE=m;pending=null;document.querySelectorAll('.lmode [da
   $('#loginMsg').textContent=m==='in'?'':'username: letters, numbers and _, 2 to 16 · password: at least 6 characters';}
 document.querySelectorAll('.lmode [data-lm]').forEach(b=>b.onclick=()=>loginMode(b.dataset.lm));
 // a password box can't take Korean on phones; showing it turns it into a plain box (needed for old accounts locked with a Korean real name)
+$('#loginName').addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();$('#loginReal').focus();}});
 $('#pwShow').onclick=()=>{const i=$('#loginReal'),on=i.type==='password';i.type=on?'text':'password';$('#pwShow').textContent=on?'hide':'show';try{i.focus();}catch(e){}};
 function openLogin(){pending=null;setLang(LANG);const f=$('#loginName');f.value='';$('#loginReal').value='';$('#loginReal').type='password';$('#pwShow').textContent='show';$('#loginBack').hidden=true;$('#loginClose').hidden=!USER;$('#loginReName').hidden=!USER;$('#loginGo').textContent=USER?'switch':'start';
   $('#loginNote').textContent=DB?'Pick a username. Your fish, its level and missions are saved under it, so you can carry on from any device.':'Pick a username. Your fish, its level and missions are saved under it on this device.';
-  loginMode(USER?'in':(localStorage.getItem('goldfish-user')?'in':'up'));
+  loginMode('in');
   $('#login').hidden=false;setTimeout(()=>{try{f.focus()}catch(e){}},250);}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const n=$('#loginName').value.trim().toLowerCase(),real=$('#loginReal').value;
   // the password: checked against the saved salt and result on sign in, made on sign up.
@@ -3654,7 +3655,7 @@ $('#editBtn').onclick=()=>{popsClose();if(VISIT)return setEdit('arrange');TANKSE
 /* tapping anywhere outside a menu's box closes the menu */
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target!==sh)return;
   if(sh.id==='login'){if(!$('#loginClose').hidden)$('#loginClose').click();return;}
-  if(sh.id==='naming')return;
+  if(sh.id==='naming'||sh.id==='moved')return;
   sh.hidden=true;if(sh.id==='waterMenu'){colView(false);setTankView(false);}}));
 let SHOPBACK=false;$('#shopClose').onclick=()=>{$('#shop').hidden=true;if(SHOPBACK)openTank();SHOPBACK=false;};$('#bagBtn').addEventListener('click',()=>{SHOPBACK=false;});
 // the fish and tank settings live in the more menu as two pages of one sheet: each shows only its own rows
@@ -4149,10 +4150,10 @@ $('#realForm').addEventListener('submit',async e=>{e.preventDefault();const a=$(
 $('#realSwitch').onclick=()=>{$('#realAsk').hidden=true;};
 // the old addresses: a signed-in keeper without a password sets one first (and it is saved online), then the sheet points to the new address
 const OLDHOME=/^https?:$/.test(location.protocol)&&!/^(goldfish-tank\.pages\.dev|localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-function movedTick(){if(!OLDHOME)return;const m=$('#moved');
+function movedTick(){if(!OLDHOME)return;const m=$('#moved');if(movedTick.on){m.hidden=false;return;}
   if(USER&&cloudReady&&!save.pw){m.hidden=true;if($('#realAsk').hidden){askPw('set');$('#realSwitch').hidden=true;}return;}
   if(USER&&(!cloudReady||cloudDirty)){m.hidden=true;return;}
-  m.hidden=false;}
+  m.hidden=false;movedTick.on=1;}
 if(OLDHOME)setInterval(movedTick,1000);
 $('#loginReName').onclick=()=>{$('#login').hidden=true;askPw(save.pw?'change':'set');};
 $('#visitBtn').onclick=()=>{if(!$('#visitAsk').hidden){$('#visitAsk').hidden=true;return;}openVisit();};
