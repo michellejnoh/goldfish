@@ -159,14 +159,11 @@ body.bubbling>:not(#c):not(#bub):not(#bubSheet){visibility:hidden}
     radial-gradient(circle at 50% 50%,rgba(255,255,255,.08) 0 52%,rgba(190,214,226,.35) 68%,rgba(214,196,232,.55) 80%,rgba(176,206,222,.85) 92%,rgba(150,180,198,.5) 100%);
   box-shadow:inset -3px -4px 8px rgba(160,190,210,.35),inset 2px 3px 6px rgba(255,255,255,.6),0 3px 8px rgba(90,110,130,.12)}
 .gbb::after{content:'';position:absolute;left:20%;top:16%;width:34%;height:20%;border-top:2px solid rgba(255,255,255,.95);border-radius:50% 50% 0 0;transform:rotate(-32deg)}
-/* a bubble holding a pebble glints: a warm glow and a little star that twinkles */
-.gbb.shine{box-shadow:inset -3px -4px 8px rgba(214,184,120,.35),inset 2px 3px 6px rgba(255,255,255,.6),0 0 14px 3px rgba(255,214,140,.55);animation:bglow 1.1s ease-in-out infinite alternate}
-.gbb.shine::before{content:'';position:absolute;left:50%;top:50%;width:46%;height:46%;transform:translate(-50%,-50%);
-  background:conic-gradient(from 0deg,transparent 0 40deg,#fff6dc 45deg,transparent 50deg 130deg,#fff6dc 135deg,transparent 140deg 220deg,#fff6dc 225deg,transparent 230deg 310deg,#fff6dc 315deg,transparent 320deg);
-  -webkit-mask:radial-gradient(circle,#000 0 18%,rgba(0,0,0,.85) 30%,transparent 70%);mask:radial-gradient(circle,#000 0 18%,rgba(0,0,0,.85) 30%,transparent 70%);animation:btw 1.1s ease-in-out infinite alternate}
-@keyframes bglow{to{box-shadow:inset -3px -4px 8px rgba(214,184,120,.35),inset 2px 3px 6px rgba(255,255,255,.6),0 0 22px 7px rgba(255,214,140,.75)}}
-@keyframes btw{from{opacity:.55;transform:translate(-50%,-50%) rotate(0) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.15)}}
-.gbb.pop{transition:transform .22s ease-out,opacity .22s;opacity:0}
+/* a bubble holding a pebble glints with a soft warm-white glow */
+.gbb.shine{box-shadow:inset -3px -4px 8px rgba(214,200,170,.3),inset 2px 3px 6px rgba(255,255,255,.6),0 0 14px 3px rgba(255,242,214,.6);animation:bglow 1.1s ease-in-out infinite alternate}
+@keyframes bglow{to{box-shadow:inset -3px -4px 8px rgba(214,200,170,.3),inset 2px 3px 6px rgba(255,255,255,.6),0 0 22px 7px rgba(255,240,208,.85)}}
+
+.gbb.pop{transition:transform .14s ease-out,opacity .16s ease-in;opacity:0}
 .gbplus{position:absolute;font-size:22px;color:var(--ink);pointer-events:none;transition:transform .7s ease-out,opacity .7s;will-change:transform}
 .bubrw{font-size:23px;margin:6px 0}.bubsm{color:#8d877f;font-size:16px;margin:4px 0}
 #worry .wlead{text-align:center;font-size:17px;margin:2px 0 4px}#worry .wsub{text-align:center;font-size:14px;opacity:.55;margin:0 0 8px}
@@ -4634,15 +4631,17 @@ function bubStart(){const box=$('#bub');box.querySelectorAll('.gbb,.gbplus').for
 function bubHud(){$('#bubT').textContent='0:'+String(Math.max(0,Math.ceil(BG.t))).padStart(2,'0');$('#bubBar').style.width=(Math.max(0,BG.t)/BUB_LEN*100)+'%';$('#bubN').textContent=BG.pops+' popped';}
 function bubSpawn(){let x=innerWidth/2,y=innerHeight*0.5;try{const v=headWorld();v.project(camera);x=(v.x+1)/2*innerWidth;y=(1-v.y)/2*innerHeight;}catch(e){}
   const r=Math.round(28+Math.random()*30),peb=Math.random()<0.13,el=document.createElement('button');el.type='button';el.className='gbb';el.setAttribute('aria-label','bubble');el.style.width=el.style.height=r+'px';if(peb)el.classList.add('shine');
-  const b={el,r,peb,x:x+(Math.random()-0.5)*30,y:y-10,vx:(Math.random()-0.5)*70,vy:-(55+Math.random()*55),ph:Math.random()*6,age:0};
+  const b={el,r,peb,x:x+(Math.random()-0.5)*30,y:y-10,vx:(Math.random()-0.5)*60,vy:-12,top:-(60+Math.random()*50)*(1.15-r/120),ph:Math.random()*6,fq:2.2+30/r,age:0};
   el.style.transform='translate('+(b.x-r/2)+'px,'+(b.y-r/2)+'px) scale(0)';el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();bubPop(b);};$('#bub').appendChild(el);BG.list.push(b);}
-function bubPop(b){if(b.gone||!BG)return;b.gone=true;BG.pops++;if(b.peb)BG.peb++;b.el.classList.add('pop');b.el.style.transform='translate('+(b.x-b.r/2)+'px,'+(b.y-b.r/2)+'px) scale(1.5)';setTimeout(()=>b.el.remove(),250);
-  const p=document.createElement('span');p.className='gbplus';p.textContent=b.peb?'+pebble':'+1';p.style.transform='translate('+b.x+'px,'+(b.y-b.r/2)+'px)';$('#bub').appendChild(p);
-  requestAnimationFrame(()=>{p.style.transform='translate('+b.x+'px,'+(b.y-b.r/2-40)+'px)';p.style.opacity='0';});setTimeout(()=>p.remove(),750);bubHud();}
+function bubPop(b){if(b.gone||!BG)return;b.gone=true;BG.pops++;if(b.peb)BG.peb++;const px=b.sx??b.x;b.el.classList.add('pop');b.el.style.transform='translate('+(px-b.r/2)+'px,'+(b.y-b.r/2)+'px) scale(1.28)';setTimeout(()=>b.el.remove(),200);
+  const p=document.createElement('span');p.className='gbplus';p.textContent=b.peb?'+pebble':'+1';p.style.transform='translate('+px+'px,'+(b.y-b.r/2)+'px)';$('#bub').appendChild(p);
+  requestAnimationFrame(()=>{p.style.transform='translate('+px+'px,'+(b.y-b.r/2-40)+'px)';p.style.opacity='0';});setTimeout(()=>p.remove(),750);bubHud();}
 function bubTick(now){if(!BG)return;const dt=Math.min(0.05,(now-BG.last)/1000);BG.last=now;BG.t=(BG.end-now)/1000;BG.next-=dt;
   if(BG.next<=0&&BG.t>0.4){bubSpawn();BG.next=0.32+Math.random()*0.35;}
-  for(const b of BG.list){if(b.gone)continue;b.age+=dt;b.vx*=1-0.8*dt;b.x+=(b.vx+Math.sin(b.age*2.4+b.ph)*18)*dt;b.y+=b.vy*dt;const s=Math.min(1,b.age*4);
-    b.el.style.transform='translate('+(b.x-b.r/2)+'px,'+(b.y-b.r/2)+'px) scale('+s+')';if(b.y<-b.r){b.gone=true;b.el.remove();}}
+  // rising like a real bubble: it buds out of the mouth, speeds up as it floats, sways side to side (small ones faster) and wobbles in shape
+  for(const b of BG.list){if(b.gone)continue;b.age+=dt;b.vx*=1-1.2*dt;b.vy+=(b.top-b.vy)*Math.min(1,dt*1.6);const sway=Math.sin(b.age*b.fq+b.ph)*(8+Math.min(18,b.age*10));
+    b.x+=b.vx*dt;b.y+=b.vy*dt;const g=Math.min(1,b.age/0.35),s=0.25+0.75*(1-Math.pow(1-g,3)),w=Math.sin(b.age*b.fq*2.6+b.ph)*0.045*g;
+    b.el.style.transform='translate('+(b.x+sway-b.r/2)+'px,'+(b.y-b.r/2)+'px) scale('+(s*(1+w)).toFixed(3)+','+(s*(1-w)).toFixed(3)+')';b.sx=b.x+sway;if(b.y<-b.r){b.gone=true;b.el.remove();}}
   BG.list=BG.list.filter(b=>!b.gone);bubHud();if(BG.t<=0){bubEnd();return;}requestAnimationFrame(bubTick);}
 function bubEnd(){const R=BG;BG=null;const box=$('#bub');box.querySelectorAll('.gbb').forEach(e=>e.remove());setTimeout(()=>{box.hidden=true;document.body.classList.remove('bubbling');},300);
   const D=bubDay(),paid=true,xp=paid?Math.floor(R.pops/2):0,pb=paid?R.peb*3:0;if(paid){D.n++;if(xp)addXP(xp);if(pb)addPebbles(pb);persist();cloudDirty=true;updateStats();}
