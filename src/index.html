@@ -3523,6 +3523,8 @@ const TREASURES=[
    const o=new THREE.Group();o.add(b,k,p);o.rotation.z=Math.PI/2-0.1;o.position.set(0.035,0.024,0);g.add(o);return g;}},
  {flat:1,sc:2.3,set:'lost',id:'tr_anchor',name:'tiny anchor',make:()=>{const g=new THREE.Group(),c=0x7d8790,o=new THREE.Group();o.add(part(BOX,c,0,0.04,0,0.008,0.075,0.008));o.add(part(new THREE.TorusGeometry(1,0.3,6,16),c,0,0.082,0,0.01,0.01,0.01));o.add(part(BOX,c,0,0.065,0,0.034,0.006,0.008));
    const arc=new THREE.Mesh(new THREE.TorusGeometry(0.03,0.005,6,16,Math.PI),fmT(c));arc.rotation.z=Math.PI;arc.position.y=0.03;o.add(arc);o.rotation.x=-Math.PI/2+0.15;o.position.y=0.008;g.add(o);return g;}}];
+// beams only show with the lights off: one shared material per glass colour, faded in lightGlowTick
+const LBMAT={};function lanternBeamMat(c){return LBMAT[c]||(LBMAT[c]=new THREE.MeshBasicMaterial({color:c,alphaMap:LBEAMT,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));}
 let LBEAM=null,LBEAMT=null;function lanternBeam(){if(LBEAM)return LBEAM;const q=new THREE.CylinderGeometry(1.7,0.7071,1,4,1,true);q.rotateY(Math.PI/4);q.translate(0,0.5,0);q.rotateX(Math.PI/2);
   q.boundingBox=new THREE.Box3(new V3(),new V3());q.boundingSphere={center:new V3(),radius:0};
   const cv=document.createElement('canvas');cv.width=2;cv.height=64;const x=cv.getContext('2d'),gr=x.createLinearGradient(0,64,0,0);gr.addColorStop(0,'#fff');gr.addColorStop(0.35,'#777');gr.addColorStop(1,'#000');x.fillStyle=gr;x.fillRect(0,0,2,64);LBEAMT=new THREE.CanvasTexture(cv);return LBEAM=q;}
@@ -3535,7 +3537,7 @@ const SETREW=[
    const C=[0x7fbf8f,0xc08a4a,0x8fd6d0,0x4a6fc8,0xbca8e0,0xeef3f2];for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,p=new THREE.Mesh(new THREE.PlaneGeometry(0.046,0.09),flatMat({color:C[i],transparent:true,opacity:0.75,side:THREE.DoubleSide}));p.position.set(Math.sin(a)*0.024,0.06,Math.cos(a)*0.024);p.rotation.y=a;g.add(p);}
    for(let i=0;i<4;i++){const a=i/4*Math.PI*2;g.add(part(BOX,f,Math.sin(a)*0.034,0.06,Math.cos(a)*0.034,0.004,0.1,0.004));}g.add(part(SPH,0xffd88f,0,0.06,0,0.012,0.016,0.012));
    // light through each pane: a widening beam in that glass's colour, fading out; left out of the lantern's size and taps
-   for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,m=new THREE.Mesh(lanternBeam(),new THREE.MeshBasicMaterial({color:C[i],alphaMap:LBEAMT,transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide}));
+   for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,m=new THREE.Mesh(lanternBeam(),lanternBeamMat(C[i]));
      m.position.set(Math.sin(a)*0.025,0.06,Math.cos(a)*0.025);m.rotation.y=a;m.scale.set(0.022,0.043,0.13);m.userData.halo=1;m.renderOrder=3;g.add(m);}return g;}},
  {id:'set_chest',name:'treasure chest',sc:1.4,make:()=>{const g=new THREE.Group(),w=0x8a6a4a,m=0xc9a85a;
    // an open box: floor and four walls, darker inside, the coins heaped within the rim
@@ -4949,7 +4951,8 @@ function lightFlames(o){if(o.userData.flames)return o.userData.flames;o.updateMa
   o.traverse(m=>{if(m.isMesh&&m.material&&m.material.color&&!m.userData.halo){const c=m.material.userData.base||m.material.color;if(c.r>0.9&&c.g>0.74&&c.g<0.92&&c.b>0.4&&c.b<0.62&&c.r-c.b>0.35)F.push(o.worldToLocal(m.getWorldPosition(new V3())));}});
   if(!F.length)F.push(o.worldToLocal(new V3((b.min.x+b.max.x)/2,b.max.y-h*0.12,(b.min.z+b.max.z)/2)));
   o.userData.fsz=h*(F.length>1?0.32:0.5);return o.userData.flames=F;}
-function lightGlowTick(dt){const box=$('#lglow');if(!box)return;const on=typeof lightsOff!=='undefined'&&lightsOff&&!TV.on;lightGlowTick.a=damp(lightGlowTick.a||0,on?1:0,1.5,dt);
+function lightGlowTick(dt){{const want=typeof lightsOff!=='undefined'&&lightsOff?0.5:0;lightGlowTick.b=damp(lightGlowTick.b||0,want,1.5,dt);for(const c in LBMAT){const m=LBMAT[c];m.opacity=lightGlowTick.b;m.visible=lightGlowTick.b>0.01;}}
+  const box=$('#lglow');if(!box)return;const on=typeof lightsOff!=='undefined'&&lightsOff&&!TV.on;lightGlowTick.a=damp(lightGlowTick.a||0,on?1:0,1.5,dt);
   const a=lightGlowTick.a,P=[];if(a>0.02&&ITEMS_ON)for(const o of ITEMS_ON)if(o.userData.item&&LIGHT_IDS[o.userData.item.id])for(const f of lightFlames(o))P.push([o,f]);
   while(box.children.length<P.length)box.appendChild(document.createElement('i'));
   [...box.children].forEach((el,i)=>{const q=P[i];if(!q){if(el.style.opacity!=='0')el.style.opacity='0';return;}const [o,f]=q;
