@@ -2923,7 +2923,7 @@ const wallet=()=>PROG?Math.max(0,sumO(PROG.pg)-sumO(PROG.ps)):0;
 function pebSave(){persistLocal();cloudDirty=true;clearTimeout(pushT);pushT=setTimeout(()=>cloudPut(),4000);}
 // once: when pebbles pile up and hardly any get spent, point to trading them for xp
 function pxHintCheck(){if(!PROG||VISIT||PROG.level>=MAXL||(save.tut&&save.tut.px)||document.querySelector('.sheet:not([hidden])'))return;const got=sumO(PROG.pg),spent=sumO(PROG.ps);
-  if(wallet()<600||spent>got*0.25)return;save.tut=save.tut||{};save.tut.px=1;persist();cloudDirty=true;$('#pxHint').hidden=false;}
+  if(wallet()<1000||spent>got*0.25)return;save.tut=save.tut||{};save.tut.px=1;persist();cloudDirty=true;$('#pxHint').hidden=false;}
 $('#pxHintOk').onclick=()=>{$('#pxHint').hidden=true;};$('#pxHintGo').onclick=()=>{$('#pxHint').hidden=true;misPage.k='g';$('#misBtn').click();};
 function pebTick(){try{studyResume();}catch(_){}dailyTick();pebGain();showWelcome();setTimeout(pxHintCheck,1500);try{pipSync();}catch(e){}if(wLoad()&&!WG)setTimeout(()=>wGulpStart(),$('#welcome').hidden?600:5600);}
 function pebGain(){if(!PROG||!USER||VISIT||!cloudReady)return;const now=Date.now();if(!PROG.pt){PROG.pt=now;pebSave();return;}const el=(now-PROG.pt)/1000;if(el<PEB_ON)return;
