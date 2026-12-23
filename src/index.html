@@ -502,7 +502,7 @@ body.lookdock #viewArrows{display:flex}
   <div class="card">
     <h2 id="giftTitle">send a gift</h2>
     <p class="small">snacks, a little fish like yours, or a level</p>
-    <div class="giftrow bare gtiles"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span>little fish</span><small id="giftFishTxt">200 pebbles</small></button><button type="button" class="gpic" id="sendLv"><span class="lvpic">lv</span><span id="sendLvName">a level</span><small id="sendLvTxt"></small><span class="lvstep"><i data-lvs="-1" aria-label="fewer">−</i><b id="lvN">1</b><i data-lvs="1" aria-label="more">+</i></span></button></div>
+    <div class="giftrow bare gtiles"><div id="snackRow" style="display:contents"></div><button type="button" class="gpic" id="sendFish"><img id="giftFishImg" alt=""><span>little fish</span><small id="giftFishTxt">200 pebbles</small></button><button type="button" class="gpic" id="sendPeb" hidden><span class="lvpic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.36" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-pebble"/></svg></span><span id="sendPebName">100 pebbles</span><small>admin · free</small><span class="lvstep"><i data-pbs="-1" aria-label="fewer">−</i><b id="pebGN">100</b><i data-pbs="1" aria-label="more">+</i></span></button><button type="button" class="gpic" id="sendLv"><span class="lvpic">lv</span><span id="sendLvName">a level</span><small id="sendLvTxt"></small><span class="lvstep"><i data-lvs="-1" aria-label="fewer">−</i><b id="lvN">1</b><i data-lvs="1" aria-label="more">+</i></span></button></div>
     <div hidden><button type="button" class="gbtn" id="sendSnack"><span class="gi"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M5 9l7-4 7 4-2 9H7z" fill="#f4b06a" stroke="#c97e3a" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 11.5h6M9.5 14.5h5" stroke="#c97e3a" stroke-width="1.4" stroke-linecap="round"/></svg></span><span id="snackLeft"></span></button></div>
     <p class="small">gifts only · tap one, then place it</p>
     <div id="giftDeco"></div>
@@ -754,6 +754,7 @@ body.lookdock #viewArrows{display:flex}
     <p id="misXp" data-pg="g"></p>
     <p class="small growlbl" data-pg="g">growth · by level</p>
     <div class="growrow" id="growRow" data-pg="g"></div>
+    <div class="pxrow" id="admRow" data-pg="g" hidden><span class="pxl">admin</span><button type="button" class="go" id="admPeb">+100 pebbles</button><button type="button" class="go" id="admLv">+1 level</button></div>
     <div class="pxrow" id="pxRow" data-pg="g"><span class="pxl">pebbles → xp</span><span class="lvstep"><i data-px="-1" aria-label="less">−</i><b id="pxN">+10 xp</b><i data-px="1" aria-label="more">+</i></span><button type="button" class="go" id="pxGo">100 pebbles</button></div>
     <p class="small" data-pg="m">today</p>
     <div class="mis" id="misList" data-pg="m"></div>
@@ -2865,7 +2866,7 @@ const PXS=[1,5,10,25,50,100,250];let PXI=2;
 function pxSync(){const n=PXS[PXI],c=n*10;$('#pxN').textContent='+'+n+' xp';$('#pxGo').textContent=c+' pebbles';$('#pxGo').disabled=!PROG||wallet()<c||PROG.level>=MAXL;$('#pxRow').hidden=!PROG||PROG.level>=MAXL;}
 $('#pxRow').addEventListener('click',e=>{const st=e.target.closest('[data-px]');if(st){PXI=clamp(PXI+(+st.dataset.px),0,PXS.length-1);pxSync();}});
 $('#pxGo').onclick=()=>{const n=PXS[PXI];if(!PROG||PROG.level>=MAXL||!spendXP(n*10))return;addXP(n);persist();cloudDirty=true;renderMissions();toast('+'+n+' xp',1.6);};
-function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;pxSync();
+function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;pxSync();$('#admRow').hidden=USER!==ADMIN;
   {const g=growStage(),el=$('#growRow');el.textContent='';
     for(let k=0;k<=10;k++){const sp=document.createElement('span');sp.className=k<=g?(k===g?'now':''):'no';const im=document.createElement('img');im.src=fishThumb(lookOf(),k,0.5+0.5*k/10);im.alt='';
       im.style.width='100%';const t=document.createElement('i');t.style.fontStyle='normal';t.textContent=String(k*5);sp.append(im,t);el.appendChild(sp);}}
@@ -4578,13 +4579,22 @@ function sendGift(kind,item,done){if(!VISIT||!DB||!USER)return;giftMsg('sending�
     .catch(()=>giftMsg('couldn’t reach the online save'));}
 let LVN=1;
 // sharing k levels gives away the xp of your last k levels
-const lvMax=()=>PROG?Math.max(0,PROG.level-1):0;
-function shareXP(k){k=k||LVN;if(!PROG||PROG.level<=1)return 0;k=clamp(k,1,lvMax());let t=0;for(let i=1;i<=k;i++)t+=need(PROG.level-i);return t;}
-function lvSync(){const b=$('#sendLv'),n=shareXP(),done=false;b.disabled=!n||done;$('#sendLvTxt').textContent=done?'shared today':n?'−'+n+' xp from you':'reach level 2 first';LVN=clamp(LVN,1,Math.max(1,lvMax()));$('#lvN').textContent=LVN;$('#sendLvName').textContent=LVN>1?LVN+' levels':'a level';}
+// the admin gives levels for free (any number, up to the top level); everyone else gives away their own
+const lvMax=()=>USER===ADMIN&&VISIT?Math.max(1,MAXL-(VISIT.level||1)):PROG?Math.max(0,PROG.level-1):0;
+function shareXP(k){k=k||LVN;if(USER===ADMIN&&VISIT){k=clamp(k,1,lvMax());let t=-(VISIT.exp||0),L=VISIT.level||1;for(let i=0;i<k&&L+i<MAXL;i++)t+=need(L+i);return Math.max(1,t);}if(!PROG||PROG.level<=1)return 0;k=clamp(k,1,lvMax());let t=0;for(let i=1;i<=k;i++)t+=need(PROG.level-i);return t;}
+function lvSync(){const b=$('#sendLv'),n=shareXP(),done=false;b.disabled=!n||done;$('#sendLvTxt').textContent=USER===ADMIN?'admin · free':done?'shared today':n?'−'+n+' xp from you':'reach level 2 first';LVN=clamp(LVN,1,Math.max(1,lvMax()));$('#lvN').textContent=LVN;$('#sendLvName').textContent=LVN>1?LVN+' levels':'a level';}
 $('#sendLv').onclick=e=>{const st=e.target.closest('[data-lvs]');if(st){e.stopPropagation();LVN=clamp(LVN+(+st.dataset.lvs),1,Math.max(1,lvMax()));lvSync();return;}const k=LVN,n=shareXP(),gd=giftDay();if(!VISIT||!n)return;const to=VISIT.n;
-  sendGift('sticker','xp.'+n,()=>{PROG.gv=PROG.gv||{};PROG.gv[DEV]=(PROG.gv[DEV]||0)+n;levelFrom(PROG,PROG.total-sumO(PROG.gv));updateStats();persist();$('#giftOut').hidden=true;LVN=1;giftFly('',null,k>1?'you shared '+k+' levels with @'+to+'!':'you shared a level with @'+to+'!');
+  sendGift('sticker','xp.'+n,()=>{if(USER!==ADMIN){PROG.gv=PROG.gv||{};PROG.gv[DEV]=(PROG.gv[DEV]||0)+n;levelFrom(PROG,PROG.total-sumO(PROG.gv));}updateStats();persist();$('#giftOut').hidden=true;LVN=1;giftFly('',null,k>1?'you shared '+k+' levels with @'+to+'!':'you shared a level with @'+to+'!');
     if(VISIT&&VISIT.n===to){const P={level:VISIT.level,exp:VISIT.exp||0},w=walletOf(P)+n;levelFrom(P,w);VISIT.level=P.level;VISIT.exp=P.exp;$('#visitTitle').textContent='@'+to+'’s tank · '+VISIT.fish+'\nlv '+VISIT.level;}});};
-function openGiftOut(){if(!VISIT)return;$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');try{lvSync();}catch(e){}
+let PEBG=100;
+function pebGSync(){$('#sendPeb').hidden=USER!==ADMIN;$('#pebGN').textContent=PEBG;$('#sendPebName').textContent=PEBG+' pebbles';}
+$('#sendPeb').onclick=e=>{const st=e.target.closest('[data-pbs]');if(st){e.stopPropagation();PEBG=clamp(PEBG+(+st.dataset.pbs)*100,100,10000);pebGSync();return;}if(!VISIT||USER!==ADMIN)return;const n=PEBG,to=VISIT.n;
+  sendGift('sticker','peb.'+n,()=>{$('#giftOut').hidden=true;giftFly('',null,n+' pebbles sent to @'+to+'!');});};
+// pebbles land on this device's tally, the same place the minute-by-minute pebbles go
+function addPebbles(n){if(!PROG||n<=0)return;PROG.pg=PROG.pg||{};PROG.pg[DEV]=(PROG.pg[DEV]||0)+n;pebSave();updateStats();if(!$('#missions').hidden)renderMissions();}
+$('#admPeb').onclick=()=>{if(USER!==ADMIN)return;addPebbles(100);toast('+100 pebbles');};
+$('#admLv').onclick=()=>{if(USER!==ADMIN||!PROG||PROG.level>=MAXL)return;addXP(Math.max(1,need(PROG.level)-PROG.exp));persist();updateStats();renderMissions();toast('lv '+PROG.level);};
+function openGiftOut(){if(!VISIT)return;try{pebGSync();}catch(e){}$('#giftTitle').textContent='send a gift to @'+VISIT.n;giftMsg('');try{lvSync();}catch(e){}
   const w0=wallet(),snr=$('#snackRow');snr.textContent='';
   for(const k in SNACKS){const b=document.createElement('button');b.type='button';b.className='gpic';b.innerHTML=snk(k,44)+'<span>'+SNACKS[k].name+'</span><small>20 pebbles</small>';b.disabled=w0<20;
     b.onclick=()=>{if(wallet()<20)return;const im=b.querySelector('img');sendGift('snack',k,()=>{spendXP(20);persist();$('#giftOut').hidden=true;giftFly('',null,SNACKS[k].name+' sent to @'+VISIT.n+'!');dropSnack(k,true);});};snr.appendChild(b);}
@@ -4751,6 +4761,7 @@ function checkGifts(){if(!DB||!USER||VISIT||!cloudReady)return;const me=USER;
 function openGifts(list){const el=$('#giftInList');if($('#giftIn').hidden)el.textContent='';const p=pet();let placedGift=false;
   for(const g of list){const row=document.createElement('div');row.className='gift-line';let pic='',txt='';
     if(g.kind==='snack'){p.s.food=Math.min(100,p.s.food+15);p.s.fun=Math.min(100,p.s.fun+10);const k=SNACKS[g.item]?g.item:'cucumber';pic=snk(k,40);SNACK_Q.push(k);txt='@'+g.from+' sent a '+SNACKS[k].name;}
+    else if(g.kind==='sticker'&&/^peb\.\d+$/.test(g.item)&&g.from===ADMIN){const n=clamp(Math.round(+g.item.slice(4)||0),1,10000);addPebbles(n);pic='<span class="lvpic">'+document.querySelector('#sendPeb .lvpic').innerHTML+'</span>';txt='@'+g.from+' sent you '+n+' pebbles';}
     else if(g.kind==='sticker'&&/^xp\.\d+$/.test(g.item)){const n=clamp(Math.round(+g.item.slice(3)||0),1,100000);addXP(n);pic='<span class="lvpic">'+document.querySelector('#sendLv .lvpic').innerHTML+'</span>';txt='@'+g.from+' shared a level with you · +'+n+' xp';}
     else if(g.kind==='sticker'&&/^carel?(\.\d+){2,4}$/.test(g.item)){const lvl=g.item.startsWith('carel.'),[,cl,fd,en=0,fn=0]=g.item.split('.').map(Number);
       for(const [k,v] of [['clean',cl],['food',fd],['energy',en],['fun',fn]])if(v>0)p.s[k]=lvl?Math.max(+p.s[k]||0,Math.min(100,v)):Math.min(100,(+p.s[k]||0)+Math.min(100,v));p.st=Date.now();
