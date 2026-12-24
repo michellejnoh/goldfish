@@ -5114,7 +5114,7 @@ function jdecoUI(){const J=save.jelly;if(!J)return;J.jown=J.jown||{};
   row($('#jDecoFl'),JFLT,'fl',true);row($('#jDecoBg'),JBGS,'bg',false);}
 function jmHide(on){const jt=TV.jt;if(!jt||!TV.rroot)return;if(on){JM.hid=[];let n=jt;while(n&&n.parent){const p=n.parent;for(const c of p.children)if(c!==n&&c.visible&&!c.isLight&&!c.isCamera&&!(c.userData&&c.userData.jkeep)){c.visible=false;JM.hid.push(c);}n=p;}
   jt.traverse(o=>{if(o.userData.jhide&&o.visible){o.visible=false;JM.hid.push(o);}});if(TV.jlid&&TV.jlid.visible){TV.jlid.visible=false;JM.hid.push(TV.jlid);}}else{(JM.hid||[]).forEach(o=>o.visible=true);JM.hid=[];}}
-function jmOpen(){if(!myJelly())return;JM.on=true;JM.tool='hand';JM.sleep=false;TV.jfull=true;if(!TV.on)setTankView(true);TV.jon=true;TV.jf=1;jmHide(true);document.body.classList.add('jmode');$('#jHome').hidden=false;jmUI();jbSync();jsmSync(true);}
+function jmOpen(){if(!myJelly())return;JM.on=true;JM.tool='hand';JM.sleep=false;JM.zoom=true;$('#jZoomT').textContent='whole';$('#jZoomV').style.display='none';TV.jfull=true;if(!TV.on)setTankView(true);TV.jon=true;TV.jf=1;jmHide(true);document.body.classList.add('jmode');$('#jHome').hidden=false;jmUI();jbSync();jsmSync(true);}
 function jmEnd(){if(!JM.on)return;jmHide(false);jdecoShow(false);JM.on=false;TV.jfull=false;JM.sleep=false;document.body.classList.remove('jmode');$('#jHome').hidden=true;$('#jlamp').style.opacity=0;$('#jdark').style.opacity=0;jbSync();}
 function jmUI(){const J=myJelly();if(!J)return;$('#jNameH').value=J.name||'';$('#jDecoBtn').hidden=!!VISIT;const tl=$('#jTools');tl.innerHTML='';
   const T=VISIT?['hand','food','swirl']:['hand','food','clean','swirl','sleep'];
