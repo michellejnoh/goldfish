@@ -3529,13 +3529,13 @@ const MONTHN=['January','February','March','April','May','June','July','August',
 const ym=d=>d.slice(0,7),bitc=n=>{let c=0;while(n){c+=n&1;n>>>=1;}return c;};
 const fmT=c=>flatMat({color:c});
 function shellSpiral(c,lite){const pr=[];for(let i=0;i<=14;i++){const t=i/14;pr.push(new THREE.Vector2(Math.sin(t*Math.PI)*0.045*(1-t*0.55)+0.002,t*0.09));}
-  const g=new THREE.Group(),m=new THREE.Mesh(new THREE.LatheGeometry(pr,18),fmT(c));g.add(m);for(let i=0;i<4;i++)g.add(part(new THREE.TorusGeometry(1,0.12,6,18),lite,0,0.016+i*0.017,0,0.04*(1-i*0.17),0.04*(1-i*0.17),0.04*(1-i*0.17)).rotateX(Math.PI/2));return g;}
+  const g=new THREE.Group(),m=new THREE.Mesh(new THREE.LatheGeometry(pr,18),fmT(c));g.add(m);/* bands hug the shell: each ring takes the shell's own width at that height */for(let i=0;i<4;i++){const y=0.016+i*0.017,u=y/0.09,r=Math.sin(u*Math.PI)*0.045*(1-u*0.55)+0.002;g.add(part(new THREE.TorusGeometry(1,0.09,6,18),lite,0,y,0,r,r,r).rotateX(Math.PI/2));}return g;}
 function scallop(c,lite){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,0);for(let i=0;i<=24;i++){const a=Math.PI*(0.12+0.76*i/24),r=0.07*(1+0.06*Math.cos(i*Math.PI));sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);}sh.lineTo(0,0);
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.01,bevelEnabled:true,bevelSize:0.004,bevelThickness:0.004,bevelSegments:2}),fmT(c));m.rotation.x=-Math.PI/2+0.25;g.add(m);
-  for(let i=0;i<7;i++){const a=Math.PI*(0.18+0.64*i/6);const r=part(BOX,lite,Math.cos(a)*0.035,0.016+Math.sin(a)*0.008,-Math.sin(a)*0.034,0.004,0.004,0.06);r.rotation.y=-a+Math.PI/2;r.rotation.x=0.25;g.add(r);}
+  for(let i=0;i<7;i++){const a=Math.PI*(0.18+0.64*i/6);const r=part(BOX,lite,Math.cos(a)*0.035,0.015+Math.sin(a)*0.0085,-Math.sin(a)*0.034,0.0035,0.0035,0.055);r.rotation.x=0.25;r.rotation.y=a-Math.PI/2;g.add(r);}/* ribs run out from the hinge along the shell */
   g.add(part(BOX,c,0,0.006,0.004,0.03,0.008,0.014));return g;}
 function glassBit(c,s){const g=new THREE.Group(),geo=new THREE.DodecahedronGeometry(0.04,0);const m=new THREE.Mesh(geo,flatMat({color:c,transparent:true,opacity:0.78}));m.scale.set(1,0.42,0.8*s);m.position.y=0.017;m.rotation.y=s*2;g.add(m);
-  g.add(part(SPH,0xffffff,0.012,0.03,0.006,0.008,0.003,0.006));return g;}
+  const gl=new THREE.Mesh(SPH,flatMat({color:0xffffff,transparent:true,opacity:0.45}));gl.scale.set(0.012,0.0025,0.0035);gl.position.set(0.01,0.032,0.004);gl.rotation.y=0.5;g.add(gl);return g;}/* a soft, narrow glint instead of a round white spot */
 const TREASURES=[
  {flat:1,sc:2.3,set:'shell',id:'tr_scallop',name:'scallop',make:()=>scallop(0xf0c6b4,0xe0a890)},
  {flat:1,sc:2.3,set:'shell',id:'tr_spiral',name:'spiral shell',make:()=>{const g=shellSpiral(0xf3e2c4,0xd9b78a);g.rotation.z=1.2;g.position.y=0.03;const o=new THREE.Group();o.add(g);return o;}},
@@ -3566,8 +3566,8 @@ let LBEAM=null,LBEAMT=null;function lanternBeam(){if(LBEAM)return LBEAM;const q=
 const TSETS=[{id:'shell',name:'shells',reward:'set_clam'},{id:'glass',name:'sea glass',reward:'set_lantern'},{id:'lost',name:'little lost things',reward:'set_chest'}];
 // finishing a set: pieces that can't be bought
 const SETREW=[
- {id:'set_clam',name:'giant clam',sc:1.4,make:()=>{const g=new THREE.Group();const lo=scallop(0xd6dfe8,0xaab8c6);lo.scale.setScalar(1.6);g.add(lo);const up=scallop(0xe4eaf0,0xb6c3cf);up.scale.setScalar(1.6);up.rotation.x=-0.9;up.position.set(0,0.014,-0.03);g.add(up);
-   g.add(part(SPH,0xf4f1ee,0,0.028,0.03,0.022,0.022,0.022));g.add(part(SPH,0xffffff,-0.006,0.036,0.04,0.006,0.006,0.006));return g;}},
+ {id:'set_clam',name:'giant clam',sc:1.4,make:()=>{const g=new THREE.Group();const lo=scallop(0xd6dfe8,0xaab8c6);lo.scale.setScalar(1.6);g.add(lo);const up=scallop(0xe4eaf0,0xb6c3cf);up.scale.setScalar(1.6);up.rotation.x=1.05;up.position.set(0,0.016,0);g.add(up);/* the top shell opens upward from the shared hinge */
+   g.add(part(SPH,0xf4f1ee,0,0.034,-0.045,0.026,0.026,0.026));g.add(part(SPH,0xffffff,-0.008,0.044,-0.036,0.006,0.006,0.006));g.rotation.y=Math.PI;const o=new THREE.Group();o.add(g);return o;}},/* the pearl sits inside, on the lower shell; turned so the open side faces the front */
  {id:'set_lantern',name:'sea glass lantern',sc:1.3,glow:[0.9,0.95,0.8],make:()=>{const g=new THREE.Group(),f=0x6f7a82;g.add(part(BOX,f,0,0.006,0,0.07,0.012,0.07));g.add(part(CONE,f,0,0.13,0,0.05,0.03,0.05));g.add(part(new THREE.TorusGeometry(1,0.25,6,14),f,0,0.155,0,0.012,0.012,0.012));
    const C=[0x7fbf8f,0xc08a4a,0x8fd6d0,0x4a6fc8,0xbca8e0,0xeef3f2];for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,p=new THREE.Mesh(new THREE.PlaneGeometry(0.046,0.09),flatMat({color:C[i],transparent:true,opacity:0.75,side:THREE.DoubleSide}));p.position.set(Math.sin(a)*0.024,0.06,Math.cos(a)*0.024);p.rotation.y=a;g.add(p);}
    for(let i=0;i<4;i++){const a=i/4*Math.PI*2;g.add(part(BOX,f,Math.sin(a)*0.034,0.06,Math.cos(a)*0.034,0.004,0.1,0.004));}g.add(part(SPH,0xffd88f,0,0.06,0,0.012,0.016,0.012));
