@@ -5951,12 +5951,12 @@ let SUN=null;
 let SSTR=null;
 function shadowStreaks(A,top,srcX,srcH){if(!SSTR){const c=document.createElement('canvas');c.width=32;c.height=128;const x=c.getContext('2d'),im=x.createImageData(32,128);/* soft on every side: fades out at the sides and towards the far end */for(let j=0;j<128;j++)for(let i=0;i<32;i++){const u=(i+0.5)/32-0.5,v=j/127,a=Math.exp(-u*u*14)*Math.min(1,v/0.08)*Math.pow(1-v,1.4),o=(j*32+i)*4;im.data[o]=im.data[o+1]=im.data[o+2]=Math.round(a*255);im.data[o+3]=255;}x.putImageData(im,0,0);
     const sg=new THREE.PlaneGeometry(1,1).translate(0,-0.5,0),tx=new THREE.CanvasTexture(c);SSTR={geo:sg,tex:tx,list:[]};}
-  const S0=[];if(A>0.02){if(R&&R.g&&R.g.visible){const h=headWorld();S0.push([h.x,h.y-0.05,h.z-0.18,0.22]);}
-    for(const o of BIGROCKS){const b=_bx.setFromObject(o);S0.push([o.position.x,o.position.y+0.12,b.min.z-0.03,0.5]);}
-    for(const o of (ITEMS_ON||[])){if(!o.visible)continue;const b=_bx.setFromObject(o),c=b.getCenter(_v);S0.push([c.x,b.max.y*0.6+c.y*0.4,b.min.z-0.03,Math.min(0.7,b.max.x-b.min.x)]);}}
+  const S0=[];if(A>0.02){if(R&&R.g&&R.g.visible){const h=headWorld();S0.push([h.x,h.y-0.05,h.z,0.22]);}
+    for(const o of BIGROCKS){S0.push([o.position.x,o.position.y+0.12,o.position.z,0.5]);}
+    for(const o of (ITEMS_ON||[])){if(!o.visible)continue;const b=_bx.setFromObject(o),c=b.getCenter(_v);S0.push([c.x,b.max.y*0.6+c.y*0.4,c.z,Math.min(0.7,b.max.x-b.min.x)]);}}
   while(SSTR.list.length<S0.length){const m=new THREE.Mesh(SSTR.geo,new THREE.MeshBasicMaterial({color:0x56606c,alphaMap:SSTR.tex,transparent:true,opacity:0,depthWrite:false,fog:false}));m.renderOrder=5;SUN.g.add(m);SSTR.list.push(m);}
-  SSTR.list.forEach((m,i)=>{const q=S0[i];if(!q){m.visible=false;return;}const [x,y,z,w]=q;let lit=0,ang=0,sv=0;
-    for(let k=0;k<SUN.s.length;k++){const U=SUNU.uB.value[k],cx=U.x+U.z*(U.y-y),hw=U.w*(1+0.35*(U.y-y)/Math.max(0.1,U.y-B.floor)),d=Math.abs(x-cx),v=(1-clamp((d-hw*0.35)/(hw*0.5)))*SUNU.uK.value[k];if(v>0){sv+=v;ang+=v*Math.atan(U.z);}if(v>lit)lit=v;}if(sv>0)ang/=sv;m.userData.a=m.userData.a==null?ang:m.userData.a+(ang-m.userData.a)*0.08;ang=m.userData.a;
+  SSTR.list.forEach((m,i)=>{const q=S0[i];if(!q){m.visible=false;return;}const [x,y,z,w]=q;let lit=0,ang=0;
+    for(let k=0;k<SUN.s.length;k++){const U=SUNU.uB.value[k],cx=U.x+U.z*(U.y-y),hw=U.w*(1+0.35*(U.y-y)/Math.max(0.1,U.y-B.floor)),d=Math.abs(x-cx),v=(1-clamp((d-hw*0.35)/(hw*0.5)))*SUNU.uK.value[k];if(v>lit){lit=v;ang=Math.atan(U.z);}}
     m.visible=lit>0.03;if(!m.visible)return;const len=Math.max(0.1,(y-B.floor-0.06)/Math.cos(ang));m.scale.set(w*1.1,len,1);m.rotation.set(0,0,ang);m.position.set(x,y,z-0.02);m.material.opacity=A*0.24*lit;});}
 function rayTex(){const W=64,Hh=256,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),im=x.createImageData(W,Hh);
   // a clear beam: an even body with a soft but defined edge, faint lengthwise streaks, strongest near the top and still glowing when it reaches the floor
