@@ -1083,8 +1083,6 @@ const snd={ctx:null,
 
 /* ================= three setup ================= */
 const cv=$('#c');
-// surface textures that are always on: metal, wood grain, leaf grain, plant bases in the sand, stone
-const FXP=new Set(['metal','wood','grain','base','stone']);
 const LOWRES=0.8; // render below screen resolution for a soft, low-res look
 let RES=LOWRES;const resFor=()=>Math.min(LOWRES,Math.sqrt(1.0e6/Math.max(1,innerWidth*innerHeight)))*RES/LOWRES;
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -1126,35 +1124,9 @@ function roomLitPatch(sh,withSun){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=R
   sh.vertexShader='varying vec3 vRN;varying vec3 vRP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;vRP=(modelMatrix*vec4(transformed,1.0)).xyz;');
   sh.fragmentShader='uniform vec3 uSun;uniform vec3 uDim;uniform vec4 uRL;uniform float uRLon;uniform float uShd;varying vec3 vRN;varying vec3 vRP;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',(withSun?'gl_FragColor.rgb*=uSun*uDim;':'gl_FragColor.rgb*=uDim;')+(withSun||SHADEP?ROOM_LIT:'')+'\n#include <tonemapping_fragment>');}
 function shadeRoomPatch(sh){roomLitPatch(sh,true);}
-// surface textures: small patterns worked out from where the pixel is in the tank
-const FX_GLSL=`float fxH(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-float fxN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fxH(i),fxH(i+vec3(1,0,0)),f.x),mix(fxH(i+vec3(0,1,0)),fxH(i+vec3(1,1,0)),f.x),f.y),mix(mix(fxH(i+vec3(0,0,1)),fxH(i+vec3(1,0,1)),f.x),mix(fxH(i+vec3(0,1,1)),fxH(i+vec3(1,1,1)),f.x),f.y),f.z);}
-`;
-const FX_FRAG=(FXP.has('metal')||FXP.has('wood')?`
-#ifdef FURN
-{vec3 c=gl_FragColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=mx>0.001?(mx-mn)/mx:0.;vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);vec3 V=normalize(cameraPosition-vSunP);
-`+(FXP.has('metal')?`  if(c.r>c.g&&c.g>c.b&&sat>0.28&&sat<0.75&&mx>0.5||(sat<0.08&&mx>0.55&&mx<0.82)){/* metal: a bright streak where the light glances off, darker where it faces away */
-    vec3 H=normalize(uKL+V);float sp=pow(max(dot(sn,H),0.),60.),band=0.5+0.5*sin(dot(reflect(-V,sn),vec3(0.,6.,0.)));gl_FragColor.rgb=c*(0.62+0.6*band)+vec3(sp*0.8)+pow(1.-max(dot(sn,V),0.),2.)*c*0.3;}
-`:'')+(FXP.has('wood')?`  if(c.r>c.g&&c.g>=c.b&&sat>0.25&&mx>0.12&&mx<0.6){/* wood: long grain lines with knots, running along the piece */
-    float g=fxN(vec3(vSunP.x*8.,vSunP.y*50.,vSunP.z*8.))*0.6+fxN(vSunP*vec3(25.,120.,25.))*0.4,ring=0.5+0.5*sin((vSunP.x+vSunP.z)*70.+g*9.);gl_FragColor.rgb=c*(0.7+0.45*ring*(0.4+g*0.6)+0.08*fxN(vSunP*120.));}
-`:'')+`}
-#endif
-`:'')+(FXP.has('grain')?`
-#if defined(PLANTSH)||defined(PLANTFX)
-{/* leaf grain: fine veins running the length of each blade */float v=fxN(vec3(vSunP.x*90.,vSunP.y*4.,vSunP.z*90.)),w=fxN(vec3(vSunP.x*150.,vSunP.y*10.,vSunP.z*150.));gl_FragColor.rgb*=0.74+0.26*smoothstep(0.2,0.8,v)+0.1*(w-0.5);}
-#endif
-`:'')+(FXP.has('base')?`
-#if defined(PLANTSH)||defined(PLANTFX)
-{/* where a plant meets the sand: the base is darker and dusted with sand */float hb=vSunP.y-uNF;gl_FragColor.rgb=mix(vec3(0.9,0.89,0.86),gl_FragColor.rgb*mix(0.42,1.,smoothstep(0.02,0.38,hb)),smoothstep(0.01,0.09,hb+0.03*fxN(vSunP*60.)));}
-#endif
-`:'')+(FXP.has('stone')?`
-#ifdef STONE
-{/* stone: mottled patches, fine grain and a few dark and light flecks */float m=fxN(vSunP*9.)*0.6+fxN(vSunP*24.)*0.4,gr=fxN(vSunP*90.),fl=fxH(floor(vSunP*140.));gl_FragColor.rgb*=0.84+0.26*m+0.08*(gr-0.5);if(fl>0.993)gl_FragColor.rgb*=0.6;else if(fl<0.006)gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.),0.4);}
-#endif
-`:'');
 function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU,SHDU);
   sh.vertexShader='varying vec3 vSunP;varying vec3 vSunN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSunP=(modelMatrix*vec4(transformed,1.0)).xyz;vSunN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader='uniform float uShd;uniform vec3 uKL;\n'+FX_GLSL+SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',FX_FRAG+`if(uShd>0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 L1=uKL;
+  sh.fragmentShader='uniform float uShd;uniform vec3 uKL;\n'+SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`if(uShd>0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 L1=uKL;
    #ifdef PLANTSH
    float nd=clamp((dot(sn,L1)+0.45)/1.45,0.,1.);
    #else
@@ -1201,11 +1173,10 @@ function softGrad(col){let g='radial-gradient(circle';for(let k=0;k<=10;k++){con
 function flatMat(o){o=Object.assign({},o);['roughness','metalness','envMap','envMapIntensity','bumpMap','bumpScale','emissive'].forEach(k=>delete o[k]);const m=new THREE.MeshBasicMaterial(o);m.onBeforeCompile=sunPatch;return m;}
 const FISH_COL=0xff7a3c,FIN_COL=0xff8d4f;
 const MAT=flatMat({vertexColors:true});
-const STONEMAT=FXP.has('stone')?(()=>{const m=flatMat({vertexColors:true});m.defines={STONE:''};return m;})():MAT;
 const MAT_FISH=flatMat({color:FISH_COL});
 const MAT_FIN=flatMat({color:FIN_COL,side:THREE.DoubleSide});
 MAT_FISH.defines={FISHLIT:''};MAT_FIN.defines={FISHLIT:''};
-const MAT_PLANT=flatMat({color:0xb9b9b9,side:THREE.DoubleSide,vertexColors:true});if(FXP.has('grain')||FXP.has('base'))MAT_PLANT.defines={PLANTFX:''};
+const MAT_PLANT=flatMat({color:0xb9b9b9,side:THREE.DoubleSide,vertexColors:true});
 
 const EYE_IRIS=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
   const g=x.createRadialGradient(128,128,58,128,128,128);g.addColorStop(0,'rgba(120,96,60,1)');g.addColorStop(0.14,'rgba(214,196,160,1)');g.addColorStop(0.45,'rgba(240,230,206,1)');g.addColorStop(0.7,'rgba(228,196,140,1)');g.addColorStop(0.86,'rgba(214,120,44,0.85)');g.addColorStop(1,'rgba(240,128,28,0)');
@@ -1653,7 +1624,7 @@ function stoneGeo(r,seed,rough,flat){const g=new THREE.IcosahedronGeometry(1,rou
 const STV=[[1,1,1],[1,1,1],[1.05,1.01,0.94],[0.95,0.99,1.05],[1.06,1.03,0.92],[0.9,0.9,0.9],[1.03,0.97,0.97],[0.97,1.02,0.98]];function stoneCast(){return STV[Math.floor(Math.random()*STV.length)];}
 const pebbleCol=new THREE.Color();
 function addPebble(e,x,y,z,r,flat,shade,inPile,drop){const g=stoneGeo(r,(x*13+z*7)%9,false,flat),tv=stoneCast();tint(g,()=>pebbleCol.setRGB(shade*tv[0],shade*tv[1],shade*tv[2]));
-  const m=new THREE.Mesh(g,STONEMAT);m.position.set(x,drop?y+0.7:y,z);m.rotation.y=(x*31)%6;e.add(m);
+  const m=new THREE.Mesh(g,MAT);m.position.set(x,drop?y+0.7:y,z);m.rotation.y=(x*31)%6;e.add(m);
   const pb={m,r,flat,shade,rest:y,inPile,state:drop?'fall':'floor',vy:0,target:drop?new V3(x,y,z):null};if(drop)pb.target=new V3(x,y,z);PEBBLES.push(pb);return pb;}
 function serializeTank(){if(!save||!save.tank||!B.x||!ENV)return;const F=B.floor;
   save.tank.pebbles=PEBBLES.filter(p=>p.state!=='carried').map(p=>{const m=p.m.position,y=p.state==='fall'&&p.target?p.target.y:m.y;
@@ -1987,8 +1958,6 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
     const it=g.userData.item;if(sup&&sup.userData.item){it.on=sup.userData.item.id;it.ox=+(g.position.x-sup.position.x).toFixed(3);}else{delete it.on;delete it.ox;}}}
 // where an item sits across the tank: on top of another, it keeps its spot along that one; otherwise its own place, eased in on narrow screens
 function itemX(it,items,n){const p=it.on&&(n||0)<4&&items.find(x=>x.id===it.on&&x!==it);return p&&typeof it.ox==='number'?itemX(p,items,(n||0)+1)+it.ox:mapX(it.x);}
-function fxFurn(){if(!(FXP.has('metal')||FXP.has('wood')))return;for(const o of ITEMS_ON||[])o.traverse(m=>{if(m.isMesh&&m.material&&!m.material.userData.fxF&&m.material.onBeforeCompile===sunPatch){m.material=m.material.clone();m.material.onBeforeCompile=sunPatch;m.material.defines=Object.assign({},m.material.defines,{FURN:''});m.material.userData.fxF=1;m.material.needsUpdate=true;}});}
-setInterval(()=>{try{fxFurn();}catch(e){}},1500);
 function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}applyTankCols();computeObst();applyLook();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;}}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
 let BIGROCKS=[],OBST=[],OBSTM=[];const _snRay=new THREE.Raycaster();const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
@@ -2041,11 +2010,11 @@ function buildEnv(){
   const sand=new THREE.Mesh(sg,MAT);sand.position.set(0,F,1.2);e.add(sand);addCaustics(sand,span*2,3.4);
   // stones: smooth river pebbles, rough chips and a few large rocks
   // the scattered background stones are remembered (save.tank.deco) so they stay put and can be removed in edit mode
-  const addDeco=q=>{const [xn,z,r,flat,rough,seed,rot]=q,s=new THREE.Mesh(stoneGeo(r,seed,!!rough,flat),STONEMAT);s.position.set(xn*B.x,F+r*flat*0.35,z);s.rotation.y=rot;e.add(s);DECOS.push({m:s,q,r});};
+  const addDeco=q=>{const [xn,z,r,flat,rough,seed,rot]=q,s=new THREE.Mesh(stoneGeo(r,seed,!!rough,flat),MAT);s.position.set(xn*B.x,F+r*flat*0.35,z);s.rotation.y=rot;e.add(s);DECOS.push({m:s,q,r});};
   if(save.tank.deco)save.tank.deco.forEach(addDeco);
   else{const deco=[];
     for(let i=0;i<85;i++){const rough=Math.random()<0.3,r=rough?rnd(0.04,0.08):rnd(0.05,0.13),flat=rnd(0.45,0.7),seed=+rnd(0,9).toFixed(2),x=rnd(-span,span),z=rnd(-1.5,0.9),rot=+rnd(0,6).toFixed(2);
-      if(!rough&&r<0.1&&Math.abs(x)<B.x*0.95&&z>-1.3&&z<0.6){if(!save.tank.pebbles){const s=new THREE.Mesh(stoneGeo(r,seed,false,flat),STONEMAT);s.position.set(x,F+r*flat*0.35,z);s.rotation.y=rot;e.add(s);
+      if(!rough&&r<0.1&&Math.abs(x)<B.x*0.95&&z>-1.3&&z<0.6){if(!save.tank.pebbles){const s=new THREE.Mesh(stoneGeo(r,seed,false,flat),MAT);s.position.set(x,F+r*flat*0.35,z);s.rotation.y=rot;e.add(s);
           PEBBLES.push({m:s,r,flat,shade:+s.geometry.attributes.color.getX(0).toFixed(2),rest:F+r*flat*0.35,inPile:false,state:'floor',vy:0});}continue;}
       const q=[+(x/B.x).toFixed(3),+z.toFixed(3),+r.toFixed(3),+flat.toFixed(2),rough?1:0,seed,rot];deco.push(q);addDeco(q);}
     save.tank.deco=deco;}
@@ -2058,19 +2027,20 @@ function buildEnv(){
   if(PILE.n){let sx=0,sz=0;for(const p of PEBBLES)if(p.inPile){sx+=p.m.position.x;sz+=p.m.position.z;}PILE.x=sx/PILE.n;PILE.z=sz/PILE.n;}// keep growing an existing heap where it is
   ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(decoScale(def,g));g.position.set(itemX(it,save.tank.items||[]),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);if(def.furn)g.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(shadeMat);});}
   {const bm=toyMesh(toyKind());bm.position.set(B.x*0.25,F+0.1,-0.1);e.add(bm);BALL={m:bm,pos:bm.position,vel:new V3(),r:0.1,floor:F+0.1};}
-  BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),STONEMAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
+  BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
   // each plant gets its own slight cast inside the chosen plant colour (a touch warmer, cooler, yellower or deeper), so a bed of them isn't one flat tone
   const PV=[[1,1,1],[1.05,1.02,0.93],[0.95,1.01,1.05],[1.06,1.05,0.9],[0.9,0.93,0.9],[1.03,0.98,0.99],[0.97,1.04,0.97]],pv=()=>PV[Math.floor(Math.random()*PV.length)];
   // ribbon grass (vallisneria) in clusters
   const hmax=Math.min(2.6,B.surf-F-0.3);
   [[-B.x*0.85,-0.8,7],[-B.x*0.45,-1.15,5],[B.x*0.35,-1.05,6],[B.x*0.9,-0.95,8]].forEach(([cx,cz,n])=>{for(let i=0;i<n;i++){
     const H=rnd(0.55,1)*hmax,w=rnd(0.035,0.06),tw=rnd(-1.5,1.5),lean=rnd(-0.35,0.35),seg=24;
-    const g=finGeo(seg,2,(u,v)=>{const a=tw*u,ww=w*(1-0.75*u)*(v*2-1),cr=(1-Math.abs(v*2-1))*w*(1-0.75*u)*0.45;return [Math.cos(a)*ww-Math.sin(a)*cr+lean*u*u*H*0.3,u*H,Math.sin(a)*ww+Math.cos(a)*cr,u];},()=>[1,1,1,1]);
+    /* blades keep their width most of the way up, then narrow to a sharp point */const tp=u=>(1-0.45*u)*Math.sqrt(Math.max(0,1-Math.pow(u,3)));
+    const g=finGeo(seg,2,(u,v)=>{const a=tw*u,ww=w*tp(u)*(v*2-1),cr=(1-Math.abs(v*2-1))*w*tp(u)*0.45;return [Math.cos(a)*ww-Math.sin(a)*cr+lean*u*u*H*0.3,u*H,Math.sin(a)*ww+Math.cos(a)*cr,u];},()=>[1,1,1,1]);
     g.deleteAttribute('color');const cols=new Float32Array(g.attributes.position.count*3),tv=pv();for(let k=0;k<cols.length/3;k++){const u=Math.floor(k/3)/seg,mid=k%3===1,t=lerp(0.8,1.1,Math.pow(u,0.8))*(mid?0.92:1);cols[k*3]=tv[0]*t;cols[k*3+1]=tv[1]*t;cols[k*3+2]=tv[2]*t;}
     g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.userData.base0=g.attributes.position.array.slice();
     const m=new THREE.Mesh(g,MAT_PLANT);m.position.set(cx+rnd(-0.18,0.18),F,cz+rnd(-0.15,0.15));m.rotation.y=rnd(0,6);e.add(m);ribbons.push({g,m,ph:rnd(0,6),H,p:0,pv:0});}});
   // feathery hornwort: tapered stems with soft oval leaves, filled flat like the fish and stones
-  const MAT_FERN=flatMat({vertexColors:true,side:THREE.DoubleSide});MAT_FERN.userData.plant=1;if(FXP.has('grain')||FXP.has('base'))MAT_FERN.defines={PLANTFX:''};
+  const MAT_FERN=flatMat({vertexColors:true,side:THREE.DoubleSide});MAT_FERN.userData.plant=1;
   [[-B.x*0.2,-1.3],[B.x*0.7,-1.35],[-B.x*0.95,-1.25]].forEach(([cx,cz])=>{const grp=new THREE.Group(),P=[],C=[],Hm=hmax*0.85,tv=pv();
     const tri=(a,b,c)=>{for(const q of [a,b,c]){P.push(q.x,q.y,q.z);const g=lerp(0.56,0.74,clamp(q.y/Hm));C.push(g*tv[0],g*tv[1],g*tv[2]);}};
     for(let st=0;st<3;st++){const H=rnd(0.6,1)*Hm,bend=rnd(-0.25,0.25),ox=rnd(-0.12,0.12),zz=st*0.004;
