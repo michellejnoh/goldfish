@@ -1111,22 +1111,40 @@ float sunMask(vec3 p){float m=0.;
   for(int i=0;i<6;i++){vec4 b=uB[i];float cx=b.x+b.z*(b.y-p.y);float hw=b.w*(1.+0.35*clamp((b.y-p.y)/uL,0.,1.));
     float hf=hw*(1.+0.55*low);float dx=(p.x+wob*low-cx)/max(hf,0.001),dz=(p.z-uZ[i]-0.35)/(hf*2.6+0.8);float d=sqrt(dx*dx+dz*dz*low*(1.+wob*0.8));
     m=max(m,(1.-smoothstep(mix(0.3,0.05,low),mix(1.2,1.7,low),d))*uK[i]);}return m;}`;
+// every surface is shaded by the light that reaches it - the light over the tank (or the window in the room), the mood lamp at night,
+// and the crystals' and lanterns' own glow - by which way the surface faces and how far it is from each light
+const SHADEP=true;const SHDU={uShd:{value:1}};
 const GLOWU={uGP:{value:Array.from({length:10},()=>new THREE.Vector4(0,-99,0,0.5))},uGC:{value:Array.from({length:10},()=>new THREE.Vector3())}};
 // light and shade by face: each side of a piece of furniture (or of the room) is lighter or darker depending on which way it faces
 function shadeMat(m){if(!m||m.userData.shaded||m.vertexColors||m.map)return;m.userData.shaded=1;m.defines=Object.assign({},m.defines,{SHADE:''});m.needsUpdate=true;}
-function shadeRoomPatch(sh){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=ROOMU.uDim;sh.vertexShader='varying vec3 vRN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader='uniform vec3 uSun;uniform vec3 uDim;varying vec3 vRN;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=uSun*uDim;{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}\n#include <tonemapping_fragment>');}
-function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU);
+const ROOM_LIT=`{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;float f;
+  if(uShd>0.5){f=0.6+0.46*max(0.,dot(sn,normalize(vec3(-0.45,0.8,0.4))))+0.04*sn.y;vec3 dl=uRL.xyz-vRP;float dd=max(length(dl),0.001);f+=uRLon*exp(-dd*dd/(uRL.w*uRL.w))*0.9*max(dot(sn,dl/dd),0.);}
+  else f=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;gl_FragColor.rgb*=f;}`;
+function roomLitPatch(sh,withSun){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=ROOMU.uDim;sh.uniforms.uRL=ROOMU.uRL;sh.uniforms.uRLon=ROOMU.uRLon;sh.uniforms.uShd=ROOMU.uShd;
+  sh.vertexShader='varying vec3 vRN;varying vec3 vRP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;vRP=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader='uniform vec3 uSun;uniform vec3 uDim;uniform vec4 uRL;uniform float uRLon;uniform float uShd;varying vec3 vRN;varying vec3 vRP;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',(withSun?'gl_FragColor.rgb*=uSun*uDim;':'gl_FragColor.rgb*=uDim;')+(withSun||SHADEP?ROOM_LIT:'')+'\n#include <tonemapping_fragment>');}
+function shadeRoomPatch(sh){roomLitPatch(sh,true);}
+function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU,SHDU);
   sh.vertexShader='varying vec3 vSunP;varying vec3 vSunN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSunP=(modelMatrix*vec4(transformed,1.0)).xyz;vSunN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader=SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`/* rim light: edges facing away from the camera catch a little light (cool moonlight at night); contact shade: sides close to the sand are a touch darker */
+  sh.fragmentShader='uniform float uShd;\n'+SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`if(uShd>0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 L1=normalize(vec3(-0.35,0.85,0.4));
+   #ifdef PLANTSH
+   float nd=clamp((dot(sn,L1)+0.45)/1.45,0.,1.);
+   #else
+   float nd=max(dot(sn,L1),0.);
+   #endif
+   float f=mix(0.64,0.74,uN)+mix(0.44,0.2,uN)*nd+0.05*sn.y;
+   vec3 dl=uNL.xyz-vSunP;float dd=max(length(dl),0.001);f+=uLm*exp(-dd*dd/(uNL.w*uNL.w))*0.6*max(dot(sn,dl/dd),0.);
+   for(int i=0;i<10;i++){vec3 gd=uGP[i].xyz-vSunP;float q=dot(gd,gd)/(uGP[i].w*uGP[i].w);f+=dot(uGC[i],vec3(0.333))*exp(-q)*0.7*max(dot(sn,normalize(gd)),0.);}
+   gl_FragColor.rgb=min(gl_FragColor.rgb*f,vec3(1.));}
+/* rim light: edges facing away from the camera catch a little light (cool moonlight at night); contact shade: sides close to the sand are a touch darker */
 {vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 V=normalize(cameraPosition-vSunP);float fr=pow(1.-clamp(dot(sn,V),0.,1.),3.);
    float ao=mix(1.,mix(0.8,1.,smoothstep(0.,0.3,vSunP.y)),1.-clamp(sn.y,0.,1.));gl_FragColor.rgb=min(gl_FragColor.rgb*ao+fr*mix(vec3(0.07,0.08,0.09),vec3(0.10,0.14,0.24),uN),vec3(1.));}
 #ifdef PLANTSH
-  {vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;float wrap=clamp((dot(sn,normalize(vec3(-0.45,0.8,0.4)))+0.5)/1.5,0.,1.);
+  if(uShd<0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;float wrap=clamp((dot(sn,normalize(vec3(-0.45,0.8,0.4)))+0.5)/1.5,0.,1.);
    vec3 V=normalize(cameraPosition-vSunP);float rim=pow(1.-clamp(abs(dot(sn,V)),0.,1.),3.);gl_FragColor.rgb=gl_FragColor.rgb*(0.86+0.2*wrap)+rim*0.05*vec3(0.88,0.95,1.);}
 #endif
 #ifdef SHADE
-  {vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.7+0.3*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}
+  if(uShd<0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.7+0.3*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}
 #endif
 if(uA>0.001){vec3 n=vSunN;float up=dot(n,n)>0.0001?normalize(n).y:1.;float m=sunMask(vSunP)*uA;
    float c1=texture2D(uCaus,vSunP.xz*0.55+uCo.xy).a,c2=texture2D(uCaus,vSunP.xz*0.43+uCo.zw).a,cau=sqrt(c1*c2)*1.3;
@@ -5502,7 +5520,7 @@ function buildRoom(F,W,y0,yG,z0,z1){
       const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),color:0xffeccc,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));glow.position.y=12;glow.scale.set(34,34,1);glow.material.map=softGlowTex();lp.add(glow);
       const pc=document.createElement('canvas');pc.width=pc.height=128;{const x=pc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(0.4,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);}
       const pool=new THREE.Mesh(new THREE.PlaneGeometry(46,46),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(pc),color:0xffeccc,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));pool.rotation.x=-Math.PI/2;pool.position.y=0.15;lp.add(pool);
-      shade.material.userData.keep=bulb.material.userData.keep=1;TV.lamp={shade:shade.material,glow:glow.material,pool:pool.material};nightTick.lc=null;}
+      shade.material.userData.keep=bulb.material.userData.keep=1;TV.lamp={shade:shade.material,glow:glow.material,pool:pool.material,obj:bulb};nightTick.lc=null;}
     cyl(t,3.5,3.5,8,0xd4d4d4,TW/2-6,TH+4,TD/2-7);cyl(t,3.7,3.7,1.6,0x8a8a8a,TW/2-6,TH+8.6,TD/2-7);
     const nh=cyl(t,0.4,0.4,26,0x7d7d7d,-TW/2+5,TH+0.6,-2,8);nh.rotation.x=Math.PI/2;const nr=mk(new THREE.TorusGeometry(4,0.35,6,24),0x7d7d7d,t,-TW/2+5,TH+0.6,13);nr.rotation.x=Math.PI/2;
     const RK=roomOf().rug||'shag',rug=tex(512,384,(x,w,h)=>rugDraw(x,w,h,RK));RD_H.rug=rug;RD_H.rk=RK;
@@ -5833,9 +5851,9 @@ cyl(w,0.6,0.6,1.5,0x777777,42,196,1.8,8).rotation.x=Math.PI/2;}
    root.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms){if(!m||lit.has(m)||m.isShaderMaterial||m.blending===THREE.AdditiveBlending||m.onBeforeCompile===shadeRoomPatch||m.userData.dimmed)continue;
      m.userData.dimmed=1;m.onBeforeCompile=dimPatch;m.customProgramCacheKey=()=>'dim';m.needsUpdate=true;}});}
   root.traverse(o=>{o.userData.room=1;});const g=new THREE.Group();g.add(root);g.userData.room=1;TV.walls=walls;return g;}
-const ROOMU={uSun:{value:new THREE.Color(1,1,1)},uDim:{value:new THREE.Color(1,1,1)}};
+const ROOMU={uSun:{value:new THREE.Color(1,1,1)},uDim:{value:new THREE.Color(1,1,1)},uRL:{value:new THREE.Vector4(0,-999,0,1)},uRLon:{value:0},uShd:SHDU.uShd};
 // night: the whole room (walls, floor, every object) dims to a cool blue-grey; lamps, their glow and the light beams stay as they are
-function dimPatch(sh){sh.uniforms.uDim=ROOMU.uDim;sh.fragmentShader='uniform vec3 uDim;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=uDim;\n#include <tonemapping_fragment>');}
+function dimPatch(sh){roomLitPatch(sh,false);}
 function roomSun(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,day=clamp((h-6)/12),alt=Math.max(0,Math.sin(Math.PI*day)),n=1-nightAmt(),I=Math.pow(alt,0.6)*n;
   const side=(day-0.5)*2,th=0.28+0.95*alt,sx=-side*0.55,sy=Math.sin(th),sz=Math.cos(th);// morning light from the left, evening from the right; lower sun reaches deeper
   if(TV.shaft){const [wx,wy,ww,wh,wz]=TV.shaft.win,{hx,hz}=TV.shaft,P=TV.shaft.m.geometry.attributes.position,c=[[wx-ww,wy+wh],[wx+ww,wy+wh],[wx+ww,wy-wh],[wx-ww,wy-wh]];
@@ -5962,6 +5980,7 @@ function nightTick(dt){const lampW=TV.t>0.02?0:!$('#lampMenu').hidden?1:lightsOf
   {const L=LAMPS[VISIT?VISIT.lamp:save&&save.lamp]||LAMPS.warm;if(nightTick.lc!==L){nightTick.lc=L;if(TV.lamp)TV.lamp.c=L.c.split(',').map(Number);NIGHTU.uLC.value.set(...L.t);document.documentElement.style.setProperty('--lampc',L.c);}}NIGHTU.uN.value=damp(NIGHTU.uN.value,want,1.2,dt);
   const N=NIGHTU.uN.value;NIGHTU.uNF.value=B.floor;
   // the lamp in the room is only on at night (9 pm to 5 am); by day its shade is a plain pale grey
+  if(TV.lamp&&TV.lamp.obj){const on=nightAmt();TV.lamp.obj.updateMatrixWorld();const wp=TV.lamp.obj.getWorldPosition(new V3());ROOMU.uRL.value.set(wp.x,wp.y,wp.z,60);ROOMU.uRLon.value=on;}
   if(TV.lamp&&TV.lamp.c){const on=nightAmt(),[r,g,b]=TV.lamp.c;TV.lamp.shade.color.setRGB(lerp(0.86,r/255,on),lerp(0.86,g/255,on),lerp(0.86,b/255,on));TV.lamp.glow.color.setRGB(r/255,g/255,b/255);TV.lamp.glow.opacity=0.55*on;if(TV.lamp.pool){TV.lamp.pool.color.setRGB(r/255,g/255,b/255);TV.lamp.pool.opacity=0.6*on;}
     if(TV.flamp){const k=0.25+0.75*on;TV.flamp.shade.color.setRGB(lerp(1,r/255,k),lerp(1,g/255,k),lerp(1,b/255,k));TV.flamp.glow.color.setRGB(r/255,g/255,b/255);TV.flamp.glow.opacity=0.45*on;}}
   if(TV.beams)roomSun();
