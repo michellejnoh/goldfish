@@ -1587,7 +1587,7 @@ let TANK_HW=2.4,PAN=0;
 const panLim=()=>Math.max(0,B.hw-(B.vw||B.hw)),viewX=()=>{const l=panLim();if(l<0.01)return [-B.x,B.x];const m=Math.max(0.2,(B.vw||B.hw)-0.35);return [Math.max(-B.x,PAN-m),Math.min(B.x,PAN+m)];};
 function onSand(e){const v=new V3(PAN,B.floor+0.22,0).project(camera);return e.clientY>(1-v.y)/2*innerHeight;}/* a finger on the sand strip slides the view; in the water it leads the fish */
 function fit(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(resFor());renderer.setSize(w,h,false);camera.aspect=w/h;
-  const t=Math.tan(camera.fov*Math.PI/360),wide=camera.aspect>=1,d=wide?5.6/2/t:Math.max(3.8/2/t,3.4/2/(t*camera.aspect));/* computers: as tall a water column as a phone shows, so fish and plants sit at the phone's size */
+  const t=Math.tan(camera.fov*Math.PI/360),wide=camera.aspect>=1,d=wide?5.0/2/t:Math.max(3.8/2/t,3.4/2/(t*camera.aspect));/* computers: as tall a water column as a phone shows, so fish and plants sit at the phone's size */
   camBase.copy(camLook).addScaledVector(DIR,d);camera.position.copy(camBase);camera.lookAt(camLook);camera.updateProjectionMatrix();
   const hh=t*d,hw=hh*camera.aspect,px=2*hh/h;
   // one tank for every screen: the same width on a phone as on a laptop. A narrow screen shows a slice of it and follows the fish sideways
