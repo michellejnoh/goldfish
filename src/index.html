@@ -1113,7 +1113,7 @@ float sunMask(vec3 p){float m=0.;
     m=max(m,(1.-smoothstep(mix(0.3,0.05,low),mix(1.2,1.7,low),d))*uK[i]);}return m;}`;
 // every surface is shaded by the light that reaches it - the light over the tank (or the window in the room), the mood lamp at night,
 // and the crystals' and lanterns' own glow - by which way the surface faces and how far it is from each light
-const SHADEP=true;const SHDU={uShd:{value:1}};
+const SHADEP=true;const SHDU={uShd:{value:1},uKL:{value:new THREE.Vector3(-0.35,0.85,0.4).normalize()}};
 const GLOWU={uGP:{value:Array.from({length:10},()=>new THREE.Vector4(0,-99,0,0.5))},uGC:{value:Array.from({length:10},()=>new THREE.Vector3())}};
 // light and shade by face: each side of a piece of furniture (or of the room) is lighter or darker depending on which way it faces
 function shadeMat(m){if(!m||m.userData.shaded||m.vertexColors||m.map)return;m.userData.shaded=1;m.defines=Object.assign({},m.defines,{SHADE:''});m.needsUpdate=true;}
@@ -1126,13 +1126,14 @@ function roomLitPatch(sh,withSun){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=R
 function shadeRoomPatch(sh){roomLitPatch(sh,true);}
 function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU,SHDU);
   sh.vertexShader='varying vec3 vSunP;varying vec3 vSunN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSunP=(modelMatrix*vec4(transformed,1.0)).xyz;vSunN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader='uniform float uShd;\n'+SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`if(uShd>0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 L1=normalize(vec3(-0.35,0.85,0.4));
+  sh.fragmentShader='uniform float uShd;uniform vec3 uKL;\n'+SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`if(uShd>0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 L1=uKL;
    #ifdef PLANTSH
    float nd=clamp((dot(sn,L1)+0.45)/1.45,0.,1.);
    #else
    float nd=max(dot(sn,L1),0.);
    #endif
-   float f=mix(0.64,0.74,uN)+mix(0.44,0.2,uN)*nd+0.05*sn.y;
+   /* the light from above is as strong as the sunbeams you can see: bright midday beams give clear light and shade, dawn, dusk and dark water only a soft hint */
+   float kd=mix(0.12,0.44,clamp(uA*1.25,0.,1.))*mix(1.,0.5,uN);float f=1.02-kd*0.85+kd*nd+0.04*sn.y;
    vec3 dl=uNL.xyz-vSunP;float dd=max(length(dl),0.001);f+=uLm*exp(-dd*dd/(uNL.w*uNL.w))*0.6*max(dot(sn,dl/dd),0.);
    for(int i=0;i<10;i++){vec3 gd=uGP[i].xyz-vSunP;float q=dot(gd,gd)/(uGP[i].w*uGP[i].w);f+=dot(uGC[i],vec3(0.333))*exp(-q)*0.7*max(dot(sn,normalize(gd)),0.);}
    gl_FragColor.rgb=min(gl_FragColor.rgb*f,vec3(1.));}
@@ -5919,6 +5920,17 @@ $('#tvIn').onclick=()=>tvZoom(TV.zoom/1.35);$('#tvOut').onclick=()=>tvZoom(TV.zo
    to the right in the evening). A few broad beams come down through the water, the tank around them dims a little so they stand out, each beam
    lights a pool on the sand, a moving web of light plays over the floor, and specks glint in the beams. */
 let SUN=null;
+/* shadow streaks: where a beam of light passes a rock, a piece of furniture or the fish, a faint darker band runs on below it along the beam */
+let SSTR=null;
+function shadowStreaks(A,top,srcX,srcH){if(!SSTR){const c=document.createElement('canvas');c.width=32;c.height=128;const x=c.getContext('2d'),im=x.createImageData(32,128);/* soft on every side: fades out at the sides and towards the far end */for(let j=0;j<128;j++)for(let i=0;i<32;i++){const u=(i+0.5)/32-0.5,v=j/127,a=Math.exp(-u*u*14)*Math.min(1,v/0.08)*Math.pow(1-v,1.4),o=(j*32+i)*4;im.data[o]=im.data[o+1]=im.data[o+2]=Math.round(a*255);im.data[o+3]=255;}x.putImageData(im,0,0);
+    const sg=new THREE.PlaneGeometry(1,1).translate(0,-0.5,0),tx=new THREE.CanvasTexture(c);SSTR={geo:sg,tex:tx,list:[]};}
+  const S0=[];if(A>0.02){if(R&&R.g&&R.g.visible){const h=headWorld();S0.push([h.x,h.y-0.05,h.z,0.22]);}
+    for(const o of BIGROCKS){S0.push([o.position.x,o.position.y+0.12,o.position.z,0.5]);}
+    for(const o of (ITEMS_ON||[])){if(!o.visible)continue;const b=_bx.setFromObject(o),c=b.getCenter(_v);S0.push([c.x,b.max.y*0.6+c.y*0.4,c.z,Math.min(0.7,b.max.x-b.min.x)]);}}
+  while(SSTR.list.length<S0.length){const m=new THREE.Mesh(SSTR.geo,new THREE.MeshBasicMaterial({color:0x56606c,alphaMap:SSTR.tex,transparent:true,opacity:0,depthWrite:false,fog:false}));m.renderOrder=5;SUN.g.add(m);SSTR.list.push(m);}
+  SSTR.list.forEach((m,i)=>{const q=S0[i];if(!q){m.visible=false;return;}const [x,y,z,w]=q;let lit=0,ang=0;
+    for(let k=0;k<SUN.s.length;k++){const U=SUNU.uB.value[k],cx=U.x+U.z*(U.y-y),hw=U.w*(1+0.35*(U.y-y)/Math.max(0.1,U.y-B.floor)),d=Math.abs(x-cx),v=(1-clamp((d-hw*0.35)/(hw*0.5)))*SUNU.uK.value[k];if(v>lit){lit=v;ang=Math.atan(U.z);}}
+    m.visible=lit>0.03;if(!m.visible)return;const len=Math.max(0.1,(y-B.floor)/Math.cos(ang));m.scale.set(w*1.1,len,1);m.rotation.set(0,0,ang);m.position.set(x,y,z-0.02);m.material.opacity=A*0.24*lit;});}
 function rayTex(){const W=64,Hh=256,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),im=x.createImageData(W,Hh);
   // a clear beam: an even body with a soft but defined edge, faint lengthwise streaks, strongest near the top and still glowing when it reaches the floor
   for(let j=0;j<Hh;j++)for(let i=0;i<W;i++){const u=Math.abs((i-31.5)/32),v=j/(Hh-1),edge=1-ss(0.5,1,u),core=0.85+0.15*(1-ss(0,0.6,u)),
@@ -5960,6 +5972,7 @@ function sunTick(dt){if(!SUN){const tex=rayTex(),glow=glowTex();SUN={g:new THREE
   SUN.veil.scale.set(B.hw*2+3,H+8,1);SUN.veil.position.set(0,(B.surf+B.floor)/2,0.92);SUN.veil.material.opacity=A*0.1;
   SUN.band.scale.set(B.hw*2+3,(top-B.surf)*2.4,1);SUN.band.position.set(0,top-(top-B.surf)*1.2,0.9);SUN.band.material.opacity=A*0.14;SUN.band.material.color.setRGB(cr,cg,cb);
   SUN.dots.material.color.setRGB(cr,cg,cb);SUNU.uL.value=HT;SUNU.uF.value=B.floor;SUNU.uT.value=T;SUNU.uCol.value.setRGB(cr,cg,cb);
+  SHDU.uKL.value.set(srcX,srcH+HT*0.5,1.4).normalize();// surfaces are lit from where the beams come from
   for(let i=0;i<SUN.s.length;i++){const o=SUN.s[i];
     // the surface ripples bend each beam a little and make it swell and dim
     const topX=o.x*B.x+Math.sin(T*0.13+o.ph)*0.08,a=Math.atan2(topX-srcX,srcH)+Math.sin(T*0.23+o.ph2)*0.015,L=(HT+0.7)/Math.cos(a),flick=0.68+0.32*(0.5+0.5*Math.sin(T*0.5+o.ph))*(0.85+0.15*Math.sin(T*1.5+o.ph2));
@@ -5967,6 +5980,7 @@ function sunTick(dt){if(!SUN){const tex=rayTex(),glow=glowTex();SUN={g:new THREE
     for(const [m,op] of [[o.m,0.72],[o.f,0.08]]){m.material.color.setRGB(cr,cg,cb);m.material.opacity=A*op*o.k*flick;m.scale.set(w,L,1);m.rotation.z=a;m.position.set(topX,top,m===o.f?Math.max(0.6,o.z+0.3):o.z);}
     o.pool.visible=false;SUNU.uB.value[i].set(topX,top,Math.tan(a),w/2);SUNU.uK.value[i]=o.k*flick;SUNU.uZ.value[i]=o.z;
     o.x0=topX;o.y0=top;o.ang=a;o.L=L;o.hw=w/2;o.fl=flick;o.top=topX+Math.tan(a)*(top-B.surf);o.wid=w*1.2;}
+  try{shadowStreaks(A,top,srcX,srcH);}catch(e){}
   const p=SUN.dots.geometry.attributes.position;
   for(let i=0;i<SUN.dd.length;i++){const q=SUN.dd[i],o=SUN.s[q.b];q.y-=q.v*dt*0.3;if(q.y<0)q.y=1;const depth=(1-q.y)*H;
     p.setXYZ(i,o.top+Math.tan(o.ang)*depth+q.f*o.wid*0.7+Math.sin(T*0.3+q.ph)*0.03,B.surf-depth+Math.sin(T*0.5+q.ph)*0.02,o.z+0.05);}
