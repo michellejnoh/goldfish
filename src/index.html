@@ -1621,7 +1621,7 @@ function stoneGeo(r,seed,rough,flat){const g=new THREE.IcosahedronGeometry(1,rou
   const base=rnd(0.5,0.76);const c=new THREE.Color();
   const v=[0.62,0.7,0.78,0.85][Math.floor(Math.random()*4)],tv=stoneCast();return tint(g,()=>c.setRGB(v*tv[0],v*tv[1],v*tv[2]));}
 // like the plants, each stone gets its own slight cast inside the gravel colour: a little warmer, cooler, sandier or darker
-const STV=[[1,1,1],[1,1,1],[1.05,1.01,0.94],[0.95,0.99,1.05],[1.06,1.03,0.92],[0.9,0.9,0.9],[1.03,0.97,0.97],[0.97,1.02,0.98]];function stoneCast(){return STV[Math.floor(Math.random()*STV.length)];}
+const STV=[[1,1,1],[1,1,1],[1.02,1.005,0.98],[0.985,0.995,1.015],[1.025,1.01,0.975],[0.93,0.93,0.93],[1.01,0.995,0.99],[0.99,1.005,0.995]];/* only a faint warm or cool cast, so the stones read as one family */function stoneCast(){return STV[Math.floor(Math.random()*STV.length)];}
 const pebbleCol=new THREE.Color();
 function addPebble(e,x,y,z,r,flat,shade,inPile,drop){const g=stoneGeo(r,(x*13+z*7)%9,false,flat),tv=stoneCast();tint(g,()=>pebbleCol.setRGB(shade*tv[0],shade*tv[1],shade*tv[2]));
   const m=new THREE.Mesh(g,MAT);m.position.set(x,drop?y+0.7:y,z);m.rotation.y=(x*31)%6;e.add(m);
@@ -1745,16 +1745,16 @@ const SHOP=[
    g.add(part(BOX,RCO.marble,0,0.082,0,0.16,0.008,0.055));for(const sx of [-1,1])g.add(rcoLeg(sx*0.065,0.008,0.078,sx,0.4,RCO.gilt));
    {const c=new THREE.CatmullRomCurve3([new V3(-0.07,0.074,0.026),new V3(-0.03,0.064,0.028),new V3(0,0.07,0.029),new V3(0.03,0.064,0.028),new V3(0.07,0.074,0.026)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,0.0035,6,false),fm(RCO.gilt)));}
    const mr=new THREE.Group();mr.position.set(0,0.15,-0.02);g.add(mr);
-   {const m=new THREE.Mesh(new THREE.CircleGeometry(0.042,40),fm(RCO.glass));m.scale.set(1,1.35,1);m.material.side=THREE.DoubleSide;mr.add(m);const f=new THREE.Mesh(new THREE.TorusGeometry(0.044,0.005,8,40),fm(RCO.gilt));f.scale.set(1,1.35,1);mr.add(f);
+   {const m=new THREE.Mesh(new THREE.CircleGeometry(0.042,40),flatMat({map:mirrorTex()}));m.scale.set(1,1.35,1);m.material.side=THREE.DoubleSide;mr.add(m);const f=new THREE.Mesh(new THREE.TorusGeometry(0.044,0.005,8,40),fm(RCO.gilt));f.scale.set(1,1.35,1);mr.add(f);
     const hl=new THREE.Mesh(new THREE.CircleGeometry(0.012,16),flatMat({color:0xffffff,transparent:true,opacity:0.45}));hl.scale.set(0.5,1.6,1);hl.position.set(-0.016,0.02,0.004);hl.rotation.z=0.4;mr.add(hl);
     const sh=rcoShell(0.016);sh.position.set(0,0.062,0.002);mr.add(sh);for(const sx of [-1,1]){const sc=new THREE.Mesh(new THREE.TorusGeometry(0.008,0.002,5,14,Math.PI*1.5),fm(RCO.gilt));sc.position.set(sx*0.04,-0.052,0.002);sc.rotation.z=sx>0?0:Math.PI*0.5;mr.add(sc);}}
    g.add(part(BOX,RCO.giltD,0,0.1,-0.032,0.01,0.03,0.004));return g;}},
  {id:'girandole',sc:1.5,name:'gilt girandole',price:170,furn:'roco',glow:[1,0.92,0.78],make:()=>{const g=new THREE.Group(),G=RCO.gilt;
    {const pr=[[0,0],[0.03,0],[0.028,0.006],[0.012,0.012],[0.008,0.03],[0.012,0.045],[0.006,0.06],[0.008,0.13],[0,0.13]].map(([r,y])=>new THREE.Vector2(r,y));g.add(new THREE.Mesh(new THREE.LatheGeometry(pr,18),fm(G)));}
    for(const sx of [-1,1]){const c=new THREE.CatmullRomCurve3([new V3(0,0.11,0),new V3(sx*0.03,0.1,0),new V3(sx*0.055,0.115,0),new V3(sx*0.06,0.135,0)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,14,0.003,6,false),fm(G)));
-     g.add(part(CYL,G,sx*0.06,0.138,0,0.01,0.006,0.01));g.add(part(CYL,0xf3eee4,sx*0.06,0.16,0,0.0055,0.038,0.0055));g.add(part(SPH,0xffd98a,sx*0.06,0.184,0,0.0035,0.008,0.0035));
+     g.add(part(CYL,G,sx*0.06,0.138,0,0.01,0.006,0.01));g.add(part(CYL,0xe8d9bc,sx*0.06,0.16,0,0.0055,0.038,0.0055));g.add(part(SPH,0xffc45c,sx*0.06,0.186,0,0.0045,0.011,0.0045));
      const dp=part(SPH,0xe8eef2,sx*0.04,0.098,0,0.004,0.007,0.004);g.add(dp);}
-   g.add(part(CYL,G,0,0.134,0,0.011,0.006,0.011));g.add(part(CYL,0xf3eee4,0,0.158,0,0.0055,0.042,0.0055));g.add(part(SPH,0xffd98a,0,0.184,0,0.0035,0.008,0.0035));return g;}},
+   g.add(part(CYL,G,0,0.134,0,0.011,0.006,0.011));g.add(part(CYL,0xe8d9bc,0,0.158,0,0.0055,0.042,0.0055));g.add(part(SPH,0xffc45c,0,0.186,0,0.0045,0.011,0.0045));return g;}},
  // victorian parlour pieces: carved dark wood, buttoned velvet, brass - generic designs in the spirit of the era
  {id:'chaise',sc:1.5,name:'velvet chaise',price:220,furn:'vic',make:()=>{const g=new THREE.Group();
    g.add(part(BOX,VIC.wood,0,0.03,0,0.24,0.012,0.08));g.add(part(BOX,VIC.velvet,0,0.048,0,0.235,0.026,0.076));
@@ -1812,8 +1812,8 @@ const SHOP=[
    g.add(part(CYL,ir,0,0.006,0,0.045,0.012,0.045));g.add(part(CYL,ir,0,0.1,0,0.006,0.18,0.006));
    for(const sx of [-1,1]){// each arm a U from the stem down and up into its candle cup, so it actually joins both
      const arm=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.004,6,18,Math.PI),fm(ir));arm.position.set(sx*0.035,0.15,0);arm.rotation.z=Math.PI;g.add(arm);
-     g.add(part(CYL,ir,sx*0.07,0.152,0,0.012,0.006,0.012));g.add(part(CYL,0xf1ebe0,sx*0.07,0.178,0,0.007,0.046,0.007));g.add(part(SPH,0xffd98a,sx*0.07,0.207,0,0.004,0.009,0.004));}
-   g.add(part(CYL,ir,0,0.19,0,0.012,0.006,0.012));g.add(part(CYL,0xf1ebe0,0,0.216,0,0.007,0.046,0.007));g.add(part(SPH,0xffd98a,0,0.245,0,0.004,0.009,0.004));
+     g.add(part(CYL,ir,sx*0.07,0.152,0,0.012,0.006,0.012));g.add(part(CYL,0xe8d9bc,sx*0.07,0.178,0,0.007,0.046,0.007));g.add(part(SPH,0xffc45c,sx*0.07,0.209,0,0.005,0.012,0.005));}
+   g.add(part(CYL,ir,0,0.19,0,0.012,0.006,0.012));g.add(part(CYL,0xe8d9bc,0,0.216,0,0.007,0.046,0.007));g.add(part(SPH,0xffc45c,0,0.247,0,0.005,0.012,0.005));
    for(let i=0;i<4;i++){const a=i/4*Math.PI*2;g.add(part(SPH,ir,Math.cos(a)*0.012,0.06,Math.sin(a)*0.012,0.004,0.01,0.004));}for(const x of [-0.07,0,0.07]){const y=x?0.155:0.193;g.add(part(CYL,GOT.iron,x,y,0,0.016,0.003,0.016));g.add(part(SPH,0xf1ebe0,x+0.006,y+0.014,0.004,0.003,0.008,0.003));}for(let i=0;i<3;i++){const a=i/3*Math.PI*2;g.add(part(SPH,GOT.iron,Math.cos(a)*0.04,0.004,Math.sin(a)*0.04,0.01,0.006,0.01));}g.add(part(SPH,GOT.iron,0,0.11,0,0.012,0.016,0.012));g.add(part(SPH,ir,0,0.15,0,0.009,0.009,0.009));return g;}},
  {id:'rosewindow',sc:1.5,name:'rose window screen',price:240,furn:'goth',make:()=>{const g=new THREE.Group();
    g.add(part(BOX,GOT.oak,0,0.006,0,0.15,0.012,0.04));for(const x of [-0.068,0.068])g.add(part(BOX,GOT.oak,x,0.1,0,0.012,0.19,0.012));
@@ -1958,6 +1958,19 @@ function settleRings(e){const rc=new THREE.Raycaster(),down=new V3(0,-1,0),F=B.f
     const it=g.userData.item;if(sup&&sup.userData.item){it.on=sup.userData.item.id;it.ox=+(g.position.x-sup.position.x).toFixed(3);}else{delete it.on;delete it.ox;}}}
 // where an item sits across the tank: on top of another, it keeps its spot along that one; otherwise its own place, eased in on narrow screens
 function itemX(it,items,n){const p=it.on&&(n||0)<4&&items.find(x=>x.id===it.on&&x!==it);return p&&typeof it.ox==='number'?itemX(p,items,(n||0)+1)+it.ox:mapX(it.x);}
+// furniture sits on the sand: a soft shadow under each floor piece, and loose pebbles or the pebble heap are moved out from under it
+let ISHM=null;
+function itemGrounding(e,F){const fps=[];
+  for(const g of ITEMS_ON){const it=g.userData.item,def=ALLDECO().find(d=>d.id===it.id)||{};if(def.rug||g.userData.isRing)continue;
+    const p0=g.position.clone(),r0=g.rotation.y;g.position.set(0,0,0);g.rotation.y=0;g.updateMatrixWorld(true);const lb=new THREE.Box3().setFromObject(g),ls=lb.getSize(new V3()),lc=lb.getCenter(new V3());g.position.copy(p0);g.rotation.y=r0;g.updateMatrixWorld(true);
+    if(lb.min.y<0.05&&!def.flat){if(!ISHM)ISHM=new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,opacity:0.42,fog:true});const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),ISHM);sh.rotation.x=-Math.PI/2;
+      const k=g.scale.x||1;sh.scale.set(ls.x*1.3/k,ls.z*1.45/k,1);sh.position.set(lc.x/k,0.004/k,lc.z/k);sh.renderOrder=1;sh.userData.halo=1;g.add(sh);}
+    const wb=new THREE.Box3().setFromObject(g);fps.push([wb.min.x-0.02,wb.max.x+0.02,wb.min.z-0.02,wb.max.z+0.02]);}
+  if(!fps.length)return;
+  const out=(x,z,r)=>{for(const [x0,x1,z0,z1] of fps){if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r){const d=[[x-(x0-r),-1,0],[(x1+r)-x,1,0],[z-(z0-r),0,-1],[(z1+r)-z,0,1]].sort((a,b)=>a[0]-b[0])[0];return [d[1]*(d[0]+0.005),d[2]*(d[0]+0.005)];}}return null;};
+  if(PILE&&PILE.n){const m=out(PILE.x,PILE.z,0.18);if(m){PILE.x+=m[0];PILE.z+=m[1];for(const p of PEBBLES)if(p.inPile){p.m.position.x+=m[0];p.m.position.z+=m[1];}}}
+  for(const p of PEBBLES){if(p.inPile)continue;for(let n=0;n<3;n++){const m=out(p.m.position.x,p.m.position.z,p.r||0.05);if(!m)break;p.m.position.x+=m[0];p.m.position.z+=m[1];}}
+  for(const d of DECOS){const o=d.m;for(let n=0;n<3;n++){const m=out(o.position.x,o.position.z,(d.r||0.05)*0.8);if(!m)break;o.position.x+=m[0];o.position.z+=m[1];}}}
 function rebuildTank(){if(!ENV)return;DROPS.length=0;world.remove(ENV);freeTree(ENV);PEBBLES=[];ENV=buildEnv();world.add(ENV);try{buildJelly();}catch(e){console.error(e);}applyTankCols();computeObst();applyLook();if(PIP&&!WG){world.remove(PIP.g);freeTree(PIP.g);PIP=null;}}
 /* solid things in the tank (big rocks, decorations) as soft ellipsoids the fish slides around instead of swimming through */
 let BIGROCKS=[],OBST=[],OBSTM=[];const _snRay=new THREE.Raycaster();const _bx=new THREE.Box3(),_wInv=new THREE.Matrix4(),_m4=new THREE.Matrix4(),_v=new V3();
@@ -2006,7 +2019,7 @@ function buildEnv(){
   const sg=new THREE.PlaneGeometry(span*2,6.4,90,60);sg.rotateX(-Math.PI/2);const sp=sg.attributes.position;
   for(let i=0;i<sp.count;i++){const x=sp.getX(i),z=sp.getZ(i);sp.setY(i,0.025*Math.sin(x*5+Math.sin(z*2.2)*2)+0.03*n3(x*1.5,0,z*1.5));}
   sg.computeVertexNormals();const cc=new THREE.Color();
-  tint(sg,()=>cc.setRGB(0.93,0.93,0.93));
+  tint(sg,(x,y,z)=>{const k=clamp((z+3.2)/6.4);return cc.setRGB(lerp(0.84,0.95,k),lerp(0.85,0.95,k),lerp(0.88,0.95,k));});/* the sand is a little darker and cooler at the back, so the tank has depth */
   const sand=new THREE.Mesh(sg,MAT);sand.position.set(0,F,1.2);e.add(sand);addCaustics(sand,span*2,3.4);
   // stones: smooth river pebbles, rough chips and a few large rocks
   // the scattered background stones are remembered (save.tank.deco) so they stay put and can be removed in edit mode
@@ -2026,8 +2039,9 @@ function buildEnv(){
   PILE=new V3((save.tank.pileSide||(save.tank.pileSide=Math.random()<0.5?-1:1))*B.x*0.4,F,0.45);if(save.tank.pile){PILE.x=save.tank.pile[0]*B.x;PILE.z=save.tank.pile[1];}PILE.n=PEBBLES.filter(p=>p.inPile).length;
   if(PILE.n){let sx=0,sz=0;for(const p of PEBBLES)if(p.inPile){sx+=p.m.position.x;sz+=p.m.position.z;}PILE.x=sx/PILE.n;PILE.z=sz/PILE.n;}// keep growing an existing heap where it is
   ITEMS_ON=[];for(const it of save.tank.items){const def=ALLDECO().find(d=>d.id===it.id);if(!def)continue;const g=def.make(it);g.userData.isRing=!!def.prize;g.userData.ringId=def.prize?def.id:null;if(def.glow)g.userData.glow=def.glow;if(g.userData.isRing){const rg=g.children[0];rg.rotation.set(Math.PI/2-0.18,0,0);rg.position.y=0.031;}g.scale.setScalar(decoScale(def,g));g.position.set(itemX(it,save.tank.items||[]),F,it.z);g.rotation.y=it.r||0;g.userData.item=it;e.add(g);ITEMS_ON.push(g);if(def.furn)g.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(shadeMat);});}
+  e.updateMatrixWorld(true);itemGrounding(e,F);
   {const bm=toyMesh(toyKind());bm.position.set(B.x*0.25,F+0.1,-0.1);e.add(bm);BALL={m:bm,pos:bm.position,vel:new V3(),r:0.1,floor:F+0.1};}
-  BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const s=new THREE.Mesh(stoneGeo(r,rnd(0,9),false,0.72),MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
+  BIGROCKS=[];[[-B.x*0.75,-1.0,0.42],[B.x*0.6,-1.2,0.55],[B.x*0.95,-0.7,0.26]].forEach(([x,z,r])=>{const sg=stoneGeo(r,rnd(0,9),false,0.72),rv=rnd(0.7,0.78),rc=new THREE.Color();tint(sg,()=>rc.setRGB(rv,rv*0.99,rv*0.97));/* the big rocks share one soft warm grey */const s=new THREE.Mesh(sg,MAT);s.position.set(x,F+r*0.3,z);s.rotation.y=rnd(0,6);e.add(s);BIGROCKS.push(s);});e.updateMatrixWorld(true);settleRings(e);buildStickers(e);
   // each plant gets its own slight cast inside the chosen plant colour (a touch warmer, cooler, yellower or deeper), so a bed of them isn't one flat tone
   const PV=[[1,1,1],[1.05,1.02,0.93],[0.95,1.01,1.05],[1.06,1.05,0.9],[0.9,0.93,0.9],[1.03,0.98,0.99],[0.97,1.04,0.97]],pv=()=>PV[Math.floor(Math.random()*PV.length)];
   // ribbon grass (vallisneria) in clusters
@@ -2038,7 +2052,7 @@ function buildEnv(){
     const g=finGeo(seg,2,(u,v)=>{const a=tw*u,ww=w*tp(u)*(v*2-1),cr=(1-Math.abs(v*2-1))*w*tp(u)*0.45;return [Math.cos(a)*ww-Math.sin(a)*cr+lean*u*u*H*0.3,u*H,Math.sin(a)*ww+Math.cos(a)*cr,u];},()=>[1,1,1,1]);
     g.deleteAttribute('color');const cols=new Float32Array(g.attributes.position.count*3),tv=pv();for(let k=0;k<cols.length/3;k++){const u=Math.floor(k/3)/seg,mid=k%3===1,t=lerp(0.8,1.1,Math.pow(u,0.8))*(mid?0.92:1);cols[k*3]=tv[0]*t;cols[k*3+1]=tv[1]*t;cols[k*3+2]=tv[2]*t;}
     g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.userData.base0=g.attributes.position.array.slice();
-    const m=new THREE.Mesh(g,MAT_PLANT);m.position.set(cx+rnd(-0.18,0.18),F,cz+rnd(-0.15,0.15));m.rotation.y=rnd(0,6);e.add(m);ribbons.push({g,m,ph:rnd(0,6),H,p:0,pv:0});}});
+    const m=new THREE.Mesh(g,MAT_PLANT);m.position.set(cx+rnd(-0.18,0.18),F,cz+rnd(-0.15,0.15));for(const rk of BIGROCKS){const r=rk.geometry.boundingSphere?rk.geometry.boundingSphere.radius:0.4,dx=m.position.x-rk.position.x,dz=m.position.z-rk.position.z,d=Math.hypot(dx,dz)||0.001;if(d<r*0.95){m.position.x=rk.position.x+dx/d*r*0.95;m.position.z=rk.position.z+dz/d*r*0.95;}}/* blades grow beside the big rocks, not through them */m.rotation.y=rnd(0,6);e.add(m);ribbons.push({g,m,ph:rnd(0,6),H,p:0,pv:0});}});
   // feathery hornwort: tapered stems with soft oval leaves, filled flat like the fish and stones
   const MAT_FERN=flatMat({vertexColors:true,side:THREE.DoubleSide});MAT_FERN.userData.plant=1;
   [[-B.x*0.2,-1.3],[B.x*0.7,-1.35],[-B.x*0.95,-1.25]].forEach(([cx,cz])=>{const grp=new THREE.Group(),P=[],C=[],Hm=hmax*0.85,tv=pv();
@@ -3199,7 +3213,10 @@ function rugTex(kind){const c=document.createElement('canvas');c.width=512;c.hei
     x.lineWidth=1.1;for(let i=0;i<9;i++){const ax=60+i*(W-120)/8;for(const [by,d] of [[H-34,-1],[34,1]]){x.beginPath();x.moveTo(ax-9,by);x.lineTo(ax-9,by+d*10);x.quadraticCurveTo(ax-9,by+d*20,ax,by+d*25);x.quadraticCurveTo(ax+9,by+d*20,ax+9,by+d*10);x.lineTo(ax+9,by);x.stroke();}}
     x.beginPath();x.moveTo(W/2,H/2-22);x.lineTo(W/2+14,H/2);x.lineTo(W/2,H/2+22);x.lineTo(W/2-14,H/2);x.closePath();x.stroke();x.fillStyle='#a68b96';x.beginPath();x.arc(W/2,H/2,2.5,0,7);x.fill();}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
-function rugMake(kind,w,d){const g=new THREE.Group(),top=new THREE.Mesh(kind==='mcm'||kind==='roco'?new THREE.PlaneGeometry(1,1,28,28):new THREE.PlaneGeometry(1,1,28,18),flatMat({map:rugTex(kind),transparent:kind==='mcm'||kind==='roco',alphaTest:kind==='mcm'||kind==='roco'?0.5:0,side:THREE.DoubleSide}));
+// mirror glass: pale at the top where it catches the light, deeper below, with two soft diagonal glints
+let MIRT=null;function mirrorTex(){if(MIRT)return MIRT;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#eef3f5');g.addColorStop(0.45,'#b9c7cf');g.addColorStop(1,'#7f919c');x.fillStyle=g;x.fillRect(0,0,128,128);
+  x.save();x.translate(64,64);x.rotate(-0.6);for(const [o,w,a] of [[-18,14,0.5],[8,6,0.35]]){const q=x.createLinearGradient(o-w,0,o+w,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(0.5,'rgba(255,255,255,'+a+')');q.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=q;x.fillRect(o-w,-90,w*2,180);}x.restore();return MIRT=new THREE.CanvasTexture(c);}
+function rugMake(kind,w,d){const g=new THREE.Group(),top=new THREE.Mesh(kind==='mcm'||kind==='roco'?new THREE.PlaneGeometry(1,1,28,28):new THREE.PlaneGeometry(1,1,28,18),flatMat({map:rugTex(kind),transparent:kind==='mcm'||kind==='roco',alphaTest:kind==='mcm'||kind==='roco'?0.04:0,depthWrite:!(kind==='mcm'||kind==='roco'),side:THREE.DoubleSide}));
   if(kind==='mcm'){const pg=new THREE.PlaneGeometry(1,1,28,18),t=rugTex('mcm');top.geometry=pg;}
   top.rotation.x=-Math.PI/2;top.scale.set(w,d,1);top.position.y=0.006;top.userData.rugTop=1;top.geometry.userData.p0=top.geometry.attributes.position.array.slice();g.add(top);return g;}
 // a rug follows the sand under it, so the little dunes never poke through it
@@ -4574,7 +4591,8 @@ function friendsTick(dt){iactT-=dt;if(DANCE){DANCE.t+=dt;danceTick(dt);if(DANCE.
     else if(it){f.tgt.copy(it.p);cap=it.v;f.t=1;}
     else if(SNI&&SNI.who===f&&(snq=sniStep(dt,fMouth(f)))){f.tgt.copy(snq.p).sub(new V3(Math.cos(f.head),0,-Math.sin(f.head)).multiplyScalar(0.1));cap=snq.hold?0.05:snq.v;rate=3;faceT=snq.face;f.t=1;}
     else if(night){const sp=sleepSpots().f[i];if(sp)f.tgt.copy(sp);cap=0.2;}
-    else if(f.t<=0||f.pos.distanceTo(f.tgt)<0.1){f.tgt.set(rnd(-B.x*0.85,B.x*0.85),rnd(B.ymin,B.ymax-0.2),rnd(-1.3,0.6));f.t=rnd(3,8);}
+    else if(f.t<=0||f.pos.distanceTo(f.tgt)<0.1){/* spread out: of a few random spots, take the one farthest from the other fish, using the whole height of the tank */
+      let best=null,bd=-1;for(let k=0;k<4;k++){const c=new V3(rnd(-B.x*0.88,B.x*0.88),rnd(B.ymin,B.ymax),rnd(-1.3,0.6));let m=9;for(const o of [S,...FRIENDS]){if(!o||o===f||!o.pos)continue;m=Math.min(m,o.pos.distanceTo(c),o.tgt?o.tgt.distanceTo(c):9);}if(m>bd){bd=m;best=c;}}f.tgt.copy(best);f.t=rnd(3,8);}
     const d=f.tgt.clone().sub(f.pos),L=d.length(),want=d.multiplyScalar(L>0.001?Math.min(cap,L*(led||DANCE?6:night?0.8:1.4))/L:0);
     if(!(f.rx&&f.rx.type==='trick'))f.vel.lerp(want,1-Math.exp(-dt*rate));else{f.vel.x=damp(f.vel.x,0,3,dt);f.vel.z=damp(f.vel.z,0,3,dt);f.vel.y=damp(f.vel.y,0,f.rx.t/f.rx.dur<0.35?1:4,dt);}
     // the same startle-dart now and then: the body snaps into a C and it shoots off
@@ -6000,7 +6018,7 @@ function nightTick(dt){const lampW=TV.t>0.02?0:!$('#lampMenu').hidden?1:lightsOf
     if(TV.flamp){const k=0.25+0.75*on;TV.flamp.shade.color.setRGB(lerp(1,r/255,k),lerp(1,g/255,k),lerp(1,b/255,k));TV.flamp.glow.color.setRGB(r/255,g/255,b/255);TV.flamp.glow.opacity=0.45*on;}}
   if(TV.beams)roomSun();
   const on=N>0.02;document.body.classList.toggle('evening',on);
-  {const w0=backCol();if(scene.fog)scene.fog.color.set(w0).multiplyScalar(1-0.3*N);}// haze matches the dimmer night water, so fish don't fade into a pale glow
+  {const w0=backCol();if(scene.fog){scene.fog.color.set(w0).multiplyScalar(1-0.3*N);scene.fog.color.r*=0.95;scene.fog.color.g*=0.965;scene.fog.color.b*=0.99;}}/* the far water is a touch cooler and darker than the page, so the back of the tank recedes */// haze matches the dimmer night water, so fish don't fade into a pale glow
   if(on){const w=backCol(),k=1-0.3*N;if(nightTick.w!==w+k.toFixed(2)){nightTick.w=w+k.toFixed(2);const r=document.documentElement.style;
     r.setProperty('--nTop',shade(w,k*0.985));r.setProperty('--nMid',shade(w,k));r.setProperty('--nBot',shade(w,k*0.95));}}
   {const w=backCol(),top=on?shade(w,1-0.3*N):null;if(syncTheme.over!==top){syncTheme.over=top;syncTheme();}
