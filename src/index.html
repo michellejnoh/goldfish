@@ -1583,6 +1583,8 @@ const XU=1.4;
 function mapX(u){const v=u*XU,lim=B.x*0.95;if(Math.abs(v)<=lim*0.8)return v;const e=lim*0.2,o=Math.abs(v)-lim*0.8;return Math.sign(v)*(lim*0.8+e*Math.tanh(o/e));}
 const XW=()=>B.x*0.95;
 const TANK_HW=2.4;let PAN=0;
+// the part of the tank on screen (a narrow screen shows a slice): my fish stays inside it, everyone else roams the whole tank
+const panLim=()=>Math.max(0,B.hw-(B.vw||B.hw)),viewX=()=>{const l=panLim();if(l<0.01)return [-B.x,B.x];const m=Math.max(0.2,(B.vw||B.hw)-0.35);return [Math.max(-B.x,PAN-m),Math.min(B.x,PAN+m)];};
 function fit(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(resFor());renderer.setSize(w,h,false);camera.aspect=w/h;
   const t=Math.tan(camera.fov*Math.PI/360),d=Math.max(3.8/2/t,3.4/2/(t*camera.aspect));
   camBase.copy(camLook).addScaledVector(DIR,d);camera.position.copy(camBase);camera.lookAt(camLook);camera.updateProjectionMatrix();
@@ -2122,7 +2124,7 @@ function headWorld(){R.g.updateMatrixWorld(true);return R.inner.localToWorld(new
 function brake(dt){S.vel.x=damp(S.vel.x,0,4,dt);S.vel.z=damp(S.vel.z,0,4,dt);S.vel.y=damp(S.vel.y,0,4,dt);}
 function standPoint(p,dist){const d=p.clone().sub(S.pos),l=d.length();if(l<1e-4)return S.pos.clone();return p.clone().addScaledVector(d,-dist/l);}
 function gazePoint(){if(Math.random()<0.45)return new V3(camera.position.x,S.pos.y,camera.position.z);const a=rnd(0,Math.PI*2);return new V3(S.pos.x+Math.cos(a)*2,S.pos.y,S.pos.z-Math.sin(a)*2);}
-function randPoint(){const deep=Math.random()<0.55,z=deep?(S&&S.pos.z>-0.4?rnd(-1.5,-0.9):rnd(0.35,0.8)):rnd(-0.6,0.5);return new V3(rnd(-B.x,B.x)*(deep?0.6:1),rnd(B.ymin+0.2,B.ymax-0.2),z);}
+function randPoint(){const deep=Math.random()<0.55,z=deep?(S&&S.pos.z>-0.4?rnd(-1.5,-0.9):rnd(0.35,0.8)):rnd(-0.6,0.5);const [a,b]=viewX(),c=(a+b)/2,h=(b-a)/2*(deep?0.6:1);return new V3(rnd(c-h,c+h),rnd(B.ymin+0.2,B.ymax-0.2),z);}
 function move(tx,ty,tz,max,dt,lo,hi){tx=clamp(tx,-B.x,B.x);ty=clamp(ty,lo===undefined?B.ymin:lo,hi===undefined?B.ymax:hi);tz=clamp(tz,-1.6,0.82);
   const dx=tx-S.pos.x,dy=ty-S.pos.y,dz=tz-S.pos.z,d=Math.hypot(dx,dy,dz);
   const sp=d<0.03?0:max*Math.min(1,d/0.8)*(pet().s.energy<15?0.65:1),k=d>1e-5?sp/d:0;
@@ -2350,9 +2352,12 @@ cv.addEventListener('pointerdown',e=>{if(twist)return;snd.ac();if(S)S.lastTouch=
   if(tool==='toy')startToy();
   if(tool==='arrange'){const fg=hitFrame();if(fg){const pl=new THREE.Plane(new V3(0,0,1),-world.localToWorld(new V3(0,0,STK_ZB)).z),p=ray.ray.intersectPlane(pl,new V3());if(p){world.worldToLocal(p);frameDrag={g:fg,dx:fg.position.x-p.x,dy:fg.position.y-p.y};}}}
   if(tool==='arrange'&&!frameDrag){dragItem=hitItem();if(dragItem){selItem=dragItem;findRiders(dragItem);const fp=floorPoint();dragItem.userData.grab=fp?{x:dragItem.position.x-fp.x,z:dragItem.position.z-fp.z}:{x:0,z:0};}}
-  if(tool==='peb')pebbleBrush(true);if(tool==='stk'&&S.stkShape==='erase'){setNDC(e);stkErase();}});
+  if(tool==='peb')pebbleBrush(true);if(tool==='stk'&&S.stkShape==='erase'){setNDC(e);stkErase();}
+  // on a narrow screen a sideways swipe over empty water slides the view along the tank
+  ptr.pan=panLim()>0.01&&!['wash','toy','peb','stk'].includes(tool)&&!ptr.onPet&&!ptr.onFriend&&!ptr.onSnail&&!ptr.onBall&&!dragItem&&!frameDrag?{x0:e.clientX,y0:e.clientY,p0:PAN,on:false}:null;});
 cv.addEventListener('pointermove',e=>{setNDC(e);ptr.world=worldPoint();ptr.lead=leadPoint();ptr.seen=T;if(!ptr.down)return;if(tool==='stk'&&S.stkShape==='erase')stkErase();
   const px=Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y),ox=ptr.x,oy=ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;ptr.moved+=px;
+  if(ptr.pan){const dx=e.clientX-ptr.pan.x0,dy=e.clientY-ptr.pan.y0;if(!ptr.pan.on&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2)ptr.pan.on=true;if(ptr.pan.on){PAN=clamp(ptr.pan.p0-dx*2*(B.vw||B.hw)/innerWidth,-panLim(),panLim());ptr.lead=null;return;}}
   if(tool==='wash'){wipeLine(ox,oy,e.clientX,e.clientY);setNDC(e);}else if(tool==='toy'&&toy)toy.target=toyTarget(ptr.world)||toy.target;
   else if(tool==='peb')pebbleBrush(false);
   else if(tool==='hand'&&ptr.onBall&&BALL&&ptr.moved>6)ballDrag();
@@ -2528,7 +2533,7 @@ function auto(dt){const s=pet().s;S.think-=dt;S.modeT-=dt;
     {const al=T-(S.lastTouch||0);if(al>12&&s.energy>15&&Math.random()<0.5){if(al>60&&Math.random()<0.6&&PEBBLES.some(p=>!p.inPile)){S.mode='tidy';S.modeT=45;S.tidyLeft=3+Math.floor(rnd(0,4));S.peb=null;}
       else{S.mode='juggle';S.prog=undefined;S.modeT=18;S.bumps=0;S.bumpGoal=4+Math.floor(rnd(0,4));S.bumpCD=0;S.jPhase=Math.random()<0.4?'push':'bounce';S.pushes=0;S.pushDir=Math.sign(-BALL.pos.x)||1;S.didBalance=false;}return;}}
     if(r>=0.22&&r<0.42){S.mode='gaze';S.modeT=rnd(2.5,4.5);S.gazeTurns=2;S.gazeP=gazePoint();}
-    else if(r<0.22){S.mode='nibble';S.modeT=6;S.target=new V3(rnd(-B.x,B.x),B.floor+0.02,rnd(-0.5,0.4));S.peckT=0;}
+    else if(r<0.22){S.mode='nibble';S.modeT=6;{const [a,b]=viewX();S.target=new V3(rnd(a,b),B.floor+0.02,rnd(-0.5,0.4));}S.peckT=0;}
     else if(s.food<40&&r<0.45)S.target=new V3(rnd(-1,1),B.ymax,0);
     else if(S.look&&r<0.65)S.target=S.look.clone();
     else S.target=randPoint();
@@ -2536,7 +2541,7 @@ function auto(dt){const s=pet().s;S.think-=dt;S.modeT-=dt;
 
 /* ================= physics & animation ================= */
 function physics(dt){S.vyPre=S.vel.y;if(S.vel.y<0&&S.lowGap!==undefined){const cap=-(0.06+Math.max(0,S.lowGap)*2.2);if(S.vel.y<cap)S.vel.y=damp(S.vel.y,cap,14,dt);}S.pos.addScaledVector(S.vel,dt);
-  S.pos.x=clamp(S.pos.x,-B.x-0.1,B.x+0.1);{const lo=B.floor+(S.mode==='nibble'||S.mode==='tidy'?0.03:Math.max(0.15,0.34*Math.max(0,-Math.sin(S.pitch)))-0.03);if(S.pos.y<lo){S.pos.y=lo;if(S.vel.y<0)S.vel.y=0;}S.pos.y=Math.min(S.pos.y,B.surf+0.02);}S.pos.z=clamp(S.pos.z,-1.65,0.86);if(!DX)avoidObst();
+  {const [a,b]=viewX();if(S.pos.x<a)S.pos.x=damp(S.pos.x,a,4,dt);else if(S.pos.x>b)S.pos.x=damp(S.pos.x,b,4,dt);S.pos.x=clamp(S.pos.x,-B.x-0.1,B.x+0.1);}/* when the view slides, my fish swims back into it */{const lo=B.floor+(S.mode==='nibble'||S.mode==='tidy'?0.03:Math.max(0.15,0.34*Math.max(0,-Math.sin(S.pitch)))-0.03);if(S.pos.y<lo){S.pos.y=lo;if(S.vel.y<0)S.vel.y=0;}S.pos.y=Math.min(S.pos.y,B.surf+0.02);}S.pos.z=clamp(S.pos.z,-1.65,0.86);if(!DX)avoidObst();
   const hs=Math.hypot(S.vel.x,S.vel.z);if(S.faceT){const fx=S.faceT.x-S.pos.x,fz=S.faceT.z-S.pos.z;if(Math.hypot(fx,fz)>0.05)S.wantH=Math.atan2(-fz,fx);}else if(hs>0.12)S.wantH=Math.atan2(-S.vel.z,S.vel.x);
   {const kf=S.hold&&S.viewH!==undefined?180:lerp(24,85,clamp((S.flick||0)*1.4)),cf=2*Math.sqrt(kf)*0.95;S.hv=(S.hv||0)+(angDiff(S.heading,S.wantH)*kf-(S.hv||0)*cf)*dt;S.hv=clamp(S.hv,S.hold&&S.viewH!==undefined?-20:-9,S.hold&&S.viewH!==undefined?20:9);S.heading+=S.hv*dt;S.turnRate=S.hv;}S.sayCD-=dt;}
 function animate(dt){CUR.mouth=damp(CUR.mouth,0,8,dt);CUR.burst=damp(CUR.burst,0,4,dt);CUR.gulp=damp(CUR.gulp,0,6,dt);S.eatCap-=dt;S.seeCap-=dt;S.tiredCap=(S.tiredCap||0)-dt;S.playCap=(S.playCap||0)-dt;
@@ -6123,7 +6128,7 @@ function step(){
   try{needs(dt);if(DROPS.length)dropTick(dt);glowTick();selTick();behave(dt);if(!R.cracker)physics(dt);animate(dt);if(!R.cracker)keepAboveFloor();if(SNAILS.length)snailTick(dt);if(FRIENDS.length)friendsTick(dt);try{jellyTick(dt);jtutTick();}catch(e){frameErr(e);}try{wgTick(dt);}catch(e){frameErr(e);}try{lightGlowTick(dt);}catch(e){frameErr(e);}updateFoods(dt);updateToy(dt);updateRocks(dt);updateFX(dt);updateSay(dt);}catch(e){frameErr(e);}
   const lt=lightsOff?0.35:1;hemi.intensity=damp(hemi.intensity,0.85*lt,2,dt);keyL.intensity=damp(keyL.intensity,0.7*lt,2,dt);
   if(!tankViewCam(dt)){const d=camera.position.distanceTo(camLook);scene.fog.far=damp(scene.fog.far,d+lerp(3,40,cleanOf()/100),2,dt);
-  {const lim=Math.max(0,B.hw-(B.vw||B.hw)),fx=R&&R.g?R.g.position.x:0;PAN=damp(PAN,lim>0.01?clamp(fx,-lim,lim):0,1.2,dt);}
+  PAN=clamp(PAN,-panLim(),panLim());
   camera.position.x=camBase.x+PAN+Math.sin(T*0.17)*0.05;camera.position.y=camBase.y+Math.sin(T*0.23)*0.03;camera.lookAt(camLook.x+PAN,camLook.y,camLook.z);}
   if((algT+=dt)>1){algT=0;syncAlgae();}
   if((uiT+=dt)>0.3){uiT=0;syncTheme();alignClose();if(PIP?PIP.who!==(VISIT?VISIT.n:''):!!(VISIT&&VISIT.wdoll&&VISIT.wdoll.on))try{pipSync();}catch(e){}{let up=false,any=false;document.querySelectorAll('.sheet.dock').forEach(sh=>{if(!sh.hidden){any=true;if(!sh.classList.contains('top'))up=true;}});
