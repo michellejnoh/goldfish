@@ -1118,7 +1118,7 @@ const GLOWU={uGP:{value:Array.from({length:10},()=>new THREE.Vector4(0,-99,0,0.5
 // light and shade by face: each side of a piece of furniture (or of the room) is lighter or darker depending on which way it faces
 function shadeMat(m){if(!m||m.userData.shaded||m.vertexColors||m.map)return;m.userData.shaded=1;m.defines=Object.assign({},m.defines,{SHADE:''});m.needsUpdate=true;}
 const ROOM_LIT=`{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;float f;
-  if(uShd>0.5){f=0.6+0.46*max(0.,dot(sn,normalize(vec3(-0.45,0.8,0.4))))+0.04*sn.y;vec3 dl=uRL.xyz-vRP;float dd=max(length(dl),0.001);f+=uRLon*exp(-dd*dd/(uRL.w*uRL.w))*0.9*max(dot(sn,dl/dd),0.);}
+  if(uShd>0.5){f=0.68+0.36*max(0.,dot(sn,normalize(vec3(-0.45,0.8,0.4))))+0.04*sn.y;vec3 dl=uRL.xyz-vRP;float dd=max(length(dl),0.001);f+=uRLon*exp(-dd*dd/(uRL.w*uRL.w))*0.9*max(dot(sn,dl/dd),0.);}
   else f=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;gl_FragColor.rgb*=f;}`;
 function roomLitPatch(sh,withSun){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=ROOMU.uDim;sh.uniforms.uRL=ROOMU.uRL;sh.uniforms.uRLon=ROOMU.uRLon;sh.uniforms.uShd=ROOMU.uShd;
   sh.vertexShader='varying vec3 vRN;varying vec3 vRP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vRN=mat3(modelMatrix)*normal;vRP=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -1133,7 +1133,7 @@ function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU,SHDU);
    float nd=max(dot(sn,L1),0.);
    #endif
    /* the light from above is as strong as the sunbeams you can see: bright midday beams give clear light and shade, dawn, dusk and dark water only a soft hint */
-   float kd=mix(0.12,0.44,clamp(uA*1.25,0.,1.))*mix(1.,0.5,uN);float f=1.02-kd*0.85+kd*nd+0.04*sn.y;
+   float kd=mix(0.09,0.34,clamp(uA*1.25,0.,1.))*mix(1.,0.5,uN);float f=1.02-kd*0.85+kd*nd+0.04*sn.y;
    vec3 dl=uNL.xyz-vSunP;float dd=max(length(dl),0.001);f+=uLm*exp(-dd*dd/(uNL.w*uNL.w))*0.6*max(dot(sn,dl/dd),0.);
    for(int i=0;i<10;i++){vec3 gd=uGP[i].xyz-vSunP;float q=dot(gd,gd)/(uGP[i].w*uGP[i].w);f+=dot(uGC[i],vec3(0.333))*exp(-q)*0.7*max(dot(sn,normalize(gd)),0.);}
    gl_FragColor.rgb=min(gl_FragColor.rgb*f,vec3(1.));}
