@@ -1118,7 +1118,10 @@ function shadeRoomPatch(sh){sh.uniforms.uSun=ROOMU.uSun;sh.uniforms.uDim=ROOMU.u
   sh.fragmentShader='uniform vec3 uSun;uniform vec3 uDim;varying vec3 vRN;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','gl_FragColor.rgb*=uSun*uDim;{vec3 sn=dot(vRN,vRN)>0.0001?normalize(vRN):vec3(0.,1.,0.);gl_FragColor.rgb*=0.72+0.28*max(0.,dot(sn,vec3(-0.45,0.8,0.4)*0.98))+0.05*sn.y;}\n#include <tonemapping_fragment>');}
 function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU);
   sh.vertexShader='varying vec3 vSunP;varying vec3 vSunN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vSunP=(modelMatrix*vec4(transformed,1.0)).xyz;vSunN=mat3(modelMatrix)*normal;');
-  sh.fragmentShader=SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`#ifdef PLANTSH
+  sh.fragmentShader=SUN_GLSL+'\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>',`/* rim light: edges facing away from the camera catch a little light (cool moonlight at night); contact shade: sides close to the sand are a touch darker */
+{vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 V=normalize(cameraPosition-vSunP);float fr=pow(1.-clamp(dot(sn,V),0.,1.),3.);
+   float ao=mix(1.,mix(0.8,1.,smoothstep(0.,0.3,vSunP.y)),1.-clamp(sn.y,0.,1.));gl_FragColor.rgb=min(gl_FragColor.rgb*ao+fr*mix(vec3(0.07,0.08,0.09),vec3(0.10,0.14,0.24),uN),vec3(1.));}
+#ifdef PLANTSH
   {vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;float wrap=clamp((dot(sn,normalize(vec3(-0.45,0.8,0.4)))+0.5)/1.5,0.,1.);
    vec3 V=normalize(cameraPosition-vSunP);float rim=pow(1.-clamp(abs(dot(sn,V)),0.,1.),3.);gl_FragColor.rgb=gl_FragColor.rgb*(0.86+0.2*wrap)+rim*0.05*vec3(0.88,0.95,1.);}
 #endif
