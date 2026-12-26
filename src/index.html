@@ -4151,7 +4151,7 @@ function loadAll(){if(!DB)return;if(ALLK&&Date.now()-ALLK_T<300000)return;ALLK_T
     body:JSON.stringify({structuredQuery:{from:[{collectionId:'players'}],select:{fields:[{fieldPath:'name'},{fieldPath:'level'},{fieldPath:'updated'}]},orderBy:[{field:{fieldPath:'name'},direction:'ASCENDING'}],limit:1000}})})
     .then(r=>{if(!r.ok)throw r.status;return r.json();}).then(j=>{ALLK=(j||[]).filter(x=>x.document).map(x=>{const f=x.document.fields||{};return {n:f.name&&f.name.stringValue,lv:+(f.level&&f.level.integerValue)||1,up:f.updated&&f.updated.timestampValue?Date.parse(f.updated.timestampValue):0};}).filter(x=>x.n&&NAME_RE.test(x.n));renderFriends();})
     .catch(e=>{ALLK=ALLK||[];$('#visitErr').textContent=e===403?'the full list needs the new database rules':'couldn’t load the list of keepers';renderFriends();});}
-function openVisit(){if(!DB){toast('visiting needs the online save');return;}$('#visitErr').textContent='';$('#visitName').value='';FPG=0;loadAll();renderFriends();popBubble('visitAsk',$('#visitBtn'));}
+function openVisit(){if(!DB){toast('visiting needs the online save');return;}$('#visitErr').textContent='';$('#visitName').value='';FPG=0;FTAB='f';loadAll();renderFriends();popBubble('visitAsk',$('#visitBtn'));}
 function goVisit(n){if(n===USER){$('#visitErr').textContent='that’s your own tank';return;}if(!canVisit(n)){$('#visitErr').textContent='you can visit @'+n+' once you’re friends';return;}
   $('#visitErr').textContent='looking…';cloudGet(n).then(rec=>{if(!rec||!rec.save){$('#visitErr').textContent='no keeper called “'+n+'” yet';return;}$('#visitAsk').hidden=true;enterVisit(n,rec);},()=>{$('#visitErr').textContent='couldn’t reach the online save';});}
 // friends' fish portraits: drawn from their saved look and growth stage, side on; a young fish sits smaller in the frame than a grown one.
@@ -4179,7 +4179,7 @@ function renderFriends(){if($('#visitAsk').hidden)return;document.querySelectorA
     const pn=new Set(Object.keys(pals()));if(USER===ADMIN)for(const k of ALLK||[])pn.add(k.n);pn.delete(USER);pn.delete(ADMIN);
     const upOf=n=>{const k=(ALLK||[]).find(x=>x.n===n);return k?k.up:0;};
     for(const n of [...pn].sort().sort((a,b)=>upOf(b)-upOf(a)))rows.push({n,kind:'pal',sub:''});}
-  else{if(USER!==ADMIN)rows.push({n:ADMIN,kind:'admin'});for(const k of ALLK||[])if(k.n!==ADMIN&&k.n!==USER)rows.push({n:k.n,kind:pals()[k.n]||USER===ADMIN?'pal':(save.preqIn||{})[k.n]?'in':(save.preqOut||{})[k.n]?'out':'none',sub:pals()[k.n]?(PNAMES[k.n]||''):''});
+  else{if(USER!==ADMIN)rows.push({n:ADMIN,kind:'admin'});for(const k of ALLK||[])if(k.n!==ADMIN&&k.n!==USER)rows.push({n:k.n,kind:pals()[k.n]||USER===ADMIN?'pal':(save.preqIn||{})[k.n]?'in':(save.preqOut||{})[k.n]?'out':'none',sub:pals()[k.n]?'friend':''});
     if(q&&NAME_RE.test(q)&&q!==USER&&!rows.some(r=>r.n===q)&&ALLK&&!ALLK.length)rows.push({n:q,kind:pals()[q]?'pal':'none'});}
   const list=rows.filter(r=>!q||r.n.includes(q)||(r.sub||'').toLowerCase().includes(q)),pages=Math.max(1,Math.ceil(list.length/FPER));FPG=clamp(FPG,0,pages-1);
   const el=$('#flist');el.textContent='';
