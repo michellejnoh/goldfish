@@ -1141,7 +1141,7 @@ function sunPatch(sh){Object.assign(sh.uniforms,SUNU,NIGHTU,GLOWU,SHDU);
    vec3 tf=f<1.?vec3(1.)-(1.-f)*(vec3(1.)-uSh)*1.35:f*mix(vec3(1.),uCol,0.25*nd);gl_FragColor.rgb=min(gl_FragColor.rgb*tf,vec3(1.));}
 /* rim light: edges facing away from the camera catch a little light (cool moonlight at night); contact shade: sides close to the sand are a touch darker */
 {vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;vec3 V=normalize(cameraPosition-vSunP);float fr=pow(1.-clamp(dot(sn,V),0.,1.),3.);
-   float ao=mix(1.,mix(0.8,1.,smoothstep(0.,0.3,vSunP.y)),1.-clamp(sn.y,0.,1.));gl_FragColor.rgb=min(gl_FragColor.rgb*(vec3(1.)-(1.-ao)*(vec3(1.)-uSh)*1.35)+fr*mix(vec3(0.07,0.08,0.09),vec3(0.10,0.14,0.24),uN),vec3(1.));}
+   float ao=mix(1.,mix(0.8,1.,smoothstep(0.,0.3,vSunP.y)),1.-clamp(sn.y,0.,1.));gl_FragColor.rgb=min(gl_FragColor.rgb*(vec3(1.)-(1.-ao)*(vec3(1.)-uSh)*1.35)+fr*mix(vec3(0.085,0.082,0.076),vec3(0.16,0.15,0.14),uN),vec3(1.));}
 #ifdef PLANTSH
   if(uShd<0.5){vec3 sn=dot(vSunN,vSunN)>0.0001?normalize(vSunN):vec3(0.,1.,0.);if(!gl_FrontFacing)sn=-sn;float wrap=clamp((dot(sn,normalize(vec3(-0.45,0.8,0.4)))+0.5)/1.5,0.,1.);
    vec3 V=normalize(cameraPosition-vSunP);float rim=pow(1.-clamp(abs(dot(sn,V)),0.,1.),3.);gl_FragColor.rgb=gl_FragColor.rgb*(0.86+0.2*wrap)+rim*0.05*vec3(0.88,0.95,1.);}
@@ -1162,7 +1162,7 @@ if(uN>0.001){vec3 dl=vSunP-uNL.xyz;float lm=exp(-dot(dl,dl)/(uNL.w*uNL.w));
    float tk=uLm*lm*0.8;
    #endif
    vec3 cN=b0*(vec3(1.+uLm*0.62*lm)-uN*0.34*(vec3(1.)-mix(vec3(dot(uSh,vec3(0.333))),uSh,0.6))*1.6)*mix(vec3(1.),uLC,tk);cN=min(cN,vec3(1.));
-   float lmN=dot(cN,vec3(0.299,0.587,0.114));gl_FragColor.rgb=clamp(mix(vec3(lmN),cN,1.+0.3*uN),0.,1.);}
+   float lmN=dot(cN,vec3(0.299,0.587,0.114));gl_FragColor.rgb=clamp(mix(vec3(lmN),cN,1.-0.1*uN),0.,1.);}
 {vec3 gl=vec3(0.);for(int i=0;i<10;i++){vec3 d=vSunP-uGP[i].xyz;float q=dot(d,d)/(uGP[i].w*uGP[i].w);gl+=uGC[i]*exp(-q)/(1.+q*q);}
    // crystals' own soft light on whatever is near them
    gl_FragColor.rgb=min(gl_FragColor.rgb*(1.+gl*(0.16+0.3*uN))+gl*(0.025+0.06*uN),vec3(1.));}
@@ -6142,7 +6142,7 @@ function addCaustics(){}
 // how much sunlight falls on a point (0..1), from the beams' current positions
 const _wshadeC=new THREE.Color(),_wshadeH={h:0,s:0,l:0};
 function shadeTick(N){_wshadeC.set(backCol()).getHSL(_wshadeH);const h=new Date().getHours()+new Date().getMinutes()/60,dusk=Math.max(0,1-Math.abs(h-6.8)/1.6,1-Math.abs(h-18)/1.8);
-  let hue=_wshadeH.s>0.12?_wshadeH.h:0.56;SHT.setHSL(hue,0.36,0.43);if(dusk>0)SHT.lerp(_wshadeC.setHSL(0.8,0.3,0.47),clamp(dusk));if(N>0)SHT.lerp(_wshadeC.setHSL(0.6,0.2,0.43),clamp(N));
+  /* paper and ink: warm neutral shade, to sit with the UI */SHT.setHSL(0.08,0.07,0.43);if(dusk>0)SHT.lerp(_wshadeC.setHSL(0.05,0.11,0.47),clamp(dusk));if(N>0)SHT.lerp(_wshadeC.setHSL(0.08,0.05,0.42),clamp(N));
   SHADE2.copy(SHT).multiplyScalar(0.45);if(shadow)shadow.material.color.copy(SHADE2);if(ISHM)ISHM.color.copy(SHADE2);if(SSTR)for(const m of SSTR.list)m.material.color.copy(SHT).multiplyScalar(0.85);}
 function sunTick(dt){if(!SUN){const tex=rayTex(),glow=glowTex();SUN={g:new THREE.Group(),s:[]};
     SUN.veil=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0x5c5c5c,transparent:true,opacity:0,depthWrite:false,fog:false}));SUN.veil.renderOrder=4;SUN.g.add(SUN.veil);
