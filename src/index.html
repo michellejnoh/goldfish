@@ -3070,13 +3070,15 @@ $('#who').onclick=()=>{persistLocal();cloudPut();openLogin();};
 /* ---- missions sheet ---- */
 // trading pebbles for xp: 10 pebbles buy 1 xp, in steps
 const PXS=[1,5,10,25,50,100,250];let PXI=2;
-function pxSync(){const n=PXS[PXI],c=n*10;$('#pxN').textContent='+'+n+' xp';$('#pxGo').textContent=c+' pebbles';$('#pxGo').disabled=!PROG||wallet()<c||PROG.level>=MAXL;$('#pxRow').hidden=!PROG||PROG.level>=MAXL;}
+function pxSync(){const n=PXS[PXI],c=n*10;$('#pxN').textContent='+'+n+' xp';$('#pxGo').textContent=c+' pebbles';$('#pxGo').disabled=!PROG||wallet()<c||PROG.level>=MAXL;$('#pxRow').hidden=!PROG||PROG.level>=MAXL||(misPage.k||'g')!=='g';}
+/* write a block only when it really changed, so pressing a button doesn't blink the whole window */
+const setHTML=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;}};
 $('#pxRow').addEventListener('click',e=>{const st=e.target.closest('[data-px]');if(st){PXI=clamp(PXI+(+st.dataset.px),0,PXS.length-1);pxSync();}});
 $('#pxGo').onclick=()=>{const n=PXS[PXI];if(!PROG||PROG.level>=MAXL||!spendXP(n*10))return;addXP(n);persist();cloudDirty=true;renderMissions();toast('+'+n+' xp',1.6);};
-function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;pxSync();$('#admRow').hidden=USER!==ADMIN;
-  {const g=growStage(),el=$('#growRow');el.textContent='';
+function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;pxSync();$('#admRow').hidden=USER!==ADMIN||(misPage.k||'g')!=='g';
+  {const g=growStage(),el=$('#growRow'),key=g+JSON.stringify(lookOf());if(el._k!==key){el._k=key;el.textContent='';
     for(let k=0;k<=10;k++){const sp=document.createElement('span');sp.className=k<=g?(k===g?'now':''):'no';const im=document.createElement('img');im.src=fishThumb(lookOf(),k,0.5+0.5*k/10);im.alt='';
-      im.style.width='100%';const t=document.createElement('i');t.style.fontStyle='normal';t.textContent=String(k*5);sp.append(im,t);el.appendChild(sp);}}
+      im.style.width='100%';const t=document.createElement('i');t.style.fontStyle='normal';t.textContent=String(k*5);sp.append(im,t);el.appendChild(sp);}}}
   $('#misTitle').textContent='level '+PROG.level+(PROG.level>=MAXL?' · max':'');
   $('#misXp').textContent=PROG.level>=MAXL?'Every level reached.':(PROG.exp+' / '+need(PROG.level)+' xp to level '+(PROG.level+1));
   const ok='<svg class="ok" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#ic-check"/></svg>';
@@ -3085,16 +3087,16 @@ function renderMissions(){if(!PROG)return;ensureDaily();const d=PROG.daily;pxSyn
   const mid=(txt,v,g,done)=>'<div class="mt"><span class="nm">'+txt+'</span><span class="ct">'+(done?'':Math.min(v,g)+'/'+g)+'</span>'+bar(done?g:v,g)+'</div>';
   const row=(ty,txt,v,g,right,done)=>'<div class="mrw'+(done?' done':'')+'">'+ico(ty)+mid(txt,v,g,done)+'<em>'+(done?ok:right)+'</em></div>';
   const nd=d.ids.filter(id=>d.done[id]).length;
-  $('#misList').innerHTML=d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id);return row(m.ty,m.s,d.prog[id]||0,m.g,m.xp+' xp',d.done[id]);}).join('')
-    +row('all','all three',nd,3,'+50 xp',d.bonus);
+  setHTML($('#misList'),d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id);return row(m.ty,m.s,d.prog[id]||0,m.g,m.xp+' xp',d.done[id]);}).join('')
+    +row('all','all three',nd,3,'+50 xp',d.bonus));
   $('#syncInfo').textContent=!DB?'saved on this device':SYNC.ok===false?SYNC.msg:SYNC.ok?('saved online'+(SYNC.t?' \u00b7 '+new Date(SYNC.t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'')):'connecting to the online save\u2026';
   $('#misStreak').textContent=(PROG.streak.n||1)+' day'+(PROG.streak.n>1?'s':'')+' in a row · new missions at 5 am';
   const val=ty=>ty==='streak'?PROG.streak.n:ty==='heapsize'?PEBBLES.filter(p=>p.inPile).length:ty==='stamps'?sumBits():ty==='treasure'?Object.keys(dailyCounts()).length:(PROG.life[ty]||0);
   for(const ty in ACHN)checkAch(ty,val(ty));// tiers added later are granted for what's already been done
-  $('#achList').innerHTML=Object.keys(ACHN).map(ty=>{const L=ACH.filter(a=>a.ty===ty),nx=L.find(a=>!PROG.ach[a.id]),v=val(ty),
+  setHTML($('#achList'),Object.keys(ACHN).map(ty=>{const L=ACH.filter(a=>a.ty===ty),nx=L.find(a=>!PROG.ach[a.id]),v=val(ty),
       dots='<small class="tier">'+L.map(a=>PROG.ach[a.id]?'\u25cf':'\u25cb').join('')+'</small>';
     // two to a line: picture, then the name with its tier dots over a bar, and the count
-    return '<div class="acell'+(nx?'':' done')+'">'+ico(ty)+mid(ACHN[ty],nx?v:1,nx?nx.g:1,!nx)+'</div>';}).join('');}
+    return '<div class="acell'+(nx?'':' done')+'">'+ico(ty)+mid(ACHN[ty],nx?v:1,nx?nx.g:1,!nx)+'</div>';}).join(''));}
 function sumBits(){let n=0;for(const k in PROG.att||{})n+=bitc(PROG.att[k]);return n;}
 function syncNow(){if(!USER)return;if(!DB){toast('saved on this device only');return;}SYNC={ok:null,msg:'',t:0};renderMissions();cloudDirty=true;cloudPut();
   setTimeout(()=>cloudGet(USER).then(c=>{if(takeMerged(c))toast('synced with your other devices');else toast('already up to date');renderMissions();},()=>{toast('couldn\u2019t reach the online save');renderMissions();}),900);}
