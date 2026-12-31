@@ -419,19 +419,17 @@ body.lookdock #viewArrows{display:flex}
 #pebRow,#turnRow{display:flex;gap:22px;justify-content:center}#pebRow .eib[aria-pressed="true"]{color:var(--ink);background:none}#pebRow .eib,#turnRow .eib{background:none;color:var(--ink)}#pebRow .eib:not([aria-pressed="true"]){opacity:.82}#turnRow .eib{opacity:1}#editHint{font-size:13px;margin:2px 0}
 #bagBtn.hudshop{display:flex;align-items:center;gap:7px;padding:4px 0 2px;background:none;border:0;color:inherit;align-self:flex-start}#bagBtn.hudshop svg{display:block}
 #bagBtn.hudshop b{font-weight:400;font-size:15px;font-family:inherit}
-/* warm ink, light text at night, a HUD that steps back when idle, menus you can see the tank through */
+/* warm ink, light text at night, faded gauges unless low, menus you can see the tank through */
 :root{--ink:#574d43;--soft:#837769;--dim:#aca294;--track:rgba(87,77,67,.14)}
 .sheet,body.night .sheet,body.night #edStrip,body.night .sheet.bubble,body.night #pebGain{--ink:#4d443b;--soft:#776c60;--dim:#a39a8d;--track:rgba(87,77,67,.14)}.sheet,.card input{color:#4d443b}
 body.evening .ui:not(.jui){--ink:#f6efe2;--soft:#e4dac9;--dim:#c9bfae;--track:rgba(246,239,226,.3);color:var(--ink);text-shadow:0 1px 3px rgba(34,28,22,.7),0 0 12px rgba(34,28,22,.45)}
 body.evening .ui:not(.jui) :is(.stats b){filter:drop-shadow(0 1px 2px rgba(34,28,22,.55))}body.evening .ui:not(.jui) svg{filter:drop-shadow(0 1px 2px rgba(34,28,22,.6))}
-.stats span,.stats b,.ui .side,.ui .tools,#lvBadge,#pebHud,#bagBtn.hudshop,#name{transition:opacity .9s ease}
+.stats span,.stats b{transition:opacity .9s ease}
 .stats span,.stats b{opacity:.62}.stats .low{opacity:1}
-body.idle .stats span:not(.low),body.idle .stats b:not(.low){opacity:.16}
-body.idle #lvBadge,body.idle #pebHud,body.idle #bagBtn.hudshop{opacity:.28}body.idle .ui .side{opacity:.26}body.idle .ui .tools{opacity:.45}body.idle #name{opacity:.6}
-.sheet.bubble>.card,.sheet.dock .card{background:rgba(246,240,228,.78);-webkit-backdrop-filter:blur(9px) saturate(1.15);backdrop-filter:blur(9px) saturate(1.15);box-shadow:inset 0 0 0 1px rgba(140,112,76,.2),0 10px 30px rgba(52,40,26,.13)}
-.sheet.bubble::before{background:rgba(246,240,228,.86)}
-.sheet:not(.bubble):not(.dock){background:rgba(244,238,226,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.sheet .ftile .fph,.sheet #roomDeco .rdpic,.sheet .pdots:has(i.ic){background:rgba(120,94,62,.09)}.card p{color:#776c60}
+.sheet.bubble>.card,.sheet.dock .card{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(9px) saturate(1.15);backdrop-filter:blur(9px) saturate(1.15);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),0 10px 30px rgba(0,0,0,.10)}
+.sheet.bubble::before{background:rgba(255,255,255,.86)}
+.sheet:not(.bubble):not(.dock){background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.card p{color:#776c60}
 </style>
 </head>
 <body>
@@ -2789,7 +2787,6 @@ function updateStats(){const s=pet().s;for(const [k] of STATS){const b=$('#b-'+k
   const lv=$('#lvl'),rg=$('#lvRing');if(lv&&PROG){lv.textContent='lv '+PROG.level;const f=PROG.level>=MAXL?1:PROG.exp/need(PROG.level);rg.setAttribute('width',(21*f).toFixed(2));}$('#lvBadge').hidden=!PROG;const ph=$('#pebHud');if(ph){ph.hidden=!PROG;if(PROG){const wv=wallet();$('#pebN').textContent=wv;if(pebHint.last!==undefined&&wv>pebHint.last&&!VISIT)pebHint(wv-pebHint.last);pebHint.last=VISIT?undefined:wv;}}}
 function toggleLights(){lightsOff=!lightsOff;if(!VISIT)save.night=lightsOff;if(lightsOff)S.sleptAt=T;else if(S.sleptAt!==undefined&&T-S.sleptAt>=60)track('sleep');persist();document.body.classList.toggle('night',lightsOff);
   if(lightsOff){S.call=null;endToy(true);}else if(S.asleep){S.asleep=false;react('wake');}renderUI();}
-{let tm=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(tm);tm=setTimeout(()=>document.body.classList.add('idle'),6000);};for(const e of ['pointerdown','pointermove','keydown','wheel'])addEventListener(e,wake,{passive:true,capture:true});wake();}
 $('#snd').onclick=()=>{save.sound=!save.sound;snd.ac();persist();renderUI();};
 function openNaming(first){openNaming.first=!!first;const f=$('#fishName');f.value=pet().name;$('#naming').hidden=false;setTimeout(()=>{try{f.focus();f.select();}catch(e){}},250);}
 $('#name').addEventListener('click',()=>openNaming(false));
