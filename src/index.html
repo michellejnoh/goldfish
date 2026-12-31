@@ -105,11 +105,11 @@ body.night .sheet{--ink:#33302b;--dim:#a29d94;--soft:#6f6a62;--track:#dedede}
 body.night #say{color:#e0e0e0}
 @media (min-width:700px){#name{font-size:42px}}
 @media (min-width:700px){.sheet.dock .card{width:100%;max-width:min(500px,calc(100vw / 1.2))!important;margin-left:auto!important;margin-right:auto!important;max-height:calc(100vh / 1.25 - 24px);overflow-y:auto}.sheet.dock{justify-content:center}}
-@media (min-width:700px) and (min-height:700px){.ui{scale:1.5;width:calc(100% / 1.5);box-sizing:border-box;right:auto}.ui.top{transform-origin:0 0}.ui.bottom{transform-origin:0 100%}.sheet:not(.bubble) .card{scale:1.35}.sheet.dock .card{scale:1.2;transform-origin:50% 100%;max-width:calc(100vw / 1.2)}.sheet.dock.top .card{transform-origin:50% 0}#visitBar,#duelCap,#giftPlaceBar{scale:1.4;transform-origin:0 0;width:calc(100% / 1.4);right:auto;box-sizing:border-box}}
-@media (min-width:1000px) and (min-height:1000px){.ui{scale:1.65;width:calc(100% / 1.65);box-sizing:border-box;right:auto}.sheet:not(.bubble) .card{scale:1.45}#visitBar,#duelCap,#giftPlaceBar{scale:1.5;width:calc(100% / 1.5)}}
-/* big screens scale the whole HUD up; icons only grow about 1.2x so they don't turn chunky */
-@media (min-width:700px) and (min-height:700px){.ui svg,#visitBar svg,.sheet .card .icon svg{zoom:.8}}
-@media (min-width:1000px) and (min-height:1000px){.ui svg,#visitBar svg,.sheet .card .icon svg{zoom:.74}}
+@media (min-width:700px) and (min-height:700px){.ui{scale:1.2;width:calc(100% / 1.2);box-sizing:border-box;right:auto}.ui.top{transform-origin:0 0}.ui.bottom{transform-origin:0 100%}.sheet:not(.bubble) .card{scale:1.35}.sheet.dock .card{scale:1.2;transform-origin:50% 100%;max-width:calc(100vw / 1.2)}.sheet.dock.top .card{transform-origin:50% 0}#visitBar,#duelCap,#giftPlaceBar{scale:1.2;transform-origin:0 0;width:calc(100% / 1.2);right:auto;box-sizing:border-box}}
+@media (min-width:1000px) and (min-height:1000px){.ui{scale:1.3;width:calc(100% / 1.3);box-sizing:border-box;right:auto}.sheet:not(.bubble) .card{scale:1.45}#visitBar,#duelCap,#giftPlaceBar{scale:1.3;width:calc(100% / 1.3)}}
+/* big screens grow the HUD only a little; icons stay at about 1.2x */
+@media (min-width:700px) and (min-height:700px){.sheet .card .icon svg{zoom:.9}}
+@media (min-width:1000px) and (min-height:1000px){.ui svg,#visitBar svg{zoom:.93}.sheet .card .icon svg{zoom:.83}}
 @media (min-width:700px) and (min-height:700px) and (orientation:landscape) and (max-height:1000px){.sheet:not(.bubble) .card{scale:1.12}.sheet.dock .card{scale:1.05;max-width:calc(100vw / 1.05)}}
 [hidden]{display:none!important}
 body.editing .ui,body.editing #say{display:none}
@@ -418,7 +418,21 @@ body.lookdock #viewArrows{display:flex}
 #ownBtn.eib,#edShop.eib{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 140px)}#edShop.eib{top:calc(calc(env(safe-area-inset-top,0px) + var(--tx,0px)) + 200px)}#botFade{display:none}.standalone #botFade{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px)*0.45 + 10px);background:var(--pageBg,transparent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C10 2 20 2 30 5 S50 10 60 6 S80 1 90 5 S110 9 120 5 V12 H0Z'/%3E%3C/svg%3E") top/100% 12px no-repeat,linear-gradient(#000,#000) 0 12px/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C10 2 20 2 30 5 S50 10 60 6 S80 1 90 5 S110 9 120 5 V12 H0Z'/%3E%3C/svg%3E") top/100% 12px no-repeat,linear-gradient(#000,#000) 0 12px/100% 100% no-repeat;pointer-events:none;z-index:1}#topWave{display:none}.standalone body.never #topWave{display:block;position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 12px);background:var(--pageBg,transparent);-webkit-mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 12px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C10 10 20 10 30 7 S50 2 60 6 S80 11 90 7 S110 3 120 7 V0 H0Z'/%3E%3C/svg%3E") bottom/100% 12px no-repeat;mask:linear-gradient(#000,#000) 0 0/100% calc(100% - 12px) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6 C10 10 20 10 30 7 S50 2 60 6 S80 11 90 7 S110 3 120 7 V0 H0Z'/%3E%3C/svg%3E") bottom/100% 12px no-repeat;pointer-events:none;z-index:2}#edStrip{display:none}.standalone #edStrip.navtabs{bottom:calc(env(safe-area-inset-bottom,0px)*0.45 + 24px)}.standalone body.decostrip .sheet.dock:not(.top){padding-bottom:calc(env(safe-area-inset-bottom,0px)*0.45 + 62px)}body.decostrip #edStrip{display:grid}.sheet .card>.navtabs{display:none}body.decostrip .sheet.dock:not(.top){padding:0 max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px)*0.4 + 46px) max(14px,env(safe-area-inset-left,0px))}body.decostrip .sheet.dock:not(.top) .card{margin:0;width:100%;max-width:none;border-radius:8px;padding-bottom:14px;box-shadow:0 6px 24px rgba(0,0,0,.06)}#edStrip.navtabs{position:fixed;left:20%;right:20%;bottom:calc(env(safe-area-inset-bottom,0px)*0.4 + 6px);margin:0;z-index:7;border-radius:8px;border:0;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.06)}#edStrip.navtabs button{padding:5px 0 4px;font-size:15px}#edStrip.navtabs button+button{border-left:0}#edStrip.navtabs button[aria-selected=true]{background:none;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 #pebRow,#turnRow{display:flex;gap:22px;justify-content:center}#pebRow .eib[aria-pressed="true"]{color:var(--ink);background:none}#pebRow .eib,#turnRow .eib{background:none;color:var(--ink)}#pebRow .eib:not([aria-pressed="true"]){opacity:.82}#turnRow .eib{opacity:1}#editHint{font-size:13px;margin:2px 0}
 #bagBtn.hudshop{display:flex;align-items:center;gap:7px;padding:4px 0 2px;background:none;border:0;color:inherit;align-self:flex-start}#bagBtn.hudshop svg{display:block}
-#bagBtn.hudshop b{font-weight:400;font-size:15px;font-family:inherit}</style>
+#bagBtn.hudshop b{font-weight:400;font-size:15px;font-family:inherit}
+/* warm ink, light text at night, a HUD that steps back when idle, menus you can see the tank through */
+:root{--ink:#574d43;--soft:#837769;--dim:#aca294;--track:rgba(87,77,67,.14)}
+.sheet,body.night .sheet,body.night #edStrip,body.night .sheet.bubble,body.night #pebGain{--ink:#4d443b;--soft:#776c60;--dim:#a39a8d;--track:rgba(87,77,67,.14)}.sheet,.card input{color:#4d443b}
+body.evening .ui:not(.jui){--ink:#f6efe2;--soft:#e4dac9;--dim:#c9bfae;--track:rgba(246,239,226,.3);color:var(--ink);text-shadow:0 1px 3px rgba(34,28,22,.7),0 0 12px rgba(34,28,22,.45)}
+body.evening .ui:not(.jui) :is(.stats b){filter:drop-shadow(0 1px 2px rgba(34,28,22,.55))}body.evening .ui:not(.jui) svg{filter:drop-shadow(0 1px 2px rgba(34,28,22,.6))}
+.stats span,.stats b,.ui .side,.ui .tools,#lvBadge,#pebHud,#bagBtn.hudshop,#name{transition:opacity .9s ease}
+.stats span,.stats b{opacity:.62}.stats .low{opacity:1}
+body.idle .stats span:not(.low),body.idle .stats b:not(.low){opacity:.16}
+body.idle #lvBadge,body.idle #pebHud,body.idle #bagBtn.hudshop{opacity:.28}body.idle .ui .side{opacity:.26}body.idle .ui .tools{opacity:.45}body.idle #name{opacity:.6}
+.sheet.bubble>.card,.sheet.dock .card{background:rgba(246,240,228,.78);-webkit-backdrop-filter:blur(9px) saturate(1.15);backdrop-filter:blur(9px) saturate(1.15);box-shadow:inset 0 0 0 1px rgba(140,112,76,.2),0 10px 30px rgba(52,40,26,.13)}
+.sheet.bubble::before{background:rgba(246,240,228,.86)}
+.sheet:not(.bubble):not(.dock){background:rgba(244,238,226,.84);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.sheet .ftile .fph,.sheet #roomDeco .rdpic,.sheet .pdots:has(i.ic){background:rgba(120,94,62,.09)}.card p{color:#776c60}
+</style>
 </head>
 <body>
 <!-- icons: one hand-drawn copy of each shape, shown with <use> -->
@@ -2771,10 +2785,11 @@ function renderUI(){bellDot();
     b.onclick=()=>{snd.ac();if(t==='sleep'){toggleLights();return;}if(t==='tank'){openTank();return;}tool=t;if(toy&&t!=='toy')endToy(true);renderUI();hint();};tl.appendChild(b);});
   {const b=$('#snd'),on=!!save.sound;if(b.dataset.on!==String(on)){b.dataset.on=on;b.setAttribute('aria-label',on?'Sound on':'Sound off');
     b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/>'+(on?'<path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path d="M18 7a7 7 0 0 1 0 10"/>':'<path d="M16 10l4.5 4.5M20.5 10L16 14.5"/>')+'</svg>';}}updateStats();updateCap();}
-function updateStats(){const s=pet().s;for(const [k] of STATS){const b=$('#b-'+k);if(b)b.style.width=Math.round(s[k])+'%';}if(VISIT&&VISIT.s)for(const [k] of STATS){const b=$('#vb-'+k);if(b)b.style.width=Math.round(VISIT.s[k])+'%';}
+function updateStats(){const s=pet().s;for(const [k] of STATS){const b=$('#b-'+k);if(b){b.style.width=Math.round(s[k])+'%';const low=s[k]<40,row=b.parentNode;if(row.classList.contains('low')!==low){row.classList.toggle('low',low);row.previousElementSibling.classList.toggle('low',low);}}}if(VISIT&&VISIT.s)for(const [k] of STATS){const b=$('#vb-'+k);if(b)b.style.width=Math.round(VISIT.s[k])+'%';}
   const lv=$('#lvl'),rg=$('#lvRing');if(lv&&PROG){lv.textContent='lv '+PROG.level;const f=PROG.level>=MAXL?1:PROG.exp/need(PROG.level);rg.setAttribute('width',(21*f).toFixed(2));}$('#lvBadge').hidden=!PROG;const ph=$('#pebHud');if(ph){ph.hidden=!PROG;if(PROG){const wv=wallet();$('#pebN').textContent=wv;if(pebHint.last!==undefined&&wv>pebHint.last&&!VISIT)pebHint(wv-pebHint.last);pebHint.last=VISIT?undefined:wv;}}}
 function toggleLights(){lightsOff=!lightsOff;if(!VISIT)save.night=lightsOff;if(lightsOff)S.sleptAt=T;else if(S.sleptAt!==undefined&&T-S.sleptAt>=60)track('sleep');persist();document.body.classList.toggle('night',lightsOff);
   if(lightsOff){S.call=null;endToy(true);}else if(S.asleep){S.asleep=false;react('wake');}renderUI();}
+{let tm=0;const wake=()=>{document.body.classList.remove('idle');clearTimeout(tm);tm=setTimeout(()=>document.body.classList.add('idle'),6000);};for(const e of ['pointerdown','pointermove','keydown','wheel'])addEventListener(e,wake,{passive:true,capture:true});wake();}
 $('#snd').onclick=()=>{save.sound=!save.sound;snd.ac();persist();renderUI();};
 function openNaming(first){openNaming.first=!!first;const f=$('#fishName');f.value=pet().name;$('#naming').hidden=false;setTimeout(()=>{try{f.focus();f.select();}catch(e){}},250);}
 $('#name').addEventListener('click',()=>openNaming(false));
@@ -6199,10 +6214,10 @@ function nightTick(dt){const lampW=TV.t>0.02?0:!$('#lampMenu').hidden?1:lightsOf
     if(TV.flamp){const k=0.25+0.75*on;TV.flamp.shade.color.setRGB(lerp(1,r/255,k),lerp(1,g/255,k),lerp(1,b/255,k));TV.flamp.glow.color.setRGB(r/255,g/255,b/255);TV.flamp.glow.opacity=0.45*on;}}
   if(TV.beams)roomSun();
   const on=N>0.02;document.body.classList.toggle('evening',on);shadeTick(N);
-  {const w0=backCol();if(scene.fog){scene.fog.color.set(w0).multiplyScalar(1-0.3*N);scene.fog.color.multiplyScalar(0.965);}}/* the far water is a touch darker than the page, so the back of the tank recedes */// haze matches the dimmer night water, so fish don't fade into a pale glow
-  if(on){const w=backCol(),k=1-0.3*N;if(nightTick.w!==w+k.toFixed(2)){nightTick.w=w+k.toFixed(2);const r=document.documentElement.style;
+  {const w0=backCol();if(scene.fog){scene.fog.color.set(w0).multiplyScalar(1-0.46*N);scene.fog.color.multiplyScalar(0.965);}}/* the far water is a touch darker than the page, so the back of the tank recedes */// haze matches the dimmer night water, so fish don't fade into a pale glow
+  if(on){const w=backCol(),k=1-0.46*N;if(nightTick.w!==w+k.toFixed(2)){nightTick.w=w+k.toFixed(2);const r=document.documentElement.style;
     r.setProperty('--nTop',shade(w,k*0.985));r.setProperty('--nMid',shade(w,k));r.setProperty('--nBot',shade(w,k*0.95));}}
-  {const w=backCol(),top=on?shade(w,1-0.3*N):null;if(syncTheme.over!==top){syncTheme.over=top;syncTheme();}
+  {const w=backCol(),top=on?shade(w,1-0.46*N):null;if(syncTheme.over!==top){syncTheme.over=top;syncTheme();}
    // the page colour behind everything: Safari shows it in its bars, so it's the water's; opened from the home screen it only shows
    // along the very bottom edge, below a softly wavy end of the sand
    // in tank view the page behind the room takes the room's own warm beige, between the walls and the floor
